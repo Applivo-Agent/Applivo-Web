@@ -81,7 +81,7 @@ function Card({ t }: { t: Testimonial }) {
       <figcaption className="flex items-center gap-2.5">
         <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--sx-bg-1e1e20)]">
           {t.avatar ? (
-            <Image src={t.avatar} alt={t.name} width={80} height={80} className="h-full w-full object-cover object-center" />
+            <Image loading="eager" src={t.avatar} alt={t.name} width={80} height={80} className="h-full w-full object-cover object-center" />
           ) : (
             <span className="text-[11px] font-medium text-[var(--sx-tx-f5f5f5)]">{t.initials}</span>
           )}

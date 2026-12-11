@@ -247,7 +247,7 @@ export function IntegrationsHub() {
                         <div className="flex items-center justify-between mb-4">
                           {/* Logo Container (Compact & Borderless - 28px) */}
                           <div className="w-7 h-7 sm:w-[28px] sm:h-[28px] rounded-[6px] overflow-hidden flex items-center justify-center shrink-0">
-                            <Image
+                            <Image loading="eager"
                               src={item.logo}
                               alt={item.logoAlt}
                               width={28}

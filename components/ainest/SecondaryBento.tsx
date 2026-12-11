@@ -76,7 +76,7 @@ function LumiVisual() {
           priority
         />
         {/* Light theme: a redrawn light version with a transparent background (no filter tricks) */}
-        <Image
+        <Image loading="eager"
           src="/lumi-feature-light.webp"
           alt=""
           width={1024}
@@ -136,7 +136,7 @@ function ProfileVisual() {
         className="w-[52px]"
         items={SOURCES.map((s) => (
           <div key={s.alt} className={cn("flex h-[52px] w-[52px] items-center justify-center rounded-[13px]", TILE)}>
-            <Image src={s.src} alt="" width={28} height={28} className={cn("h-6 w-6 object-contain", s.invertLight && "[html.light_&]:invert")} />
+            <Image loading="eager" src={s.src} alt="" width={28} height={28} className={cn("h-6 w-6 object-contain", s.invertLight && "[html.light_&]:invert")} />
           </div>
         ))}
       />
@@ -160,7 +160,7 @@ function Face({ who, size = 30 }: { who: Person | "bot"; size?: number }) {
         className="flex shrink-0 items-center justify-center overflow-hidden rounded-[8px]"
         style={{ width: size, height: size, background: "#0b0b0d", boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.1)" }}
       >
-        <Image src="/logo-icon.webp" alt="" width={size} height={size} className="h-[66%] w-[66%] object-contain" />
+        <Image loading="eager" src="/logo-icon.webp" alt="" width={size} height={size} className="h-[66%] w-[66%] object-contain" />
       </span>
     );
   }
