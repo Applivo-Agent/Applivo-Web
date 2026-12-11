@@ -47,7 +47,7 @@ export function MiniDashboardPreview() {
       <aside className="shrink-0 w-11 sm:w-[168px] bg-[var(--app-sidebar)] border-r border-[var(--app-border)] p-2 sm:p-3 flex flex-col gap-1">
         <div className="hidden sm:flex items-center gap-2 px-1.5 pb-3 text-[13px] font-medium">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.png" alt="" width={20} height={20} className="h-5 w-5 object-contain" />Applivo
+          <img src="/logo.webp" alt="" width={20} height={20} className="h-5 w-5 object-contain" />Applivo
         </div>
         <div className="hidden sm:flex items-center gap-2 h-7 rounded-md border border-[var(--app-border)] px-2 text-[11px] text-zinc-500 mb-2">
           <Search className="h-3 w-3" />Search

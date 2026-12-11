@@ -11,7 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { integrationsApi } from "@/lib/api";
 import { toast } from "sonner";
-import { Loader2, ExternalLink, Copy } from "lucide-react";
+import { Loader2, ExternalLink } from "lucide-react";
 
 interface TelegramConfigModalProps {
   open: boolean;
@@ -30,7 +30,6 @@ export function TelegramConfigModal({
 }: TelegramConfigModalProps) {
   const [loading, setLoading] = useState(false);
   const [codeData, setCodeData] = useState<{
-    code: string;
     expires_in: number;
     deep_link: string;
     bot_username: string;
@@ -52,29 +51,37 @@ export function TelegramConfigModal({
     return () => clearInterval(t);
   }, [countdown]);
 
+  // While a link is pending, poll the backend: the bot links the chat server-side when the user presses Start.
+  React.useEffect(() => {
+    if (!codeData || (countdown !== null && countdown <= 0)) return;
+    const t = setInterval(async () => {
+      try {
+        const r = await integrationsApi.telegramStatus();
+        if (r.data?.linked) {
+          toast.success("Telegram linked");
+          onOpenChange(false);
+          onSuccess?.();
+        }
+      } catch {
+        /* keep polling until the link expires */
+      }
+    }, 3000);
+    return () => clearInterval(t);
+  }, [codeData, countdown, onOpenChange, onSuccess]);
+
   const generateCode = async () => {
     setLoading(true);
     try {
       const resp = await integrationsApi.telegramGenerateLinkCode();
       const data = resp.data;
       setCodeData(data);
-      setCountdown(data?.expires_in || 300);
-      toast.success("Link code generated");
+      setCountdown(data?.expires_in || 600);
     } catch (err) {
-      const msg = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail || "Failed to generate link code.";
+      const d = (err as { response?: { data?: { detail?: unknown } } })?.response?.data?.detail;
+      const msg = typeof d === "string" ? d : (d as { message?: string } | undefined)?.message || "Failed to start linking.";
       toast.error(msg);
     } finally {
       setLoading(false);
-    }
-  };
-
-  const copyCode = async () => {
-    if (!codeData?.code) return;
-    try {
-      await navigator.clipboard.writeText(codeData.code);
-      toast.success("Code copied");
-    } catch {
-      toast.error("Failed to copy code");
     }
   };
 
@@ -134,7 +141,7 @@ export function TelegramConfigModal({
           ) : (
             <div className="space-y-4">
               <p className="text-xs text-zinc-400">
-                Generate a one-time link code to connect your Telegram account.
+                Open the official Applivo bot to link this account. Nothing is typed or pasted.
               </p>
               {!codeData ? (
                 <Button
@@ -149,41 +156,25 @@ export function TelegramConfigModal({
                       Generating...
                     </>
                   ) : (
-                    "Generate link code"
+                    "Connect Telegram"
                   )}
                 </Button>
               ) : (
                 <div className="space-y-3 border border-[var(--app-border-strong)] rounded-lg p-3 bg-[var(--app-nested)]">
-                  <div>
-                    <p className="text-[11px] text-zinc-400 mb-1">One-time code</p>
-                    <div className="flex items-center gap-2">
-                      <code className="text-lg font-mono text-white tracking-widest">{codeData.code}</code>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={copyCode}
-                        className="h-7 px-2 text-xs text-zinc-400 hover:text-white"
-                      >
-                        <Copy className="w-3.5 h-3.5" />
-                      </Button>
-                    </div>
-                    <p className="text-[11px] text-amber-400/90 mt-1">
-                      {countdown !== null && countdown > 0 ? `Expires in ${formatTime(countdown)}` : "Expired - generate a new code"}
-                    </p>
-                  </div>
-                  {codeData.deep_link && (
-                    <Button
-                      type="button"
-                      onClick={() => window.open(codeData.deep_link, "_blank")}
-                      className="h-8 text-xs bg-white text-black hover:bg-zinc-200 font-semibold"
-                    >
-                      <ExternalLink className="w-3.5 h-3.5 mr-1.5" />
-                      Open t.me deep link
-                    </Button>
-                  )}
+                  <p className="text-[11px] text-amber-400/90">
+                    {countdown !== null && countdown > 0 ? `This link works once and expires in ${formatTime(countdown)}` : "Expired - start again"}
+                  </p>
+                  <Button
+                    type="button"
+                    onClick={() => window.open(codeData.deep_link, "_blank", "noopener,noreferrer")}
+                    disabled={countdown !== null && countdown <= 0}
+                    className="h-8 text-xs bg-white text-black hover:bg-zinc-200 font-semibold"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5 mr-1.5" />
+                    Open @{codeData.bot_username} in Telegram
+                  </Button>
                   <p className="text-[11px] text-zinc-400">
-                    Send <code className="text-zinc-300">/start link_{codeData.code}</code> to @{codeData.bot_username} on Telegram.
+                    Press <b>Start</b> in Telegram. This window updates automatically once the bot confirms.
                   </p>
                 </div>
               )}

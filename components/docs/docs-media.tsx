@@ -17,6 +17,17 @@ export const KNOWN_DOC_IMAGES = new Set([
   "docs-captcha-alert.png",
   "docs-unsupported-form.png",
   "docs-starting-run.png",
+  // Core Technical System Architecture & Workflow SVGs
+  "docs-platform-architecture.svg",
+  "docs-getting-started.svg",
+  "docs-job-search-workflow.svg",
+  "docs-ai-processing-flow.svg",
+  "docs-extension-browser.svg",
+  "docs-integrations-ecosystem.svg",
+  "docs-api-reference.svg",
+  "docs-security-privacy.svg",
+  "docs-troubleshooting-diagnostics.svg",
+  "docs-developer-setup.svg",
   // Integrations hero & flow assets
   "integrations/adzuna.png",
   "integrations/ashby.png",
@@ -74,7 +85,8 @@ interface DocsFigureProps {
  */
 export function DocsFigure({ label, file, ratio = "16 / 9", alt, src, caption }: DocsFigureProps) {
   const isAvailable = Boolean(src || KNOWN_DOC_IMAGES.has(file) || file.startsWith("/") || file.startsWith("integrations/"));
-  const resolvedSrc = src ?? (isAvailable ? (file.startsWith("/") ? file : `/docs/images/${file}`) : undefined);
+  // Docs images ship as WebP next to their PNG originals (a fraction of the size).
+  const resolvedSrc = src ?? (isAvailable ? (file.startsWith("/") ? file : `/docs/images/${file.replace(/\.png$/, ".webp")}`) : undefined);
 
   const isIntegrationHero = Boolean(
     file &&
@@ -90,7 +102,7 @@ export function DocsFigure({ label, file, ratio = "16 / 9", alt, src, caption }:
   return (
     <figure className={`docs-figure ${isIntegrationHero ? "my-6" : "my-8"} w-full max-w-full`}>
       {resolvedSrc ? (
-        <div className="docs-media relative overflow-hidden rounded-xl border border-white/[0.08] bg-[var(--sx-bg-0c0c0e)] shadow-sm flex items-center justify-center p-0">
+        <div className="docs-media relative overflow-hidden rounded-xl border border-[var(--docs-border)] bg-[var(--docs-media-bg)] shadow-sm flex items-center justify-center p-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={resolvedSrc}
@@ -101,14 +113,14 @@ export function DocsFigure({ label, file, ratio = "16 / 9", alt, src, caption }:
         </div>
       ) : (
         <div
-          className="docs-media relative overflow-hidden rounded-xl border border-white/[0.08] bg-[var(--sx-bg-0c0c0e)] shadow-sm"
+          className="docs-media relative overflow-hidden rounded-xl border border-[var(--docs-border)] bg-[var(--docs-media-bg)] shadow-sm"
           style={{ aspectRatio: ratio }}
         >
           <DocsImagePlaceholder label={label} file={file} ratio={ratio} />
         </div>
       )}
       {!isIntegrationHero && (caption || (!resolvedSrc && label)) && (
-        <figcaption className="mt-2.5 text-center text-[12.5px] text-zinc-400">
+        <figcaption className="mt-2.5 text-center text-[12.5px] text-[var(--docs-muted)]">
           {caption ?? label}
         </figcaption>
       )}
@@ -123,16 +135,16 @@ export function DocsImagePlaceholder({ label, file, ratio = "16 / 9" }: { label:
     <div
       role="img"
       aria-label={`Documentation preview: ${label}`}
-      className="relative flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center bg-[radial-gradient(rgba(255,255,255,0.05)_1px,transparent_1px)] [background-size:20px_20px]"
+      className="relative flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center bg-[radial-gradient(var(--docs-placeholder-dot)_1px,transparent_1px)] [background-size:20px_20px]"
       style={{ aspectRatio: ratio }}
     >
-      <div className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-zinc-400 shadow-inner">
+      <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--docs-placeholder-border)] bg-[var(--docs-placeholder-surface)] text-[var(--docs-muted)] shadow-inner">
         <Camera className="h-5 w-5" strokeWidth={1.5} />
       </div>
 
       <div className="space-y-1">
-        <p className="text-[13.5px] font-medium text-zinc-200 tracking-tight">{label}</p>
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.02] px-2.5 py-0.5 text-[11px] font-mono text-zinc-400">
+        <p className="text-[13.5px] font-medium text-[var(--docs-text)] tracking-tight">{label}</p>
+        <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--docs-border)] bg-[var(--docs-placeholder-chip)] px-2.5 py-0.5 text-[11px] font-mono text-[var(--docs-muted)]">
           <span>{assetPath}</span>
         </div>
       </div>
@@ -146,28 +158,28 @@ export function DocsDiagramPlaceholder({ label, file, ratio = "16 / 9", caption 
   return (
     <figure className="my-8 w-full max-w-full">
       <div
-        className="docs-media relative overflow-hidden rounded-xl border border-white/[0.08] bg-[var(--sx-bg-0c0c0e)] shadow-sm"
+        className="docs-media relative overflow-hidden rounded-xl border border-[var(--docs-border)] bg-[var(--docs-media-bg)] shadow-sm"
         style={{ aspectRatio: ratio }}
       >
         <div
           role="img"
           aria-label={`Architecture diagram: ${label}`}
-          className="relative flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center bg-[radial-gradient(rgba(255,255,255,0.06)_1px,transparent_1px)] [background-size:24px_24px]"
+          className="relative flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center bg-[radial-gradient(var(--docs-placeholder-dot)_1px,transparent_1px)] [background-size:24px_24px]"
         >
-          <div className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-zinc-400 shadow-inner">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--docs-placeholder-border)] bg-[var(--docs-placeholder-surface)] text-[var(--docs-muted)] shadow-inner">
             <Network className="h-5 w-5" strokeWidth={1.5} />
           </div>
 
           <div className="space-y-1">
-            <p className="text-[13.5px] font-medium text-zinc-200 tracking-tight">{label}</p>
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.02] px-2.5 py-0.5 text-[11px] font-mono text-zinc-400">
+            <p className="text-[13.5px] font-medium text-[var(--docs-text)] tracking-tight">{label}</p>
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--docs-border)] bg-[var(--docs-placeholder-chip)] px-2.5 py-0.5 text-[11px] font-mono text-[var(--docs-muted)]">
               <span>{assetPath}</span>
             </div>
           </div>
         </div>
       </div>
       {(caption || label) && (
-        <figcaption className="mt-2.5 text-center text-[12.5px] text-zinc-400">
+        <figcaption className="mt-2.5 text-center text-[12.5px] text-[var(--docs-muted)]">
           {caption ?? label}
         </figcaption>
       )}
@@ -180,7 +192,7 @@ export function DocsVideoPlaceholder({
   file,
   duration,
   caption,
-  poster = "/docs/videos/docs-starting-run.png",
+  poster = "/docs/videos/docs-starting-run.webp",
 }: {
   label: string;
   file: string;
@@ -192,7 +204,7 @@ export function DocsVideoPlaceholder({
 
   return (
     <figure className="docs-figure my-8 w-full max-w-full">
-      <div className="docs-media relative overflow-hidden rounded-xl border border-white/[0.08] bg-[var(--sx-bg-0c0c0e)] shadow-sm">
+      <div className="docs-media relative overflow-hidden rounded-xl border border-[var(--docs-border)] bg-[var(--docs-media-bg)] shadow-sm">
         <video
           controls
           poster={poster}
@@ -205,7 +217,7 @@ export function DocsVideoPlaceholder({
         </video>
       </div>
       {(caption || label) && (
-        <figcaption className="mt-2.5 text-center text-[12.5px] text-zinc-400">
+        <figcaption className="mt-2.5 text-center text-[12.5px] text-[var(--docs-muted)]">
           {caption ?? label}
         </figcaption>
       )}
@@ -226,10 +238,10 @@ export function DocsCallout({ tone, title, children }: { tone: keyof typeof TONE
       className="docs-callout my-6 flex gap-3 rounded-lg border border-[var(--docs-border)] bg-[var(--docs-card)] px-4 py-3.5 shadow-sm"
       data-tone={tone}
     >
-      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-zinc-400" strokeWidth={1.75} aria-hidden />
-      <div className="min-w-0 text-[14px] leading-relaxed text-zinc-300">
-        <p className="font-medium text-white">{title ?? def}</p>
-        <div className="mt-0.5 text-zinc-400">{children}</div>
+      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-[var(--docs-muted)]" strokeWidth={1.75} aria-hidden />
+      <div className="min-w-0 text-[14px] leading-relaxed text-[var(--docs-secondary)]">
+        <p className="font-medium text-[var(--docs-text)]">{title ?? def}</p>
+        <div className="mt-0.5 text-[var(--docs-secondary)]">{children}</div>
       </div>
     </aside>
   );

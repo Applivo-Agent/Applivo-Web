@@ -5,6 +5,7 @@ import { Toggle } from "@/components/settings/toggle";
 import { useSettings } from "@/lib/settings-context";
 import { Zap, RefreshCw, BarChart3, ShieldCheck, Clock } from "lucide-react";
 import { useCallback, useState } from "react";
+import { ApplicationDefaultsCard } from "./application-defaults";
 
 function cn(...classes: (string | boolean | undefined)[]) {
   return classes.filter(Boolean).join(" ");
@@ -127,6 +128,8 @@ export function JobAutomationSection() {
           </div>
         </div>
       </SettingCard>
+
+      <ApplicationDefaultsCard />
 
       <SettingCard
         title="Approval Settings"

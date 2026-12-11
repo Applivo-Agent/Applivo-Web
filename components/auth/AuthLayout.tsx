@@ -4,13 +4,17 @@ import React from "react";
 import Link from "next/link";
 import { ThemeToggle } from "@/components/theme-toggle";
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { X } from "lucide-react";
 
 interface AuthLayoutProps {
   heading: string;
   supportingText: string;
   children: React.ReactNode;
   footer?: React.ReactNode;
+  /** Shows the Sign up / Sign in switch at the top of the card. */
+  tab?: "signup" | "signin";
+  /** Query string carried across the switch (e.g. ?next=...). */
+  tabQuery?: string;
 }
 
 export function AuthLayout({
@@ -18,6 +22,8 @@ export function AuthLayout({
   supportingText,
   children,
   footer,
+  tab,
+  tabQuery,
 }: AuthLayoutProps) {
   return (
     <main className="public-flat min-h-screen w-full max-w-full flex flex-col items-center justify-center bg-[var(--sx-bg-080808)] px-4 py-8 relative overflow-x-hidden overflow-y-auto select-none">
@@ -55,121 +61,75 @@ export function AuthLayout({
             filter: "blur(35px)",
           }}
         />
-
-        {/* Layer 3: Soft feathered planetary horizon extending beyond both viewport edges */}
-        <div
-          className="absolute pointer-events-none"
-          style={{
-            top: "53%",
-            left: "50%",
-            transform: "translateX(-50%)",
-            width: "190vw",
-            minWidth: "700px",
-            maxWidth: "2400px",
-            height: "850px",
-          }}
-        >
-          {/* Feathered atmospheric haze along the rim (soft, blurred, no hard line) */}
-          <div
-            className="absolute inset-0 pointer-events-none"
-            style={{
-              borderRadius: "50% 50% 0 0 / 100% 100% 0 0",
-              borderTop: "1.5px solid rgba(255, 255, 255, 0.20)",
-              boxShadow:
-                "0 -3px 12px rgba(255, 255, 255, 0.10), 0 -8px 24px rgba(255, 255, 255, 0.04)",
-              filter: "blur(3.5px)",
-              WebkitMaskImage:
-                "radial-gradient(ellipse 65% 50% at 50% 0%, black 20%, rgba(0,0,0,0.4) 55%, transparent 85%)",
-              maskImage:
-                "radial-gradient(ellipse 65% 50% at 50% 0%, black 20%, rgba(0,0,0,0.4) 55%, transparent 85%)",
-            }}
-          />
-
-          {/* Faint, delicate central horizon highlight (gently illuminated at center, disappearing at sides) */}
-          <div
-            className="absolute inset-0 pointer-events-none"
-            style={{
-              borderRadius: "50% 50% 0 0 / 100% 100% 0 0",
-              borderTop: "1px solid rgba(220, 220, 230, 0.26)",
-              boxShadow: "0 -1px 6px rgba(255, 255, 255, 0.14)",
-              filter: "blur(1.5px)",
-              WebkitMaskImage:
-                "linear-gradient(to right, transparent 18%, rgba(0,0,0,0.3) 32%, black 44%, black 56%, rgba(0,0,0,0.3) 68%, transparent 82%)",
-              maskImage:
-                "linear-gradient(to right, transparent 18%, rgba(0,0,0,0.3) 32%, black 44%, black 56%, rgba(0,0,0,0.3) 68%, transparent 82%)",
-            }}
-          />
-
-          {/* Dark planetary body below the horizon (solid #080808 occlusion) */}
-          <div
-            className="absolute inset-0 bg-[var(--sx-bg-080808)] pointer-events-none"
-            style={{
-              borderRadius: "50% 50% 0 0 / 100% 100% 0 0",
-              marginTop: "1.5px",
-            }}
-          />
-        </div>
       </div>
 
-      {/* ── CENTERED AUTH PANEL (430px desktop width, 16px radius, #111111 surface, 24–32px padding) ── */}
-      <div className="w-full max-w-[380px] relative z-10">
-        <div className="rounded-2xl bg-[var(--sx-bg-111111)] border border-[var(--sx-bd-232326)] p-5 sm:p-6 shadow-[0_24px_60px_rgba(0,0,0,0.95)]">
-          {/* Logo & Header */}
-          <div className="flex flex-col items-center text-center mb-4">
+      {/* ── AUTH CARD ── */}
+      <div className="relative z-10 w-full max-w-[372px]">
+        <div className="relative overflow-hidden rounded-[22px] border border-[#ffffff]/[0.07] bg-[linear-gradient(160deg,#212124_0%,#1a1a1c_50%,#151517_100%)] p-5 shadow-[0_40px_100px_-24px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.06)] sm:p-6 [html.light_&]:border-[#0f0f11]/[0.08] [html.light_&]:bg-[linear-gradient(160deg,#ffffff_0%,#fafafa_55%,#f4f4f5_100%)] [html.light_&]:shadow-[0_40px_100px_-30px_rgba(15,15,17,0.25),inset_0_1px_0_rgba(255,255,255,1)]">
+          <div aria-hidden className="pointer-events-none absolute -right-28 -top-28 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.16),transparent_62%)] [html.light_&]:bg-[radial-gradient(circle,rgba(15,15,17,0.04),transparent_65%)]" />
+
+          <div className="relative flex items-center justify-between">
+            {tab ? (
+              <div className="inline-flex rounded-full border border-[#ffffff]/[0.06] bg-[#0b0b0c] p-1 shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)] [html.light_&]:border-[#0f0f11]/[0.06] [html.light_&]:bg-[#ececee] [html.light_&]:shadow-[inset_0_1px_2px_rgba(15,15,17,0.08)]">
+                {([
+                  ["signup", "Sign up", "/register"],
+                  ["signin", "Sign in", "/login"],
+                ] as const).map(([key, label, href]) => (
+                  <Link
+                    key={key}
+                    href={href + (tabQuery ?? "")}
+                    aria-current={tab === key ? "page" : undefined}
+                    className={
+                      tab === key
+                        ? "flex h-8 items-center rounded-full bg-[#29292c] px-3.5 text-[13px] font-medium text-[#f4f4f5] shadow-[0_1px_2px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.06)] [html.light_&]:bg-[#ffffff] [html.light_&]:text-[#18181b] [html.light_&]:shadow-[0_1px_3px_rgba(15,15,17,0.12)]"
+                        : "flex h-8 items-center rounded-full px-3.5 text-[13px] font-medium text-[#8a8a90] transition-colors hover:text-[#d4d4d8] [html.light_&]:text-[#71717a] [html.light_&]:hover:text-[#27272a]"
+                    }
+                  >
+                    {label}
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <Link href="/" aria-label="Applivo home">
+                <Image src="/logo.webp" alt="Applivo" width={32} height={32} className="h-8 w-8 object-contain" priority />
+              </Link>
+            )}
             <Link
               href="/"
-              className="inline-flex items-center justify-center mb-3 group transition-transform hover:scale-[1.03] active:scale-[0.98]"
+              aria-label="Close"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-[#ffffff]/[0.1] text-[#d4d4d8] transition-colors hover:bg-[#ffffff]/[0.14] [html.light_&]:bg-[#0f0f11]/[0.05] [html.light_&]:text-[#3f3f46] [html.light_&]:hover:bg-[#0f0f11]/[0.09]"
             >
-              <Image
-                src="/logo.png"
-                alt="Applivo"
-                width={44}
-                height={44}
-                className="h-11 w-11 object-contain"
-                priority
-              />
+              <X className="h-3.5 w-3.5" strokeWidth={2} />
             </Link>
-
-            <h1 className="text-[20px] font-semibold text-[var(--sx-tx-f5f5f5)] tracking-tight">
-              {heading}
-            </h1>
-            <p className="text-[13px] text-[var(--sx-tx-a1a1aa)] mt-1 leading-normal max-w-[320px]">
-              {supportingText}
-            </p>
           </div>
 
-          {/* Development Status Notice Banner inside card (Exact site theme) */}
-          <div className="flex items-center justify-center gap-2 px-3 py-2 mb-4 rounded-lg bg-white/[0.04] border border-white/[0.08] text-center">
-            <span className="w-1.5 h-1.5 rounded-full bg-white/70 animate-pulse shrink-0" />
-            <span className="text-[12px] font-medium text-zinc-300 leading-tight">
-              Platform in Development &bull; Access opening soon
-            </span>
+          <div className="relative mt-5">
+            <h1 className="text-[20px] font-semibold tracking-[-0.025em] text-[#f4f4f5] [html.light_&]:text-[#18181b]">{heading}</h1>
+            {!tab && supportingText && <p className="mt-1 text-[12.5px] leading-[1.55] text-[#8a8a90] [html.light_&]:text-[#71717a]">{supportingText}</p>}
           </div>
 
-          {/* Form Content */}
-          <div className="space-y-3">{children}</div>
 
-          {/* Footer */}
+          <div className="relative mt-4 space-y-2.5">{children}</div>
+
           {footer && (
-            <div className="mt-4 pt-3 border-t border-white/[0.06] text-center text-[13px] text-[var(--sx-tx-a1a1aa)]">
-              {footer}
-            </div>
+            <div className="relative mt-4 text-center text-[12px] text-[#8a8a90] [html.light_&]:text-[#71717a]">{footer}</div>
           )}
+          <p className="relative mt-3 text-center text-[11px] text-[#5c5c63] [html.light_&]:text-[#a1a1aa]">Platform in development · Access opening soon</p>
         </div>
       </div>
     </main>
   );
 }
 
-/* ── SOCIAL AUTH BUTTONS & DIVIDER ── */
+/* ── SHARED FIELD AND BUTTON STYLES ── */
 
-export function AppleIcon({ className = "w-4 h-4" }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-      <path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" />
-    </svg>
-  );
-}
+export const AUTH_INPUT =
+  "w-full h-10 px-3.5 rounded-[9px] bg-[#ffffff]/[0.06] border border-[#ffffff]/[0.06] text-[13.5px] text-[#f4f4f5] placeholder:text-[#6b6b72] outline-none transition-colors focus:border-[#ffffff]/[0.22] focus:bg-[#ffffff]/[0.06] [html.light_&]:bg-[#0f0f11]/[0.03] [html.light_&]:border-[#0f0f11]/[0.1] [html.light_&]:text-[#18181b] [html.light_&]:placeholder:text-[#a1a1aa] [html.light_&]:focus:border-[#0f0f11]/[0.3] [html.light_&]:focus:bg-[#ffffff]";
+
+export const AUTH_PRIMARY =
+  "w-full h-10 flex items-center justify-center gap-2 rounded-[9px] bg-[linear-gradient(180deg,#ffffff,#e4e4e7)] text-[#0a0a0a] text-[13.5px] font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_2px_rgba(0,0,0,0.4)] transition-all hover:brightness-[1.04] active:scale-[0.99] disabled:opacity-50 [html.light_&]:bg-[linear-gradient(180deg,#2a2a2e,#0f0f11)] [html.light_&]:text-[#ffffff] [html.light_&]:shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_1px_2px_rgba(15,15,17,0.2)]";
+
+/* ── SOCIAL AUTH BUTTONS & DIVIDER ── */
 
 export function GoogleIcon({ className = "w-4 h-4" }: { className?: string }) {
   return (
@@ -196,37 +156,23 @@ export function GoogleIcon({ className = "w-4 h-4" }: { className?: string }) {
 
 export function SocialButtons({
   onGoogleClick,
-  onAppleClick,
   googleLoading = false,
-  appleLoading = false,
   compact = false,
 }: {
   onGoogleClick: () => void;
-  onAppleClick: () => void;
   googleLoading?: boolean;
-  appleLoading?: boolean;
   compact?: boolean;
 }) {
   return (
-    <div className="grid grid-cols-2 gap-3">
+    <div className="grid grid-cols-1 gap-3">
       <button
         type="button"
         onClick={onGoogleClick}
-        disabled={googleLoading || appleLoading}
-        className="w-full h-11 flex items-center justify-center gap-2 rounded-xl bg-[var(--sx-bg-18181b)] hover:bg-[var(--sx-bg-202024)] border border-[var(--sx-bd-2b2b2b)] text-[var(--sx-tx-f5f5f5)] text-[13.5px] font-medium transition-all active:scale-[0.99] disabled:opacity-50"
+        disabled={googleLoading}
+        className="w-full h-10 flex items-center justify-center gap-2 rounded-[9px] bg-[#ffffff]/[0.06] border border-[#ffffff]/[0.06] text-[#e4e4e7] text-[13px] font-medium transition-all hover:bg-[#ffffff]/[0.08] active:scale-[0.99] disabled:opacity-50 [html.light_&]:bg-[#ffffff] [html.light_&]:border-[#0f0f11]/[0.1] [html.light_&]:text-[#18181b] [html.light_&]:hover:bg-[#f4f4f5]"
       >
         <GoogleIcon className="w-4 h-4 shrink-0" />
         <span>Google</span>
-      </button>
-
-      <button
-        type="button"
-        onClick={onAppleClick}
-        disabled={appleLoading || googleLoading}
-        className="w-full h-11 flex items-center justify-center gap-2 rounded-xl bg-[var(--sx-bg-18181b)] hover:bg-[var(--sx-bg-202024)] border border-[var(--sx-bd-2b2b2b)] text-[var(--sx-tx-f5f5f5)] text-[13.5px] font-medium transition-all active:scale-[0.99] disabled:opacity-50"
-      >
-        <AppleIcon className="w-4 h-4 text-[var(--sx-tx-f5f5f5)] shrink-0" />
-        <span>Apple</span>
       </button>
     </div>
   );
@@ -234,13 +180,10 @@ export function SocialButtons({
 
 export function AuthDivider({ text = "OR SIGN IN WITH" }: { text?: string }) {
   return (
-    <div className="relative my-4">
-      <div className="absolute inset-0 flex items-center">
-        <div className="w-full border-t border-white/[0.08]" />
-      </div>
-      <div className="relative flex justify-center text-[11px] font-medium tracking-wider">
-        <span className="bg-[var(--sx-bg-111111)] px-3 text-[var(--sx-tx-71717a)] uppercase">{text}</span>
-      </div>
+    <div className="flex items-center gap-3 py-1">
+      <span className="h-px flex-1 bg-[#ffffff]/[0.08] [html.light_&]:bg-[#0f0f11]/[0.08]" />
+      <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#6b6b72] [html.light_&]:text-[#a1a1aa]">{text}</span>
+      <span className="h-px flex-1 bg-[#ffffff]/[0.08] [html.light_&]:bg-[#0f0f11]/[0.08]" />
     </div>
   );
 }

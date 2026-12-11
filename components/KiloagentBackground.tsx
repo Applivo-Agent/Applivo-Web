@@ -69,8 +69,8 @@ export function KiloagentBackground() {
         // Base grey color (brighter for more central visibility)
         const opacity = 0.25 + (Math.random() * 0.35);
         const color = Math.random() < 0.02
-          ? (isLight ? "rgba(70, 72, 78, 0.55)" : "rgba(180, 185, 180, 0.7)")
-          : (isLight ? `rgba(120, 122, 130, ${opacity * 0.6})` : `rgba(80, 85, 80, ${opacity})`);
+          ? (isLight ? "rgba(110, 112, 120, 0.22)" : "rgba(180, 185, 180, 0.7)")
+          : (isLight ? `rgba(150, 152, 160, ${opacity * 0.3})` : `rgba(80, 85, 80, ${opacity})`);   // light: very pale so it never competes with the headline
 
         // Random flicker / brighter greyish white
         ctx.fillStyle = color;

@@ -70,7 +70,7 @@ export function ApplivoLoader({
       >
         <div className="relative flex items-center justify-center">
           <Image
-            src="/logo.png"
+            src="/logo.webp"
             alt="Applivo"
             width={logoSize}
             height={logoSize}
@@ -172,7 +172,7 @@ export function ApplivoLoader({
         {/* Real brand logo directly on page background — no card or bordered container */}
         <div className="relative z-10 flex items-center justify-center">
           <Image
-            src="/logo.png"
+            src="/logo.webp"
             alt="Applivo"
             width={logoSize}
             height={logoSize}

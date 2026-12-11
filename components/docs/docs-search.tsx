@@ -104,9 +104,8 @@ export function DocsSearch({ open, onClose }: DocsSearchProps) {
                   type="button"
                   onMouseEnter={() => setSel(i)}
                   onClick={() => go(i)}
-                  className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors ${
-                    isSelected ? "bg-[var(--docs-card-hover)] text-white" : "text-[var(--docs-secondary)] hover:bg-[var(--docs-card-hover)] hover:text-white"
-                  }`}
+                  className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors ${isSelected ? "bg-[var(--docs-card-hover)] text-[var(--docs-text)]" : "text-[var(--docs-secondary)] hover:bg-[var(--docs-card-hover)] hover:text-[var(--docs-hover)]"
+                    }`}
                 >
                   {r.heading ? (
                     <Hash className="h-4 w-4 shrink-0 text-[var(--docs-muted)]" strokeWidth={1.75} />

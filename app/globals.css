@@ -7,7 +7,8 @@
 /* ============================================
    DARK THEME VARIABLES
    ============================================ */
-:root, .theme-dark-scope {
+:root,
+.theme-dark-scope {
   --background: 0 0% 4%;
   --foreground: 0 0% 96%;
   --card: 0 0% 7%;
@@ -140,7 +141,8 @@
    buttons 12px radius 12px 16px, nav 60px with blur(20px), container 1200px with 32px gutters,
    sections 128px/96px vertical padding, cards #121212 radius 24, integration cards gradient radius 16.
    ============================================ */
-:root, .theme-dark-scope {
+:root,
+.theme-dark-scope {
   --k-bg: #0a0a0a;
   --k-surface: #121212;
   --k-text: #ffffff;
@@ -734,7 +736,8 @@ svg.animate-spin {
    The light scale is a hand-checked mirror: 50<->950 ... 400<->600, with 500 pinned (muted text stays readable on white).
    Contrast of the token pairs is asserted in lib/theme-contrast.test.mjs.
    ============================================ */
-:root, .theme-dark-scope {
+:root,
+.theme-dark-scope {
   color-scheme: dark;
   --tw-white: 255 255 255;
   --tw-black: 0 0 0;
@@ -972,12 +975,18 @@ svg.animate-spin {
   --border-strong: var(--app-border-strong);
   --shadow-float: 0 12px 32px -8px rgba(0, 0, 0, 0.6);
   --scroll-thumb: #2d2d2f;
-  --scrollbar-thumb-soft: rgba(255, 255, 255, 0.1); --scrollbar-thumb-soft-hover: rgba(255, 255, 255, 0.2);
+  --scrollbar-thumb-soft: rgba(255, 255, 255, 0.1);
+  --scrollbar-thumb-soft-hover: rgba(255, 255, 255, 0.2);
   --app-label: #78787d;
-  --accent-bg: #ececec; --accent-bg-hover: #ffffff; --on-accent: #111111;
+  --accent-bg: #ececec;
+  --accent-bg-hover: #ffffff;
+  --on-accent: #111111;
   --scrim: rgba(0, 0, 0, 0.6);
   --focus-ring: rgba(255, 255, 255, 0.4);
-  --status-success: #34d399; --status-warning: #fbbf24; --status-danger: #f87171; --status-info: #60a5fa;
+  --status-success: #34d399;
+  --status-warning: #fbbf24;
+  --status-danger: #f87171;
+  --status-info: #60a5fa;
   /* chart tokens (read by lib/chart-theme through useChartTheme) */
   --chart-grid: rgba(255, 255, 255, 0.05);
   --chart-axis: #71717a;
@@ -1247,12 +1256,18 @@ html.light {
 
   --shadow-float: 0 12px 32px -8px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.06);
   --scroll-thumb: #cfcfd4;
-  --scrollbar-thumb-soft: rgba(0, 0, 0, 0.18); --scrollbar-thumb-soft-hover: rgba(0, 0, 0, 0.3);
+  --scrollbar-thumb-soft: rgba(0, 0, 0, 0.18);
+  --scrollbar-thumb-soft-hover: rgba(0, 0, 0, 0.3);
   --app-label: #6a6a73;
-  --accent-bg: #18181b; --accent-bg-hover: #000000; --on-accent: #ffffff;
+  --accent-bg: #18181b;
+  --accent-bg-hover: #000000;
+  --on-accent: #ffffff;
   --scrim: rgba(24, 24, 27, 0.4);
   --focus-ring: rgba(24, 24, 27, 0.5);
-  --status-success: #047857; --status-warning: #b45309; --status-danger: #b91c1c; --status-info: #1d4ed8;
+  --status-success: #047857;
+  --status-warning: #b45309;
+  --status-danger: #b91c1c;
+  --status-info: #1d4ed8;
   --chart-grid: rgba(0, 0, 0, 0.07);
   --chart-axis: #52525b;
   --chart-tooltip-bg: #ffffff;
@@ -1268,11 +1283,13 @@ html.light {
    Type follows the same screenshots: 13px UI text (nav "Serverless" measures ~63-68 logical px), 22px page title,
    32px nav rows, ~52px header, 32px avatar.
    ============================================ */
-:root, .theme-dark-scope {
+:root,
+.theme-dark-scope {
   --app-sidebar: #101012;
   --app-header: #101012;
   --app-bg: #0c0c0e;
-  --app-card: var(--app-sidebar);   /* cards share the sidebar/top-bar surface */
+  --app-card: var(--app-sidebar);
+  /* cards share the sidebar/top-bar surface */
   --app-nested: #1a1a1c;
   --app-inset: #141416;
   --app-menu: #151516;
@@ -1988,82 +2005,102 @@ input[type="tel"]:focus-visible {
 }
 
 /* ============================================
-   DOCUMENTATION PORTAL (/docs)
-   Measured from the Linear Docs screenshots (scale ~1.39x): page and sidebar #080a0b, cards #161616, card border #222222,
-   dividers #242627, sidebar ~273px, header ~61px, article column ~635px, right outline at ~1090px, 36px title, 16px body.
+/* ============================================
+   DOCUMENTATION PORTAL (/docs) - LINEAR DESIGN SYSTEM
+   Exact specifications inspired by Linear Docs:
+   - Deep near-black background #09090b
+   - Neutral card surfaces #121214 with hover #17171a
+   - Hairline borders rgba(255, 255, 255, 0.07) and subtle rgba(255, 255, 255, 0.04)
+   - High-contrast crisp typography: Primary #f0f0f2, Secondary #9fa0a7, Muted #6f7078
+   - Sidebar width 268px, Header height 54px
+   - Maximum reading column 680px, centered
+   - Right outline / TOC 220px sticky
    ============================================ */
 .docs {
-  --docs-bg: #080809;
-  --docs-sidebar-bg: #090909;
-  --docs-header-bg: #090909;
-  --docs-card: #151515;
-  --docs-card-hover: #1b1b1b;
-  --docs-border: #252525;
-  --docs-border-subtle: #1c1c1c;
-  --docs-border-strong: #333333;
-  --docs-text: #EDEDEF;
-  --docs-secondary: #92939B;
-  --docs-muted: #73747D;
-  --docs-sidebar-w: 284px;
-  --docs-header-h: 62px;
+  --docs-bg: #09090b;
+  --docs-sidebar-bg: #0c0c0e;
+  --docs-header-bg: #09090b;
+  --docs-card: #121214;
+  --docs-card-hover: #17171a;
+  --docs-border: rgba(255, 255, 255, 0.07);
+  --docs-border-subtle: rgba(255, 255, 255, 0.04);
+  --docs-border-strong: rgba(255, 255, 255, 0.12);
+  --docs-text: #f0f0f2;
+  --docs-secondary: #9fa0a7;
+  --docs-muted: #6f7078;
+  --docs-body: #cfd0d6;
+  --docs-hover: #ffffff;
+  --docs-icon-hover: #d4d4d8;
+  --docs-h2-border: rgba(255, 255, 255, 0.04);
+  --docs-media-bg: #0d0d10;
+  --docs-placeholder-dot: rgba(255, 255, 255, 0.05);
+  --docs-placeholder-border: rgba(255, 255, 255, 0.10);
+  --docs-placeholder-surface: rgba(255, 255, 255, 0.04);
+  --docs-placeholder-chip: rgba(255, 255, 255, 0.02);
+  --docs-success: #34d399;
+  --docs-sidebar-w: 268px;
+  --docs-header-h: 54px;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
 .docs .docs-title {
-  font-size: 30px;
-  line-height: 38px;
+  font-size: 32px;
+  line-height: 40px;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   color: var(--docs-text);
 }
 
 .docs .docs-lead {
-  margin-top: 8px;
-  font-size: 14.5px;
-  line-height: 23px;
+  margin-top: 10px;
+  margin-bottom: 24px;
+  font-size: 15.5px;
+  line-height: 24px;
   color: var(--docs-secondary);
 }
 
 .docs .docs-h2 {
-  margin-top: 36px;
-  margin-bottom: 10px;
-  font-size: 20px;
-  line-height: 27px;
+  margin-top: 40px;
+  margin-bottom: 12px;
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--docs-text);
+  scroll-margin-top: 80px;
+  border-bottom: 1px solid var(--docs-h2-border);
+  padding-bottom: 8px;
+}
+
+.docs .docs-h3 {
+  margin-top: 28px;
+  margin-bottom: 8px;
+  font-size: 17px;
+  line-height: 25px;
   font-weight: 600;
   letter-spacing: -0.015em;
   color: var(--docs-text);
   scroll-margin-top: 80px;
 }
 
-.docs .docs-h3 {
-  margin-top: 22px;
-  margin-bottom: 8px;
-  font-size: 16px;
-  line-height: 23px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--docs-text);
-  scroll-margin-top: 80px;
-}
-
 .docs .docs-p {
-  margin-top: 10px;
-  font-size: 14px;
-  line-height: 22.5px;
-  color: rgb(var(--tw-zinc-300));
+  margin-top: 12px;
+  font-size: 14.5px;
+  line-height: 24px;
+  color: var(--docs-body);
 }
 
 .docs .docs-list {
-  margin-top: 8px;
-  padding-left: 18px;
-  font-size: 14px;
-  line-height: 22.5px;
-  color: rgb(var(--tw-zinc-300));
+  margin-top: 10px;
+  padding-left: 20px;
+  font-size: 14.5px;
+  line-height: 24px;
+  color: var(--docs-body);
 }
 
 .docs .docs-list li {
-  margin-top: 4px;
+  margin-top: 6px;
   padding-left: 2px;
 }
 
@@ -2075,7 +2112,7 @@ input[type="tel"]:focus-visible {
   overflow: hidden;
   border-radius: 12px;
   border: 1px solid var(--docs-border);
-  background: var(--docs-card);
+  background: var(--docs-media-bg);
   max-width: 100%;
 }
 
@@ -2090,8 +2127,8 @@ input[type="tel"]:focus-visible {
   }
 
   .docs .docs-h2 {
-    font-size: 18px;
-    line-height: 25px;
+    font-size: 19px;
+    line-height: 26px;
   }
 }
 
@@ -2148,6 +2185,7 @@ html {
 .landing-typography .font-medium {
   font-weight: var(--fw-ui) !important;
 }
+
 /* ============================================
    USER APP — one small type scale and one font.
    Titles/metrics 18 · section 14 · body 13 · meta 12 (Inter everywhere except code).
@@ -2156,31 +2194,37 @@ html {
 .user-app *:not(code):not(pre):not(kbd):not(.font-mono) {
   font-family: 'Inter', -apple-system, 'Segoe UI', sans-serif;
 }
+
 /* titles + big numbers */
 .user-app h1,
-.user-app :is([class*="text-[40px]"],[class*="text-[36px]"],[class*="text-[32px]"],[class*="text-[30px]"],[class*="text-[28px]"],[class*="text-[26px]"],[class*="text-[24px]"],[class*="text-[22px]"],[class*="text-[20px]"],[class*="text-[19px]"],[class*="text-[18px]"],[class*="text-xl"],[class*="text-2xl"],[class*="text-3xl"],[class*="text-4xl"],[class*="text-5xl"]) {
+.user-app :is([class*="text-[40px]"], [class*="text-[36px]"], [class*="text-[32px]"], [class*="text-[30px]"], [class*="text-[28px]"], [class*="text-[26px]"], [class*="text-[24px]"], [class*="text-[22px]"], [class*="text-[20px]"], [class*="text-[19px]"], [class*="text-[18px]"], [class*="text-xl"], [class*="text-2xl"], [class*="text-3xl"], [class*="text-4xl"], [class*="text-5xl"]) {
   font-size: 18px !important;
   line-height: 24px !important;
   letter-spacing: -0.01em;
 }
+
 /* section headings */
-.user-app :is([class*="text-[17px]"],[class*="text-[16px]"],[class*="text-[15px]"],[class*="text-[14.5px]"],[class*="text-[14px]"],[class*="text-lg"],[class*="text-base"]) {
+.user-app :is([class*="text-[17px]"], [class*="text-[16px]"], [class*="text-[15px]"], [class*="text-[14.5px]"], [class*="text-[14px]"], [class*="text-lg"], [class*="text-base"]) {
   font-size: 14px !important;
   line-height: 20px !important;
 }
+
 /* body */
-.user-app :is([class*="text-[13.5px]"],[class*="text-[13px]"],[class*="text-[12.5px]"],[class*="text-sm"]) {
+.user-app :is([class*="text-[13.5px]"], [class*="text-[13px]"], [class*="text-[12.5px]"], [class*="text-sm"]) {
   font-size: 13px !important;
   line-height: 18px !important;
 }
+
 /* meta */
-.user-app :is([class*="text-[12px]"],[class*="text-[11.5px]"],[class*="text-[11px]"],[class*="text-[10.5px]"],[class*="text-[10px]"],[class*="text-[9px]"],[class*="text-xs"]) {
+.user-app :is([class*="text-[12px]"], [class*="text-[11.5px]"], [class*="text-[11px]"], [class*="text-[10.5px]"], [class*="text-[10px]"], [class*="text-[9px]"], [class*="text-xs"]) {
   font-size: 12px !important;
   line-height: 16px !important;
 }
 
 /* "Smooth transitions" off (Settings > Appearance): no animated transitions or keyframes anywhere. */
-html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-motion="reduced"] *::after {
+html[data-motion="reduced"] *,
+html[data-motion="reduced"] *::before,
+html[data-motion="reduced"] *::after {
   animation-duration: 0.001ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.001ms !important;
@@ -2188,25 +2232,72 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
 }
 
 /* The pricing card's price keeps its landing-page size inside the compact user-app type scale. */
-.user-app [data-plan-price] { font-size: 29px !important; line-height: 1 !important; letter-spacing: -0.01em; }
+.user-app [data-plan-price] {
+  font-size: 29px !important;
+  line-height: 1 !important;
+  letter-spacing: -0.01em;
+}
+
+/* One large invite headline per banner (Refer & earn), the only title allowed above the 18px cap. */
+.user-app [data-hero-title] {
+  font-size: 22px !important;
+  line-height: 1.25 !important;
+  letter-spacing: -0.02em;
+}
+@media (min-width: 640px) {
+  .user-app [data-hero-title] {
+    font-size: 26px !important;
+  }
+}
 
 /* ── Density (Settings → Appearance) ──────────────────────────────────────────
    html[data-density] is set from the saved setting. "comfortable" is the baseline; only the user app is
    affected (the admin console is not inside .user-app). */
-.user-app { --d-gap: 12px; --d-card-pad: 20px; --d-row-y: 10px; --d-grid-gap: 16px; }
-html[data-density="compact"]  .user-app { --d-gap: 8px; --d-card-pad: 14px; --d-row-y: 6px;  --d-grid-gap: 10px; }
-html[data-density="spacious"] .user-app { --d-gap: 20px; --d-card-pad: 26px; --d-row-y: 14px; --d-grid-gap: 22px; }
-.user-app .dash-page { gap: var(--d-gap) !important; }   /* pages set !gap-3 themselves: this makes that value density-aware */
-.user-app main .grid:is([class*="gap-3"], [class*="gap-4"], [class*="gap-5"], [class*="gap-6"]) { gap: var(--d-grid-gap); }
-.user-app [class*="rounded-"][class*="border"]:is(.p-4, .p-5, .p-6) { padding: var(--d-card-pad); }
-.user-app :is(td, th) { padding-block: var(--d-row-y); }
+.user-app {
+  --d-gap: 12px;
+  --d-card-pad: 20px;
+  --d-row-y: 10px;
+  --d-grid-gap: 16px;
+}
+
+html[data-density="compact"] .user-app {
+  --d-gap: 8px;
+  --d-card-pad: 14px;
+  --d-row-y: 6px;
+  --d-grid-gap: 10px;
+}
+
+html[data-density="spacious"] .user-app {
+  --d-gap: 20px;
+  --d-card-pad: 26px;
+  --d-row-y: 14px;
+  --d-grid-gap: 22px;
+}
+
+.user-app .dash-page {
+  gap: var(--d-gap) !important;
+}
+
+/* pages set !gap-3 themselves: this makes that value density-aware */
+.user-app main .grid:is([class*="gap-3"], [class*="gap-4"], [class*="gap-5"], [class*="gap-6"]) {
+  gap: var(--d-grid-gap);
+}
+
+.user-app [class*="rounded-"][class*="border"]:is(.p-4, .p-5, .p-6) {
+  padding: var(--d-card-pad);
+}
+
+.user-app :is(td, th) {
+  padding-block: var(--d-row-y);
+}
 
 /* ============================================
    THEME: arbitrary-colour bridge. Generated by the Phase 6 codemod from bg-/text-/border-[#hex] utilities in the authenticated
    app and admin. Dark values are the exact original hexes; light values are chosen by role (surface / text / border) and
    lightness band, not by inversion. New code should use the semantic --app-* tokens instead of adding to this list.
    ============================================ */
-:root, .theme-dark-scope {
+:root,
+.theme-dark-scope {
   --sx-bd-121214: #121214;
   --sx-bd-1c1c1c: #1c1c1c;
   --sx-bd-222222: #222222;
@@ -2261,6 +2352,7 @@ html[data-density="spacious"] .user-app { --d-gap: 20px; --d-card-pad: 26px; --d
   --sx-tx-d4d4d4: #d4d4d4;
   --sx-tx-ededed: #ededed;
 }
+
 html.light {
   --sx-bd-121214: rgba(0, 0, 0, 0.06);
   --sx-bd-1c1c1c: rgba(0, 0, 0, 0.10);
@@ -2318,13 +2410,17 @@ html.light {
 }
 
 /* Chart series colours: dark = original hex, light = the same hue darkened ~30% so marks keep >=3:1 on white. Generated with the chart migration. */
-:root, .theme-dark-scope {
+:root,
+.theme-dark-scope {
   --chart-cursor: rgba(255, 255, 255, 0.18);
   --chart-bar-cursor: rgba(255, 255, 255, 0.03);
   --chart-dot-stroke: #0d0e11;
+  --chart-ink: #f4f4f5;              /* primary series line (dashboard activity) */
+  --chart-ink-fill: rgba(244, 244, 245, 0.16);
   --cc-06b6d4: #06b6d4;
   --cc-10b981: #10b981;
   --cc-14b8a6: #14b8a6;
+  --cc-f43f5e: #f43f5e;
   --cc-22d3ee: #22d3ee;
   --cc-34d399: #34d399;
   --cc-38bdf8: #38bdf8;
@@ -2347,13 +2443,17 @@ html.light {
   --cc-fb923c: #fb923c;
   --cc-fbbf24: #fbbf24;
 }
+
 html.light {
   --chart-cursor: rgba(0, 0, 0, 0.22);
   --chart-bar-cursor: rgba(0, 0, 0, 0.04);
   --chart-dot-stroke: #ffffff;
+  --chart-ink: #18181b;
+  --chart-ink-fill: rgba(24, 24, 27, 0.10);
   --cc-06b6d4: #047f94;
   --cc-10b981: #0b815a;
   --cc-14b8a6: #0e8074;
+  --cc-f43f5e: #be123c;
   --cc-22d3ee: #1793a6;
   --cc-34d399: #24936b;
   --cc-38bdf8: #2784ad;
@@ -2378,12 +2478,31 @@ html.light {
 }
 
 /* AI activity heatmap: the blue ramp stays blue in both themes; the empty cell and ramp direction follow the theme. */
-:root, .theme-dark-scope { --heat-0: rgba(255, 255, 255, 0.045); --heat-1: #12335f; --heat-2: #1b4f96; --heat-3: #1f6fd6; --heat-4: #1a8cff; }
-html.light { --heat-0: rgba(0, 0, 0, 0.06); --heat-1: #bcd6f7; --heat-2: #7db0ee; --heat-3: #3b82f6; --heat-4: #1d4ed8; }
+:root,
+.theme-dark-scope {
+  --heat-0: rgba(255, 255, 255, 0.045);
+  --heat-1: #12335f;
+  --heat-2: #1b4f96;
+  --heat-3: #1f6fd6;
+  --heat-4: #1a8cff;
+}
+
+html.light {
+  --heat-0: rgba(0, 0, 0, 0.06);
+  --heat-1: #bcd6f7;
+  --heat-2: #7db0ee;
+  --heat-3: #3b82f6;
+  --heat-4: #1d4ed8;
+}
 
 /* Landing tokens (light) */
 html.light {
-  --k-bg: #ffffff; --k-surface: #f4f4f5; --k-text: #18181b; --k-muted: #52525b; --k-dim: #6a6a73; --k-faint: #d4d4d8;
+  --k-bg: #ffffff;
+  --k-surface: #f4f4f5;
+  --k-text: #18181b;
+  --k-muted: #52525b;
+  --k-dim: #6a6a73;
+  --k-faint: #d4d4d8;
   --k-accent-glow: rgba(43, 149, 255, 0.22);
   --k-header-bg: rgba(255, 255, 255, 0.7);
 }
@@ -2392,7 +2511,8 @@ html.light {
    THEME (landing): arbitrary-colour bridge for the landing page, generated by the same codemod. Dark values are the exact original hexes; light values are chosen by role (surface / text / border) and
    lightness band, not by inversion. New code should use the semantic --app-* tokens instead of adding to this list.
    ============================================ */
-:root, .theme-dark-scope {
+:root,
+.theme-dark-scope {
   --sx-bd-121212: #121212;
   --sx-bd-1a1a1a: #1a1a1a;
   --sx-bd-252525: #252525;
@@ -2435,6 +2555,7 @@ html.light {
   --sx-tx-f5f5f5: #f5f5f5;
   --sx-tx-ffffff: #ffffff;
 }
+
 html.light {
   --sx-bd-121212: rgba(0, 0, 0, 0.06);
   --sx-bd-1a1a1a: rgba(0, 0, 0, 0.10);
@@ -2480,16 +2601,26 @@ html.light {
 }
 
 /* A subtree that keeps the dark palette in light mode (product mockups). Variables are re-declared above; text colour is reset here. */
-.theme-dark-scope { color: hsl(var(--foreground)); color-scheme: dark; }
+.theme-dark-scope {
+  color: hsl(var(--foreground));
+  color-scheme: dark;
+}
 
-:root, .theme-dark-scope { --testimonial-card-bg: linear-gradient(180deg, #202020 0%, #191919 48%, #121212 100%); }
-html.light { --testimonial-card-bg: linear-gradient(180deg, #ffffff 0%, #fafafa 100%); }
+:root,
+.theme-dark-scope {
+  --testimonial-card-bg: linear-gradient(180deg, #202020 0%, #191919 48%, #121212 100%);
+}
+
+html.light {
+  --testimonial-card-bg: linear-gradient(180deg, #ffffff 0%, #fafafa 100%);
+}
 
 /* ============================================
    THEME (landing): arbitrary-colour bridge for the landing page, generated by the same codemod. Dark values are the exact original hexes; light values are chosen by role (surface / text / border) and
    lightness band, not by inversion. New code should use the semantic --app-* tokens instead of adding to this list.
    ============================================ */
-:root, .theme-dark-scope {
+:root,
+.theme-dark-scope {
   --sx-bd-2d2d2d: #2d2d2d;
   --sx-bd-3a3a3a: #3a3a3a;
   --sx-bg-131313: #131313;
@@ -2497,6 +2628,7 @@ html.light { --testimonial-card-bg: linear-gradient(180deg, #ffffff 0%, #fafafa 
   --sx-bg-f5f5f5: #f5f5f5;
   --sx-tx-0a0a0a: #0a0a0a;
 }
+
 html.light {
   --sx-bd-2d2d2d: rgba(0, 0, 0, 0.15);
   --sx-bd-3a3a3a: rgba(0, 0, 0, 0.22);
@@ -2509,27 +2641,39 @@ html.light {
 /* ============================================
    LIGHT THEME REFINEMENT (landing): flat surfaces, no dark-theme glows, clean mockup edges
    ============================================ */
-/* Product mockups keep their own dark look: no fade-to-page (it reads as a grey smear on white), a crisp edge instead. */
-html.light .mockup-fade { -webkit-mask-image: none !important; mask-image: none !important; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; }
-html.light .mockup-dissolve { display: none; }
+/* Hero product mockup: same fade-into-the-page as dark. The mockup is light here, so it melts into the light page. */
+
 /* Dark-theme shadows are heavy black glows; in light, cards sit on a hairline border with at most a faint shadow. */
 html.light :is(.landing-typography, .public-flat) :is([class*="shadow-["], .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl, .shadow-2xl):not(.theme-dark-scope):not(.theme-dark-scope *) {
   box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05);
 }
+
 /* Floating layers (nav, dropdowns) keep a real shadow. */
-html.light .landing-typography header :is([class*="shadow-["]) { box-shadow: 0 1px 0 rgba(24, 24, 27, 0.06); }
+html.light .landing-typography header :is([class*="shadow-["]) {
+  box-shadow: 0 1px 0 rgba(24, 24, 27, 0.06);
+}
+
 /* The ambient white radial glows used on dark sections have no meaning on white. */
 html.light .landing-typography [class*="radial-gradient(circle_at_center,rgba(255,255,255"],
-html.light .landing-typography [class*="radial-gradient(ellipse_at_top,rgba(255,255,255"] { background-image: none; }
-/* Dark mockups on a light page: replace the near-black glow with a short neutral shadow. */
-html.light .mockup-fade { box-shadow: 0 12px 28px -14px rgba(24, 24, 27, 0.35) !important; }
-html.light .theme-dark-scope [class*="backdrop-blur-2xl"] { box-shadow: 0 10px 28px -12px rgba(24, 24, 27, 0.4) !important; }
+html.light .landing-typography [class*="radial-gradient(ellipse_at_top,rgba(255,255,255"] {
+  background-image: none;
+}
+
+/* The hero mockup fades out at the bottom, so a drop shadow would outline the faded edge: none in light. */
+html.light .mockup-fade {
+  box-shadow: none !important;
+}
+
+html.light .theme-dark-scope [class*="backdrop-blur-2xl"] {
+  box-shadow: 0 10px 28px -12px rgba(24, 24, 27, 0.4) !important;
+}
 
 /* ============================================
    THEME (landing): arbitrary-colour bridge for the landing page, generated by the same codemod. Dark values are the exact original hexes; light values are chosen by role (surface / text / border) and
    lightness band, not by inversion. New code should use the semantic --app-* tokens instead of adding to this list.
    ============================================ */
-:root, .theme-dark-scope {
+:root,
+.theme-dark-scope {
   --sx-bd-1c1c24: #1c1c24;
   --sx-bd-202020: #202020;
   --sx-bd-232326: #232326;
@@ -2549,6 +2693,7 @@ html.light .theme-dark-scope [class*="backdrop-blur-2xl"] { box-shadow: 0 10px 2
   --sx-tx-d4d4d8: #d4d4d8;
   --sx-tx-ededef: #ededef;
 }
+
 html.light {
   --sx-bd-1c1c24: rgba(0, 0, 0, 0.10);
   --sx-bd-202020: rgba(0, 0, 0, 0.10);
@@ -2584,21 +2729,41 @@ html.light .docs {
   --docs-secondary: #4f4f58;
   --docs-muted: #62626b;
   --docs-dim: #62626b;
+  --docs-body: #33333a;
+  --docs-hover: #18181b;
+  --docs-icon-hover: #27272a;
+  --docs-h2-border: #e4e4e7;
+  --docs-media-bg: #ffffff;
+  --docs-placeholder-dot: rgba(24, 24, 27, 0.10);
+  --docs-placeholder-border: #d4d4d8;
+  --docs-placeholder-surface: #f1f1f3;
+  --docs-placeholder-chip: #f8f8f9;
+  --docs-success: #047857;
 }
 
 /* Auth pages: the white ambient glows / horizon are dark-theme atmosphere; light shows the flat page. */
-html.light .auth-bg > * { display: none; }
+html.light .auth-bg>* {
+  display: none;
+}
 
 /* Onboarding backdrop (animated dark gradient and grid) has no light counterpart: flat page. */
-html.light .animated-gradient { background: var(--app-bg); animation: none; }
-html.light .grid-pattern { background-image: none; }
+html.light .animated-gradient {
+  background: var(--app-bg);
+  animation: none;
+}
+
+html.light .grid-pattern {
+  background-image: none;
+}
 
 /* alpha-form colours converted to color-mix over these variables */
-:root, .theme-dark-scope {
+:root,
+.theme-dark-scope {
   --sx-bg-141415: #141415;
   --sx-bg-1a1a1e: #1a1a1e;
   --sx-bg-242424: #242424;
 }
+
 html.light {
   --sx-bg-141415: #ffffff;
   --sx-bg-1a1a1e: #f1f1f3;
@@ -2606,34 +2771,266 @@ html.light {
 }
 
 /* Legacy dark surfaces used by the onboarding flow and a few badges. */
-html.light .glass { background: rgba(255, 255, 255, 0.7); border-color: var(--app-border); }
-html.light .glass-card { background: var(--app-card); border-color: var(--app-border-strong); box-shadow: none; }
-html.light .glass-card:hover { border-color: rgba(0, 0, 0, 0.28); }
-html.light .dark-card { background: var(--app-card); border-color: var(--app-border-strong); }
-html.light .dark-card:hover { box-shadow: 0 1px 2px rgba(24, 24, 27, 0.06); }
-html.light .gradient-text { background: linear-gradient(135deg, #18181b, #52525b); -webkit-background-clip: text; background-clip: text; }
-html.light .k-badge-tag { color: #0560c0; }
+html.light .glass {
+  background: rgba(255, 255, 255, 0.7);
+  border-color: var(--app-border);
+}
+
+html.light .glass-card {
+  background: var(--app-card);
+  border-color: var(--app-border-strong);
+  box-shadow: none;
+}
+
+html.light .glass-card:hover {
+  border-color: rgba(0, 0, 0, 0.28);
+}
+
+html.light .dark-card {
+  background: var(--app-card);
+  border-color: var(--app-border-strong);
+}
+
+html.light .dark-card:hover {
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.06);
+}
+
+html.light .gradient-text {
+  background: linear-gradient(135deg, #18181b, #52525b);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+html.light .k-badge-tag {
+  color: #0560c0;
+}
 
 /* Hue-bearing colours that the lightness-band codemod would otherwise flatten to grey in light. */
 html.light {
-  --sx-bg-1e3a5f: #dbeafe;      /* selected-text chip in the editor demo: light blue wash, blue border stays */
+  --sx-bg-1e3a5f: #dbeafe;
+  /* selected-text chip in the editor demo: light blue wash, blue border stays */
   --sx-tx-22c55e: #15803d;
   --sx-tx-d47474: #b42f2f;
   --sx-tx-d4a574: #9a5b13;
   --sx-tx-d4a5a5: #a04040;
   --sx-bd-3a2e20: rgba(180, 110, 20, 0.35);
 }
+
 /* Monochrome-white brand marks (served as <img>, so they cannot read CSS variables): dark on light pages, original in dark mockups. */
 html.light img:is([src*="logos/github.svg"], [src*="logos%2Fgithub.svg"], [src*="logos/notion.svg"], [src*="logos%2Fnotion.svg"], [src*="logos/workday.svg"], [src*="logos%2Fworkday.svg"]):not(.theme-dark-scope *) {
   filter: invert(1);
 }
 
-:root, .theme-dark-scope { --autofill-focus-border: rgba(255, 255, 255, 0.3); }
-html.light { --autofill-focus-border: rgba(0, 0, 0, 0.35); }
+:root,
+.theme-dark-scope {
+  --autofill-focus-border: rgba(255, 255, 255, 0.3);
+}
+
+html.light {
+  --autofill-focus-border: rgba(0, 0, 0, 0.35);
+}
 
 /* One footer everywhere: pages set different base fonts and letter-spacing (the landing page's typography class), which made the
    oversized wordmark and the footer height differ between pages. */
-.site-footer, .site-footer * { font-family: Inter, -apple-system, 'Segoe UI', sans-serif; letter-spacing: normal; }
-.site-footer .footer-wordmark { letter-spacing: -0.05em; }
-.site-footer .footer-wordmark { font-weight: 800 !important; line-height: 1 !important; }
-.site-footer { line-height: 1.5; font-size: 16px; }
+.site-footer,
+.site-footer * {
+  font-family: Inter, -apple-system, 'Segoe UI', sans-serif;
+  letter-spacing: normal;
+}
+
+.site-footer .footer-wordmark {
+  letter-spacing: -0.05em;
+}
+
+.site-footer .footer-wordmark {
+  font-weight: 800 !important;
+  line-height: 1 !important;
+}
+
+.site-footer {
+  line-height: 1.5;
+  font-size: 16px;
+}
+
+/* ═════════════════════════════════════════════════════════════════════════════════════════════
+   APP DARK THEME — neutral greys, white as the only highlight (no brand hue).
+   Scoped to html.app-graphite (set by <AppShell/>), so marketing pages and the light theme are
+   untouched, while dialogs / popovers / toasts portalled into <body> share the same tokens.
+   Surfaces step up in lightness (sidebar < canvas < input < card < raised) so a card is
+   visible by its fill, not only by its border. Status colours (success / warning / danger /
+   info) are kept only where they carry meaning.
+   ═════════════════════════════════════════════════════════════════════════════════════════════ */
+html.app-graphite:not(.light) {
+  color-scheme: dark;
+  /* surfaces */
+  --app-sidebar: #111111;
+  --app-header: #171717;
+  --app-bg: #171717;
+  --app-inset: #1C1C1C;          /* inputs, wells */
+  --app-card: #212121;           /* primary cards */
+  --app-nested: #282828;         /* raised / interactive surfaces inside a card */
+  --app-menu: #282828;           /* popovers, menus, dialogs */
+  --app-border: #2C2C2C;         /* dividers inside cards */
+  --app-border-strong: #383838;  /* card + control boundaries */
+  --app-border-emph: #4A4A4A;    /* selected / emphasised */
+  --app-hover: rgba(255, 255, 255, 0.045);
+  --app-active: rgba(255, 255, 255, 0.08);
+  /* text */
+  --app-text: #F2F2F2;
+  --app-text-dim: #B4B4B4;
+  --app-label: #909090;
+  /* highlight: white */
+  --accent-solid: #F2F2F2;
+  --accent-solid-hover: #FFFFFF;
+  --accent-solid-ink: #111111;
+  --accent-solid-soft: rgba(255, 255, 255, 0.08);
+  --accent-bg: #F2F2F2;
+  --accent-bg-hover: #FFFFFF;
+  --on-accent: #111111;
+  --focus-ring: rgba(255, 255, 255, 0.55);
+  --scrim: rgba(0, 0, 0, 0.66);
+  --shadow-float: 0 14px 36px -12px rgba(0, 0, 0, 0.6);
+  --scroll-thumb: #383838;
+  --scrollbar-thumb-soft: rgba(255, 255, 255, 0.10);
+  --scrollbar-thumb-soft-hover: rgba(255, 255, 255, 0.18);
+  --app-radius-card: 14px;
+  --app-radius-control: 10px;
+  /* neutral grey ramp for tailwind zinc / neutral / gray */
+  --tw-white: 242 242 242;
+  --tw-black: 17 17 17;
+  --tw-zinc-50: 250 250 250;
+  --tw-zinc-100: 242 242 242;
+  --tw-zinc-200: 226 226 226;
+  --tw-zinc-300: 204 204 204;
+  --tw-zinc-400: 180 180 180;
+  --tw-zinc-500: 144 144 144;
+  --tw-zinc-600: 110 110 110;
+  --tw-zinc-700: 74 74 74;
+  --tw-zinc-800: 56 56 56;
+  --tw-zinc-900: 33 33 33;
+  --tw-zinc-950: 23 23 23;
+  --tw-neutral-50: 250 250 250;
+  --tw-neutral-100: 242 242 242;
+  --tw-neutral-200: 226 226 226;
+  --tw-neutral-300: 204 204 204;
+  --tw-neutral-400: 180 180 180;
+  --tw-neutral-500: 144 144 144;
+  --tw-neutral-600: 110 110 110;
+  --tw-neutral-700: 74 74 74;
+  --tw-neutral-800: 56 56 56;
+  --tw-neutral-900: 33 33 33;
+  --tw-neutral-950: 23 23 23;
+  --tw-gray-50: 250 250 250;
+  --tw-gray-100: 242 242 242;
+  --tw-gray-200: 226 226 226;
+  --tw-gray-300: 204 204 204;
+  --tw-gray-400: 180 180 180;
+  --tw-gray-500: 144 144 144;
+  --tw-gray-600: 110 110 110;
+  --tw-gray-700: 74 74 74;
+  --tw-gray-800: 56 56 56;
+  --tw-gray-900: 33 33 33;
+  --tw-gray-950: 23 23 23;
+  /* charts */
+  --chart-grid: rgba(255, 255, 255, 0.06);
+  --chart-axis: #909090;
+  --chart-tooltip-bg: #282828;
+  --chart-tooltip-border: #383838;
+  --chart-cursor: rgba(255, 255, 255, 0.25);
+  --chart-dot-stroke: #212121;
+  --chart-ink: #F2F2F2;
+  --chart-ink-fill: rgba(255, 255, 255, 0.14);
+  --cc-d4a15a: #E2E2E2;          /* analytics primary series: white, not gold */
+  /* legacy hex-named greys used by some pages, mapped onto the same ramp */
+  --sx-bd-121214: #1C1C1C;
+  --sx-bd-1c1c1c: #2C2C2C;
+  --sx-bd-222222: #383838;
+  --sx-bd-262626: #383838;
+  --sx-bd-2a2a2a: #404040;
+  --sx-bd-2b2b2b: #404040;
+  --sx-bd-383838: #4A4A4A;
+  --sx-bd-404040: #4A4A4A;
+  --sx-bg-060606: #111111;
+  --sx-bg-09090b: #111111;
+  --sx-bg-0b0b0f: #171717;
+  --sx-bg-0e0e0e: #171717;
+  --sx-bg-111113: #1C1C1C;
+  --sx-bg-121214: #1C1C1C;
+  --sx-bg-121215: #212121;
+  --sx-bg-141414: #212121;
+  --sx-bg-141416: #212121;
+  --sx-bg-151111: #1C1C1C;
+  --sx-bg-151515: #212121;
+  --sx-bg-161616: #212121;
+  --sx-bg-161618: #212121;
+  --sx-bg-171717: #262626;
+  --sx-bg-181818: #262626;
+  --sx-bg-18181b: #262626;
+  --sx-bg-1a1a1a: #262626;
+  --sx-bg-1b1b1e: #2C2C2C;
+  --sx-bg-1c1c20: #2C2C2C;
+  --sx-bg-1f1f1f: #2C2C2C;
+  --sx-bg-202020: #2C2C2C;
+  --sx-bg-202022: #2C2C2C;
+  --sx-bg-202024: #2C2C2C;
+  --sx-bg-202025: #2C2C2C;
+  --sx-bg-222222: #383838;
+  --sx-bg-242428: #383838;
+  --sx-bg-2c2c2e: #404040;
+  --sx-bg-2c2c32: #404040;
+  --sx-tx-737373: #909090;
+  --sx-tx-929292: #A0A0A0;
+  --sx-tx-b5b5b5: #B4B4B4;
+  --sx-tx-d4d4d4: #E2E2E2;
+  --sx-tx-ededed: #F2F2F2;
+}
+
+/* Shell details that tokens alone cannot express */
+html.app-graphite:not(.light) .app-nav-item { color: #C4C4C4; }
+html.app-graphite:not(.light) .app-nav-item:hover { color: var(--app-text); }
+html.app-graphite:not(.light) .app-nav-item[aria-current="page"] { background: var(--app-active); color: var(--app-text); }
+html.app-graphite:not(.light) .app-nav-item[aria-current="page"]::before {
+  content: ""; position: absolute; left: -12px; top: 7px; bottom: 7px; width: 3px; border-radius: 0 3px 3px 0; background: var(--app-text);
+}
+html.app-graphite:not(.light) .app-nav-label { color: var(--app-label); letter-spacing: .06em; }
+html.app-graphite:not(.light) .app-search { background: var(--app-inset); border-color: var(--app-border-strong); }
+html.app-graphite:not(.light) :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus-visible,
+html.app-graphite:not(.light) :is(button, a, [role="button"], [role="tab"], [role="switch"]):focus-visible {
+  outline: 2px solid var(--focus-ring); outline-offset: 2px;
+}
+html.app-graphite:not(.light) ::selection { background: rgba(255, 255, 255, 0.22); }
+/* solid primary action, opt-in: white on dark, near-black on light */
+.btn-solid { background: var(--accent-solid, #F2F2F2); color: var(--accent-solid-ink, #111111); }
+.btn-solid:hover { background: var(--accent-solid-hover, #FFFFFF); }
+html.light {
+  --accent-solid: #18181B;
+  --accent-solid-hover: #000000;
+  --accent-solid-ink: #FFFFFF;
+  --accent-solid-soft: rgba(24, 24, 27, 0.06);
+}
+html.light .btn-solid { background: #18181B; color: #FFFFFF; }
+html.light .btn-solid:hover { background: #000000; }
+
+/* Settings search: brief highlight on the setting a result jumped to */
+@keyframes setting-flash { 0% { background: var(--app-active); } 100% { background: transparent; } }
+.setting-flash { animation: setting-flash 1.8s ease-out; border-radius: 8px; }
+
+/* Horizontal tab strips that scroll without a visible bar (Settings categories) */
+.no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Landing features: slow vertical tickers. The list is rendered twice and slides by half its height, so it loops seamlessly. */
+@keyframes ticker-up { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+@keyframes ticker-down { from { transform: translateY(-50%); } to { transform: translateY(0); } }
+.ticker-up { animation: ticker-up var(--ticker-dur, 40s) linear infinite; }
+.ticker-down { animation: ticker-down var(--ticker-dur, 40s) linear infinite; }
+.ticker-paused .ticker-up, .ticker-paused .ticker-down { animation-play-state: paused; }
+.fade-y { -webkit-mask-image: linear-gradient(transparent 8%, #000 30%, #000 70%, transparent 92%); mask-image: linear-gradient(transparent 8%, #000 30%, #000 70%, transparent 92%); }
+.fade-top { -webkit-mask-image: linear-gradient(transparent 4%, #000 45%); mask-image: linear-gradient(transparent 4%, #000 45%); }
+
+/* Footer wordmark: light weight, tight tracking (overrides the generic footer font rules) */
+.site-footer .footer-bigmark {
+  font-weight: 500 !important;
+  letter-spacing: -0.055em !important;
+  line-height: 0.92 !important;
+}

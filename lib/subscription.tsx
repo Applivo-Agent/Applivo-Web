@@ -10,12 +10,14 @@ export interface Subscription {
   id: string;
   plan: PlanTier;
   status: string;
-  start_date: string;
+  start_date: string | null;
   end_date: string | null;
+  trial_start_date?: string | null;
   trial_end_date?: string | null;
   daily_limit: number;
   trial_days_remaining?: number;
   autopay_enabled?: boolean;
+  autopay_status?: "active" | "pending" | "cancelled" | "off";
 }
 
 export interface QuotaStatus {
@@ -200,9 +202,12 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
       status: normalizedStatus,
       start_date: typeof candidate.start_date === "string" ? candidate.start_date : null,
       end_date: typeof candidate.end_date === "string" ? candidate.end_date : null,
+      trial_start_date: typeof candidate.trial_start_date === "string" ? candidate.trial_start_date : null,
+      trial_end_date: typeof candidate.trial_end_date === "string" ? candidate.trial_end_date : null,
       daily_limit: Number(candidate.daily_limit ?? 0),
       trial_days_remaining: Number(candidate.trial_days_remaining ?? 0),
       autopay_enabled: Boolean(candidate.autopay_enabled),
+      autopay_status: (typeof candidate.autopay_status === "string" ? candidate.autopay_status : Boolean(candidate.autopay_enabled) ? "active" : "off") as any,
     } as Subscription;
   };
 

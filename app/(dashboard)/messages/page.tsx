@@ -10,7 +10,40 @@ import {
   ArrowLeft,
   X,
   AlertCircle,
+  MessageSquare,
+  Info,
+  Mail,
+  MailOpen,
+  Lock,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+// Same building blocks as Plans & billing and Refer & earn.
+const PANEL =
+  "rounded-xl border border-[var(--app-border)] bg-[var(--app-card)] [html.light_&]:shadow-[0_1px_2px_rgba(24,24,27,0.04)]";
+const BTN =
+  "inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-[var(--app-border-strong)] bg-[var(--app-card)] px-3.5 text-[13px] font-medium text-[var(--app-text)] shadow-[0_1px_2px_rgba(0,0,0,0.05)] transition-colors hover:bg-[var(--app-nested)] disabled:cursor-not-allowed disabled:opacity-50";
+const ICON_BTN =
+  "inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--app-text-dim)] transition-colors hover:bg-[var(--app-nested)] hover:text-[var(--app-text)]";
+
+/** "AI Visibility internship · Text Anything" without repeating the sender, who is usually the company. */
+function roleLine(c: { job_title?: string; company?: string; sender_name?: string }) {
+  const company = c.company && c.company !== c.sender_name ? c.company : "";
+  return [c.job_title, company].filter(Boolean).join(" · ");
+}
+
+function Avatar({ name, size = "md" }: { name?: string; size?: "md" | "lg" }) {
+  return (
+    <div
+      className={cn(
+        "flex shrink-0 select-none items-center justify-center rounded-full border border-[var(--app-border)] bg-[var(--app-nested)] font-semibold text-[var(--app-text)]",
+        size === "lg" ? "h-10 w-10 text-[13px]" : "h-9 w-9 text-[12px]",
+      )}
+    >
+      {getInitials(name)}
+    </div>
+  );
+}
 import { messagesApi } from "@/lib/api";
 import { useExtension } from "@/lib/extension";
 import { toast } from "sonner";
@@ -43,6 +76,25 @@ interface Conversation {
   platform: string;
 }
 
+interface PlatformCount {
+  platform: string;
+  count: number;
+  unread: number;
+}
+
+const PLATFORM_LABELS: Record<string, string> = {
+  internshala: "Internshala",
+  linkedin: "LinkedIn",
+  indeed: "Indeed",
+  naukri: "Naukri",
+  wellfound: "Wellfound",
+  greenhouse: "Greenhouse",
+  lever: "Lever",
+  workday: "Workday",
+};
+const platformLabel = (id: string) =>
+  PLATFORM_LABELS[id] || id.charAt(0).toUpperCase() + id.slice(1);
+
 interface MessageStats {
   total_conversations: number;
   unread_count: number;
@@ -74,6 +126,17 @@ function formatRelativeTime(dateStr?: string | null): string {
   return d.toLocaleDateString([], { month: "short", day: "numeric" });
 }
 
+function getInitials(name?: string): string {
+  if (!name) return "R";
+  const clean = name.replace(/[^a-zA-Z0-9\s]/g, "").trim();
+  if (!clean) return "R";
+  const parts = clean.split(/\s+/).filter(Boolean);
+  if (parts.length === 1) {
+    return parts[0].slice(0, 2).toUpperCase();
+  }
+  return (parts[0][0] + parts[1][0]).toUpperCase();
+}
+
 function renderMessageContent(text: string) {
   if (!text) return null;
   const urlRegex = /(https?:\/\/[^\s]+)/g;
@@ -87,7 +150,7 @@ function renderMessageContent(text: string) {
           href={part}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-[var(--sx-tx-ededed)] underline decoration-[#525252] underline-offset-2 hover:decoration-[#EDEDED] transition-colors break-all"
+          className="break-all font-medium underline underline-offset-2 hover:opacity-80"
         >
           {part}
         </a>
@@ -111,14 +174,18 @@ export default function MessagesPage() {
   const [syncError, setSyncError] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [filter, setFilter] = useState<"all" | "unread">("all");
+  const [platform, setPlatform] = useState<string>("all");
+  const [platforms, setPlatforms] = useState<PlatformCount[]>([]);
   const [search, setSearch] = useState("");
   const [mobileDetailView, setMobileDetailView] = useState(false);
+  const [showInfo, setShowInfo] = useState(false);
 
   const loadData = useCallback(async (isInitial = false) => {
     if (isInitial) setLoading(true);
     try {
-      const res = await messagesApi.list({ platform: "internshala" });
+      const res = await messagesApi.list({ platform: "all" });
       const data = res.data;
+      setPlatforms(Array.isArray(data?.platforms) ? data.platforms : []);
       let rawList: Conversation[] = [];
       if (data && data.conversations) {
         rawList = data.conversations;
@@ -136,11 +203,21 @@ export default function MessagesPage() {
         });
       }
 
-      // Deduplicate by external_id or id
+      // Deduplicate by external_id or id and filter out phantom/stub items
       const seen = new Set<string>();
       const dedupedList: Conversation[] = [];
       for (const conv of rawList) {
-        const key = conv.external_id || conv.id;
+        if (
+          conv.external_id === "c-" ||
+          conv.external_id === "c" ||
+          conv.external_id === "-" ||
+          conv.url?.endsWith("/chat/c-")
+        ) {
+          if (!conv.preview && (!conv.messages || conv.messages.length === 0)) {
+            continue;
+          }
+        }
+        const key = `${conv.platform}:${conv.external_id || conv.id}`;
         if (!key || seen.has(key)) continue;
         seen.add(key);
         dedupedList.push(conv);
@@ -173,7 +250,12 @@ export default function MessagesPage() {
 
   // Auto-select first conversation on desktop if none selected
   useEffect(() => {
-    if (!selectedId && conversations.length > 0 && typeof window !== "undefined" && window.innerWidth >= 768) {
+    if (
+      !selectedId &&
+      conversations.length > 0 &&
+      typeof window !== "undefined" &&
+      window.innerWidth >= 768
+    ) {
       setSelectedId(conversations[0].id);
     }
   }, [conversations, selectedId]);
@@ -185,7 +267,9 @@ export default function MessagesPage() {
     try {
       if (extension.status === "not_installed") {
         setSyncError("extension_not_installed");
-        toast.error("Applivo Chrome extension is not detected. Please install and enable the extension.");
+        toast.error(
+          "Applivo Chrome extension is not detected. Please install and enable the extension."
+        );
         return;
       }
       if (extension.status === "disconnected" || extension.status === "expired") {
@@ -211,7 +295,11 @@ export default function MessagesPage() {
 
       setSyncError(null);
       const count = res.synced_count ?? res.count ?? 0;
-      toast.success(count > 0 ? `Synced ${count} recruiter conversation(s)` : "Sync complete. No new messages found.");
+      toast.success(
+        count > 0
+          ? `Synced ${count} recruiter conversation(s)`
+          : "Sync complete. No new messages found."
+      );
       await loadData();
     } catch (err: any) {
       setSyncError("sync_error");
@@ -227,7 +315,9 @@ export default function MessagesPage() {
     try {
       await messagesApi.updateStatus(conv.id, nextStatus);
       setConversations((prev) =>
-        prev.map((c) => (c.id === conv.id ? { ...c, status: nextStatus, unread: nextStatus === "unread" } : c))
+        prev.map((c) =>
+          c.id === conv.id ? { ...c, status: nextStatus, unread: nextStatus === "unread" } : c
+        )
       );
       setStats((prev) => ({
         ...prev,
@@ -257,6 +347,7 @@ export default function MessagesPage() {
   // Filter and search
   const filteredConversations = useMemo(() => {
     return conversations.filter((c) => {
+      if (platform !== "all" && c.platform !== platform) return false;
       if (filter === "unread" && c.status !== "unread") return false;
       if (search.trim()) {
         const q = search.toLowerCase();
@@ -268,7 +359,17 @@ export default function MessagesPage() {
       }
       return true;
     });
-  }, [conversations, filter, search]);
+  }, [conversations, filter, search, platform]);
+
+  // Counts for the All / Unread tabs follow the selected source.
+  const scoped = useMemo(
+    () => conversations.filter((c) => platform === "all" || c.platform === platform),
+    [conversations, platform]
+  );
+  const scopedUnread = useMemo(
+    () => scoped.filter((c) => c.status === "unread").length,
+    [scoped]
+  );
 
   const syncStatusLabel = useMemo(() => {
     if (syncing) return "Syncing messages...";
@@ -276,316 +377,390 @@ export default function MessagesPage() {
     return `Last synced ${formatRelativeTime(stats.last_synced_at)}`;
   }, [syncing, stats.last_synced_at]);
 
+  const sourceLabel = selectedConversation ? platformLabel(selectedConversation.platform) : "";
+  const errorText =
+    syncError === "internshala_tab_missing"
+      ? "Open Internshala in Chrome, then sync again."
+      : syncError === "internshala_signed_out"
+      ? "You’re signed out of Internshala. Sign in there, then sync again."
+      : syncError === "extension_not_installed"
+      ? "The Applivo Chrome extension isn’t installed or is turned off."
+      : syncError === "extension_not_connected"
+      ? "The Applivo extension isn’t connected. Connect it in Settings."
+      : "Sync didn’t finish. Check your connection and try again.";
+
   return (
-    <div className="flex flex-col min-h-0 space-y-4">
-      {/* ── Page Header ─────────────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[var(--sx-bd-262626)]">
-        <div />
-
-        <div className="flex items-center gap-3">
-          <span className="text-[12px] text-[var(--sx-tx-929292)]">
-            {syncStatusLabel}
-          </span>
-
+    <div className="dash-page w-full min-w-0 space-y-5">
+      {/* ── Header ───────────────────────────────────────────── */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-center gap-3.5">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--app-border)] bg-[var(--app-card)] shadow-[0_2px_6px_rgba(0,0,0,0.08)]">
+            <Mail className="h-5 w-5 text-[var(--app-text-dim)]" />
+          </div>
+          <div className="min-w-0">
+            <h1 className="text-[20px] font-semibold tracking-tight text-[var(--app-text)]">Messages</h1>
+            <p className="mt-0.5 text-[13px] text-[var(--app-text-dim)]">
+              {loading
+                ? "Loading your inbox…"
+                : `${stats.total_conversations || conversations.length} conversations · ${stats.unread_count} unread · ${syncStatusLabel.charAt(0).toLowerCase()}${syncStatusLabel.slice(1)}`}
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
           <button
-            onClick={handleSync}
-            disabled={syncing}
-            className="h-7 px-3 bg-[var(--sx-bg-181818)] hover:bg-[var(--sx-bg-202020)] border border-[var(--sx-bd-262626)] text-[var(--sx-tx-ededed)] rounded text-[12px] font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-1.5 shrink-0"
+            type="button"
+            onClick={() => setShowInfo((v) => !v)}
+            className={cn(ICON_BTN, "h-9 w-9", showInfo && "bg-[var(--app-nested)] text-[var(--app-text)]")}
+            title="How syncing works"
+            aria-label="How syncing works"
+            aria-expanded={showInfo}
           >
-            <RefreshCw className={`w-3 h-3 text-[var(--sx-tx-929292)] ${syncing ? "animate-spin" : ""}`} />
-            <span>{syncing ? "Syncing..." : "Sync messages"}</span>
+            <Info className="h-4 w-4" />
+          </button>
+          <button type="button" onClick={handleSync} disabled={syncing} className={BTN}>
+            <RefreshCw className={cn("h-3.5 w-3.5", syncing && "animate-spin")} />
+            {syncing ? "Syncing…" : "Sync messages"}
           </button>
         </div>
       </div>
 
-      {/* ── Error Banner (if sync or connection issue) ────────────────────── */}
-      {syncError && (
-        <div className="flex items-center justify-between gap-3 p-3 bg-[var(--sx-bg-151111)] border border-[var(--sx-bd-332222)] rounded text-[12px] text-[var(--sx-tx-d4a5a5)]">
-          <div className="flex items-center gap-2">
-            <AlertCircle className="w-3.5 h-3.5 text-[var(--sx-tx-d4a5a5)] shrink-0" />
-            <span>
-              {syncError === "internshala_tab_missing"
-                ? "No active Internshala tab detected. Please open Internshala in your Chrome browser."
-                : syncError === "internshala_signed_out"
-                ? "Your Internshala session is expired or signed out. Please sign in to Internshala in Chrome."
-                : syncError === "extension_not_installed"
-                ? "Applivo Chrome extension is not detected. Please install or enable it in Chrome."
-                : syncError === "extension_not_connected"
-                ? "Applivo extension is not linked. Please connect the extension in Settings."
-                : "Message sync failed. Check your connection and try again."}
-            </span>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            {(syncError === "internshala_tab_missing" || syncError === "internshala_signed_out") && (
-              <a
-                href="https://internshala.com/chat"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1 px-2 py-0.5 bg-[var(--sx-bg-241717)] hover:bg-[var(--sx-bg-2f1d1d)] border border-[var(--sx-bd-3d2626)] rounded text-[11px] font-medium text-[var(--sx-tx-ededed)] transition-colors"
-              >
-                <span>Open Internshala</span>
-                <ExternalLink className="w-2.5 h-2.5" />
+      {/* ── How syncing works ─────────────────────────────────── */}
+      {showInfo && (
+        <div data-testid="messages-sync-disclosure" className={cn(PANEL, "flex items-start gap-3 px-5 py-4")}>
+          <Lock className="mt-0.5 h-4 w-4 shrink-0 text-[var(--app-text-dim)]" />
+          <div className="min-w-0 flex-1 text-[13px] text-[var(--app-text-dim)]">
+            <p className="font-medium text-[var(--app-text)]">How syncing works</p>
+            <p className="mt-1">
+              Sync reads your Internshala inbox in your own browser and saves those conversations (recruiter names and
+              message text) to your Applivo account. It only runs when you press Sync with the Internshala chat page open
+              and the extension connected. Disconnecting the extension stops it.{" "}
+              <a href="/docs/privacy-policy" className="font-medium text-[var(--app-text)] underline underline-offset-2">
+                Privacy policy
               </a>
-            )}
-            <button
-              onClick={() => setSyncError(null)}
-              className="text-[var(--sx-tx-929292)] hover:text-[var(--sx-tx-ededed)] p-1"
-              aria-label="Dismiss message"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
+            </p>
           </div>
+          <button type="button" onClick={() => setShowInfo(false)} className={ICON_BTN} aria-label="Close">
+            <X className="h-4 w-4" />
+          </button>
         </div>
       )}
 
-      {/* ── Two-Column Inbox ────────────────────────────────────────────── */}
-      <div className="bg-[var(--app-card)] border border-[var(--sx-bd-262626)] rounded-lg overflow-hidden flex flex-1 h-[calc(100vh-200px)] min-h-[560px]">
-        {/* Left Panel — Conversation List */}
-        <div
-          className={`${
-            mobileDetailView ? "hidden md:flex" : "flex"
-          } w-full md:w-[350px] lg:w-[360px] flex-col border-r border-[var(--sx-bd-262626)] shrink-0 bg-[var(--app-card)]`}
+      {/* ── Sync problem ──────────────────────────────────────── */}
+      {syncError && (
+        <div className="flex items-center gap-3 rounded-xl border border-red-500/30 bg-red-500/[0.06] px-4 py-3">
+          <AlertCircle className="h-4 w-4 shrink-0 text-red-500" />
+          <p className="min-w-0 flex-1 text-[13px] text-[var(--app-text)]">{errorText}</p>
+          {(syncError === "internshala_tab_missing" || syncError === "internshala_signed_out") && (
+            <a href="https://internshala.com/chat" target="_blank" rel="noopener noreferrer" className={cn(BTN, "h-8 shrink-0")}>
+              Open Internshala <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+          )}
+          <button type="button" onClick={() => setSyncError(null)} className={ICON_BTN} aria-label="Dismiss">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+
+      {/* ── Inbox: one panel, list | conversation ─────────────── */}
+      <div className={cn(PANEL, "flex h-[calc(100vh-210px)] min-h-[560px] overflow-hidden")}>
+        {/* List */}
+        <aside
+          className={cn(
+            mobileDetailView ? "hidden md:flex" : "flex",
+            "w-full shrink-0 flex-col border-[var(--app-border)] md:w-[340px] md:border-r lg:w-[380px]",
+          )}
         >
-          {/* Search & Filters */}
-          <div className="p-3 border-b border-[var(--sx-bd-262626)] space-y-2.5 bg-[var(--app-card)]">
+          <div className="shrink-0 space-y-3 border-b border-[var(--app-border)] p-4">
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-[var(--sx-tx-737373)] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--app-text-dim)]" />
               <input
                 type="text"
-                placeholder="Search conversations..."
+                placeholder="Search by recruiter, role or text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full h-8 pl-8 pr-7 bg-[var(--sx-bg-151515)] border border-[var(--sx-bd-262626)] rounded text-[12px] text-[var(--sx-tx-ededed)] placeholder-[#737373] focus:outline-none focus:border-[var(--sx-bd-404040)] transition-colors"
+                className="h-9 w-full rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] pl-9 pr-8 text-[13px] text-[var(--app-text)] outline-none placeholder:text-[var(--app-text-dim)] focus:border-[var(--app-border-strong)]"
               />
               {search && (
                 <button
+                  type="button"
                   onClick={() => setSearch("")}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--sx-tx-737373)] hover:text-[var(--sx-tx-ededed)]"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--app-text-dim)] hover:text-[var(--app-text)]"
                   aria-label="Clear search"
                 >
-                  <X className="w-3 h-3" />
+                  <X className="h-3.5 w-3.5" />
                 </button>
               )}
             </div>
 
-            {/* Simple Text Filters: All and Unread */}
-            <div className="flex items-center gap-1">
-              <button
-                onClick={() => setFilter("all")}
-                className={`px-2.5 py-1 text-[12px] font-medium rounded transition-colors ${
-                  filter === "all"
-                    ? "bg-[var(--sx-bg-1f1f1f)] text-[var(--sx-tx-ededed)]"
-                    : "text-[var(--sx-tx-929292)] hover:text-[var(--sx-tx-ededed)]"
-                }`}
-              >
-                All {conversations.length > 0 && <span className="ml-1 text-[11px] text-[var(--sx-tx-737373)]">{conversations.length}</span>}
-              </button>
-              <button
-                onClick={() => setFilter("unread")}
-                className={`px-2.5 py-1 text-[12px] font-medium rounded transition-colors ${
-                  filter === "unread"
-                    ? "bg-[var(--sx-bg-1f1f1f)] text-[var(--sx-tx-ededed)]"
-                    : "text-[var(--sx-tx-929292)] hover:text-[var(--sx-tx-ededed)]"
-                }`}
-              >
-                Unread {stats.unread_count > 0 && <span className="ml-1 text-[11px] text-[var(--sx-tx-737373)]">{stats.unread_count}</span>}
-              </button>
+            <div className="flex items-center justify-between gap-2">
+              <div className="inline-flex rounded-lg border border-[var(--app-border)] bg-[var(--app-nested)]/50 p-0.5" role="tablist">
+                {(["all", "unread"] as const).map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    role="tab"
+                    aria-selected={filter === f}
+                    onClick={() => setFilter(f)}
+                    className={cn(
+                      "inline-flex h-7 items-center gap-1.5 rounded-md px-3 text-[13px] font-medium transition-colors",
+                      filter === f
+                        ? "bg-[var(--app-card)] text-[var(--app-text)] shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
+                        : "text-[var(--app-text-dim)] hover:text-[var(--app-text)]",
+                    )}
+                  >
+                    {f === "all" ? "All" : "Unread"}
+                    <span className="text-[12px] tabular-nums text-[var(--app-text-dim)]">
+                      {f === "all" ? scoped.length : scopedUnread}
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              {/* Source filter only when there is more than one source to choose from */}
+              {platforms.length > 1 && (
+                <select
+                  aria-label="Filter by source"
+                  value={platform}
+                  onChange={(e) => setPlatform(e.target.value)}
+                  className="h-8 rounded-lg border border-[var(--app-border)] bg-[var(--app-card)] px-2 text-[13px] text-[var(--app-text)] outline-none"
+                >
+                  <option value="all">All sources</option>
+                  {platforms.map((p) => (
+                    <option key={p.platform} value={p.platform}>
+                      {platformLabel(p.platform)} ({p.count})
+                    </option>
+                  ))}
+                </select>
+              )}
             </div>
           </div>
 
-          {/* Vertically Scrollable Real Conversation List */}
-          <div className="flex-1 overflow-y-auto divide-y divide-[var(--sx-bd-1c1c1c)]">
+          <div className="flex-1 overflow-y-auto">
             {loading ? (
-              <div className="flex flex-col items-center justify-center py-20 gap-2">
-                <Loader2 className="w-5 h-5 animate-spin text-[var(--sx-tx-737373)]" />
-                <p className="text-[12px] text-[var(--sx-tx-737373)]">Loading conversations...</p>
+              <div className="flex flex-col items-center justify-center gap-2 py-24">
+                <Loader2 className="h-5 w-5 animate-spin text-[var(--app-text-dim)]" />
+                <p className="text-[13px] text-[var(--app-text-dim)]">Loading conversations…</p>
               </div>
             ) : filteredConversations.length === 0 ? (
-              <div className="p-6 text-center space-y-2.5">
-                <p className="text-[13px] font-medium text-[var(--sx-tx-ededed)]">
-                  {conversations.length === 0 ? "No conversations yet" : "No matching conversations"}
+              <div className="px-6 py-16 text-center">
+                <MessageSquare className="mx-auto h-5 w-5 text-[var(--app-text-dim)]" />
+                <p className="mt-2 text-[13px] font-medium text-[var(--app-text)]">
+                  {conversations.length === 0 ? "No conversations yet" : "Nothing matches"}
                 </p>
-                <p className="text-[12px] text-[var(--sx-tx-737373)] leading-relaxed">
+                <p className="mx-auto mt-1 max-w-xs text-[13px] text-[var(--app-text-dim)]">
                   {conversations.length === 0
-                    ? "Connect your account and sync recruiter messages to get started."
-                    : "Try adjusting your search query or switching filters."}
+                    ? "Connect the extension, open Internshala, then sync your recruiter messages."
+                    : "Try a different search or switch to All."}
                 </p>
                 {conversations.length === 0 && (
-                  <div className="pt-2 flex flex-col gap-2">
-                    <button
-                      onClick={handleSync}
-                      disabled={syncing}
-                      className="inline-flex items-center justify-center gap-1.5 h-7 px-3 bg-[var(--sx-bg-181818)] hover:bg-[var(--sx-bg-202020)] border border-[var(--sx-bd-262626)] rounded text-[12px] font-medium text-[var(--sx-tx-ededed)] transition-colors disabled:opacity-50"
-                    >
-                      <RefreshCw className={`w-3 h-3 text-[var(--sx-tx-929292)] ${syncing ? "animate-spin" : ""}`} />
-                      <span>{syncing ? "Sync messages" : "Sync messages"}</span>
-                    </button>
-                  </div>
+                  <button type="button" onClick={handleSync} disabled={syncing} className={cn(BTN, "mt-4")}>
+                    <RefreshCw className={cn("h-3.5 w-3.5", syncing && "animate-spin")} />
+                    {syncing ? "Syncing…" : "Sync messages"}
+                  </button>
                 )}
               </div>
             ) : (
-              filteredConversations.map((conv) => {
-                const isSelected = conv.id === selectedId;
-                const isUnread = conv.status === "unread";
-
-                return (
-                  <button
-                    key={conv.id}
-                    onClick={() => handleSelectConversation(conv)}
-                    className={`w-full text-left px-3.5 py-3 transition-colors flex flex-col gap-1 border-l-2 ${
-                      isSelected
-                        ? "bg-[var(--sx-bg-1a1a1a)] border-l-[#EDEDED]"
-                        : isUnread
-                        ? "bg-[var(--sx-bg-141414)] hover:bg-[var(--sx-bg-181818)] border-l-transparent"
-                        : "bg-transparent hover:bg-[var(--sx-bg-161616)] border-l-transparent"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={`text-[13px] truncate ${
-                          isUnread ? "font-semibold text-[var(--sx-tx-ededed)]" : "font-normal text-[var(--sx-tx-b5b5b5)]"
-                        }`}
+              <ul>
+                {filteredConversations.map((conv) => {
+                  const isSelected = conv.id === selectedId;
+                  const isUnread = conv.status === "unread";
+                  const role = roleLine(conv);
+                  return (
+                    <li key={conv.id} className="border-b border-[var(--app-border)]/70 last:border-b-0">
+                      <button
+                        type="button"
+                        onClick={() => handleSelectConversation(conv)}
+                        aria-current={isSelected ? "true" : undefined}
+                        className={cn(
+                          "relative flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors",
+                          isSelected ? "bg-[var(--app-nested)]" : "hover:bg-[var(--app-nested)]/50",
+                        )}
                       >
-                        {conv.sender_name}
-                      </span>
-                      <span className="text-[11px] text-[var(--sx-tx-737373)] shrink-0 font-normal">
-                        {formatRelativeTime(conv.received_at)}
-                      </span>
-                    </div>
-
-                    {(conv.company || conv.job_title) && (
-                      <div className="text-[12px] text-[var(--sx-tx-929292)] truncate">
-                        {conv.job_title && conv.company
-                          ? `${conv.job_title} · ${conv.company}`
-                          : conv.company || conv.job_title}
-                      </div>
-                    )}
-
-                    <p
-                      className={`text-[12px] line-clamp-1 leading-normal ${
-                        isUnread ? "text-[var(--sx-tx-d4d4d4)]" : "text-[var(--sx-tx-737373)]"
-                      }`}
-                    >
-                      {conv.preview || "No message preview"}
-                    </p>
-                  </button>
-                );
-              })
+                        {isSelected && <span className="absolute inset-y-0 left-0 w-0.5 bg-[var(--app-text)]" />}
+                        <Avatar name={conv.sender_name} />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-baseline justify-between gap-2">
+                            <span
+                              className={cn(
+                                "truncate text-[13px]",
+                                isUnread ? "font-semibold text-[var(--app-text)]" : "font-medium text-[var(--app-text)]",
+                              )}
+                            >
+                              {conv.sender_name || "Recruiter"}
+                            </span>
+                            <span className="flex shrink-0 items-center gap-1.5 text-[12px] text-[var(--app-text-dim)]">
+                              {formatRelativeTime(conv.received_at)}
+                              {isUnread && <span className="h-2 w-2 rounded-full bg-[#5b47e0]" aria-label="Unread" />}
+                            </span>
+                          </div>
+                          {role && <p className="mt-0.5 truncate text-[12px] text-[var(--app-text-dim)]">{role}</p>}
+                          <p
+                            className={cn(
+                              "mt-1 line-clamp-1 text-[13px]",
+                              isUnread ? "text-[var(--app-text)]" : "text-[var(--app-text-dim)]",
+                            )}
+                          >
+                            {conv.preview || "No preview"}
+                          </p>
+                          {platform === "all" && platforms.length > 1 && (
+                            <span className="mt-1.5 inline-block rounded border border-[var(--app-border)] px-1.5 text-[11px] text-[var(--app-text-dim)]">
+                              {platformLabel(conv.platform)}
+                            </span>
+                          )}
+                        </div>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
             )}
           </div>
-        </div>
+        </aside>
 
-        {/* Right Panel — Conversation Reader */}
-        <div
-          className={`${
-            mobileDetailView ? "flex" : "hidden md:flex"
-          } flex-1 flex-col bg-[var(--sx-bg-0e0e0e)] min-w-0`}
-        >
+        {/* Conversation */}
+        <section className={cn(mobileDetailView ? "flex" : "hidden md:flex", "min-w-0 flex-1 flex-col")}>
           {selectedConversation ? (
             <>
-              {/* Selected Conversation Header */}
-              <div className="px-4 py-3 sm:px-5 sm:py-3.5 border-b border-[var(--sx-bd-262626)] flex items-center justify-between gap-3 bg-[var(--app-card)] shrink-0">
-                <div className="flex items-center gap-3 min-w-0">
+              <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--app-border)] px-5 py-3.5">
+                <div className="flex min-w-0 items-center gap-3">
                   <button
+                    type="button"
                     onClick={() => setMobileDetailView(false)}
-                    className="md:hidden p-1 rounded hover:bg-[var(--sx-bg-1a1a1a)] text-[var(--sx-tx-929292)] hover:text-[var(--sx-tx-ededed)]"
+                    className={cn(ICON_BTN, "md:hidden")}
                     aria-label="Back to conversations"
                   >
-                    <ArrowLeft className="w-4 h-4" />
+                    <ArrowLeft className="h-4 w-4" />
                   </button>
-
+                  <Avatar name={selectedConversation.sender_name} size="lg" />
                   <div className="min-w-0">
-                    <h2 className="text-[15px] font-semibold text-[var(--sx-tx-ededed)] truncate">
-                      {selectedConversation.sender_name}
+                    <h2 className="truncate text-[14px] font-semibold text-[var(--app-text)]">
+                      {selectedConversation.sender_name || "Recruiter"}
                     </h2>
-                    {(selectedConversation.company || selectedConversation.job_title) && (
-                      <p className="text-[12px] text-[var(--sx-tx-929292)] truncate mt-0.5">
-                        {selectedConversation.job_title && selectedConversation.company
-                          ? `${selectedConversation.job_title} · ${selectedConversation.company}`
-                          : selectedConversation.company || selectedConversation.job_title}
-                      </p>
-                    )}
+                    <p className="truncate text-[12px] text-[var(--app-text-dim)]">
+                      {[roleLine(selectedConversation), `via ${sourceLabel}`].filter(Boolean).join(" · ")}
+                    </p>
                   </div>
                 </div>
-
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex shrink-0 items-center gap-1">
                   <button
+                    type="button"
                     onClick={() => handleToggleStatus(selectedConversation)}
-                    className="h-7 px-2.5 rounded bg-[var(--sx-bg-181818)] hover:bg-[var(--sx-bg-202020)] border border-[var(--sx-bd-262626)] text-[12px] font-medium text-[var(--sx-tx-929292)] hover:text-[var(--sx-tx-ededed)] transition-colors inline-flex items-center gap-1.5"
+                    className={ICON_BTN}
                     title={selectedConversation.status === "unread" ? "Mark as read" : "Mark as unread"}
+                    aria-label={selectedConversation.status === "unread" ? "Mark as read" : "Mark as unread"}
                   >
-                    <CheckCheck className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline">
-                      {selectedConversation.status === "unread" ? "Mark read" : "Mark unread"}
-                    </span>
+                    {selectedConversation.status === "unread" ? <CheckCheck className="h-4 w-4" /> : <MailOpen className="h-4 w-4" />}
                   </button>
-
-                  <a
-                    href={
-                      selectedConversation.url ||
-                      `https://internshala.com/chat/${selectedConversation.external_id}`
-                    }
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="h-7 px-2.5 rounded bg-[var(--sx-bg-181818)] hover:bg-[var(--sx-bg-202020)] border border-[var(--sx-bd-262626)] text-[12px] font-medium text-[var(--sx-tx-ededed)] transition-colors inline-flex items-center gap-1.5"
-                  >
-                    <span>Open in source</span>
-                    <ExternalLink className="w-3 h-3 text-[var(--sx-tx-929292)]" />
-                  </a>
+                  {selectedConversation.url && (
+                    <a
+                      href={selectedConversation.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={ICON_BTN}
+                      title={`Open in ${sourceLabel}`}
+                      aria-label={`Open in ${sourceLabel}`}
+                    >
+                      <ExternalLink className="h-4 w-4" />
+                    </a>
+                  )}
                 </div>
-              </div>
+              </header>
 
-              {/* Message History Chronological List */}
-              <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 bg-[var(--sx-bg-0e0e0e)]">
+              <div className="flex-1 overflow-y-auto bg-[var(--app-bg)]/40 px-5 py-6 sm:px-8">
                 {selectedConversation.messages && selectedConversation.messages.length > 0 ? (
-                  selectedConversation.messages.map((m, idx) => {
-                    const isCandidate = m.sender === "candidate";
-
-                    return (
-                      <div
-                        key={m.id || idx}
-                        className={`flex flex-col ${isCandidate ? "items-end" : "items-start"}`}
-                      >
-                        <div
-                          className={`max-w-[85%] sm:max-w-[75%] rounded-md p-3.5 text-[13px] leading-relaxed border ${
-                            isCandidate
-                              ? "bg-[var(--sx-bg-181818)] border-[var(--sx-bd-2b2b2b)]"
-                              : "bg-[var(--sx-bg-141414)] border-[var(--sx-bd-222222)]"
-                          }`}
-                        >
-                          <div className="flex items-center justify-between gap-4 mb-1.5 text-[11px]">
-                            <span className="font-medium text-[var(--sx-tx-ededed)]">
-                              {m.sender_name || (isCandidate ? "You" : selectedConversation.sender_name)}
-                            </span>
-                            {m.timestamp && (
-                              <span className="text-[var(--sx-tx-737373)] font-normal">
-                                {formatRelativeTime(m.timestamp)}
+                  <div className="mx-auto max-w-2xl space-y-5">
+                    {selectedConversation.messages.map((m, idx) => {
+                      const mine = m.sender === "candidate";
+                      return (
+                        <div key={m.id || idx} className={cn("flex gap-3", mine ? "justify-end" : "justify-start")}>
+                          {!mine && <Avatar name={m.sender_name || selectedConversation.sender_name} />}
+                          <div className={cn("flex max-w-[78%] flex-col", mine ? "items-end" : "items-start")}>
+                            <div className="mb-1 flex items-baseline gap-2 px-0.5 text-[12px] text-[var(--app-text-dim)]">
+                              <span className="font-medium text-[var(--app-text)]">
+                                {mine ? "You" : m.sender_name || selectedConversation.sender_name}
                               </span>
-                            )}
-                          </div>
-                          <div className="text-[var(--sx-tx-d4d4d4)] whitespace-pre-wrap break-words leading-relaxed">
-                            {renderMessageContent(m.text)}
+                              {m.timestamp && <span>{formatRelativeTime(m.timestamp)}</span>}
+                            </div>
+                            <div
+                              className={cn(
+                                "whitespace-pre-wrap break-words rounded-2xl px-4 py-3 text-[13px] leading-relaxed",
+                                mine
+                                  ? "rounded-tr-md bg-[var(--app-text)] text-[var(--app-bg)]"
+                                  : "rounded-tl-md border border-[var(--app-border)] bg-[var(--app-card)] text-[var(--app-text)]",
+                              )}
+                            >
+                              {renderMessageContent(m.text)}
+                            </div>
                           </div>
                         </div>
+                      );
+                    })}
+                  </div>
+                ) : selectedConversation.preview ? (
+                  <div className="mx-auto max-w-2xl">
+                    <div className="flex gap-3">
+                      <Avatar name={selectedConversation.sender_name} />
+                      <div className="min-w-0 max-w-[78%]">
+                        <div className="mb-1 flex items-baseline gap-2 px-0.5 text-[12px] text-[var(--app-text-dim)]">
+                          <span className="font-medium text-[var(--app-text)]">{selectedConversation.sender_name}</span>
+                          <span>{formatRelativeTime(selectedConversation.received_at)}</span>
+                        </div>
+                        <div className="whitespace-pre-wrap break-words rounded-2xl rounded-tl-md border border-[var(--app-border)] bg-[var(--app-card)] px-4 py-3 text-[13px] leading-relaxed text-[var(--app-text)]">
+                          {renderMessageContent(selectedConversation.preview)}
+                        </div>
                       </div>
-                    );
-                  })
+                    </div>
+                    <p className="mt-6 text-center text-[12px] text-[var(--app-text-dim)]">
+                      Only the latest message was synced.{" "}
+                      {selectedConversation.url ? (
+                        <a
+                          href={selectedConversation.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-medium text-[var(--app-text)] underline underline-offset-2"
+                        >
+                          Open it in {sourceLabel}
+                        </a>
+                      ) : (
+                        <>Open it in {sourceLabel}</>
+                      )}
+                      , then press Sync to bring in the full thread.
+                    </p>
+                  </div>
                 ) : (
-                  <div className="flex flex-col items-center justify-center py-20 text-center">
-                    <p className="text-[13px] text-[var(--sx-tx-737373)]">
-                      No message history available for this conversation.
+                  <div className="flex h-full flex-col items-center justify-center text-center">
+                    <MessageSquare className="h-5 w-5 text-[var(--app-text-dim)]" />
+                    <p className="mt-2 text-[13px] font-medium text-[var(--app-text)]">No messages synced yet</p>
+                    <p className="mt-1 max-w-sm text-[13px] text-[var(--app-text-dim)]">
+                      Open this conversation in {sourceLabel}, then press Sync to bring in its messages.
                     </p>
                   </div>
                 )}
               </div>
+
+              {selectedConversation.url && (
+                <footer className="shrink-0 border-t border-[var(--app-border)] p-3 sm:px-5">
+                  <div className="flex items-center gap-3 rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] py-1.5 pl-4 pr-1.5">
+                    <span className="min-w-0 flex-1 truncate text-[13px] text-[var(--app-text-dim)]">
+                      Replies are sent on {sourceLabel}
+                    </span>
+                    <a href={selectedConversation.url} target="_blank" rel="noopener noreferrer" className={cn(BTN, "h-8 shrink-0")}>
+                      Reply on {sourceLabel} <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  </div>
+                </footer>
+              )}
             </>
           ) : (
-            /* Quiet Empty State when no conversation selected */
-            <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
-              <p className="text-[13px] text-[var(--sx-tx-737373)]">Select a conversation to read messages.</p>
+            <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
+              <MessageSquare className="h-5 w-5 text-[var(--app-text-dim)]" />
+              <p className="mt-2 text-[13px] font-medium text-[var(--app-text)]">Select a conversation</p>
+              <p className="mt-1 max-w-sm text-[13px] text-[var(--app-text-dim)]">
+                Pick a recruiter on the left to read their messages.
+              </p>
             </div>
           )}
-        </div>
+        </section>
       </div>
     </div>
   );

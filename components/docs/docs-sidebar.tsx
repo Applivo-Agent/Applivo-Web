@@ -12,7 +12,6 @@ import {
   BookOpen,
   HelpCircle,
   MessageSquare,
-  PlayCircle,
   ArrowUpRight,
   Plus,
   Terminal,
@@ -200,7 +199,7 @@ export function DocsSidebar({ slug, onNavigate, onSearch, inDrawer = false }: Do
 
   const isBottomActive = (href: string) => {
     if (href === "/contact") return pathname === "/contact";
-    if (href === "/docs/developer-api") return slug === "developer-api";
+    if (href === "/docs/developer-overview") return getArticle(slug ?? "")?.group === "developers";
     if (href === "/docs/quick-start") return slug === "quick-start";
     return false;
   };
@@ -209,9 +208,8 @@ export function DocsSidebar({ slug, onNavigate, onSearch, inDrawer = false }: Do
     <div className="flex h-full flex-col select-none bg-[var(--docs-sidebar-bg)] overflow-hidden">
       {/* Linear Docs-style compact sidebar header */}
       <div
-        className={`flex h-[var(--docs-header-h)] shrink-0 items-center justify-between border-b border-[var(--docs-border)] px-4 ${
-          inDrawer ? "pr-12" : ""
-        }`}
+        className={`flex h-[var(--docs-header-h)] shrink-0 items-center justify-between border-b border-[var(--docs-border)] px-4 ${inDrawer ? "pr-12" : ""
+          }`}
       >
         <div className="flex items-center gap-2.5">
           <Link
@@ -221,7 +219,7 @@ export function DocsSidebar({ slug, onNavigate, onSearch, inDrawer = false }: Do
             className="group flex items-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/40"
           >
             <Image
-              src="/logo.png"
+              src="/logo.webp"
               alt="Applivo"
               width={22}
               height={22}
@@ -232,7 +230,7 @@ export function DocsSidebar({ slug, onNavigate, onSearch, inDrawer = false }: Do
           <Link
             href="/docs"
             onClick={onNavigate}
-            className="text-[14px] font-medium tracking-tight text-[var(--docs-text)] hover:text-white transition-colors"
+            className="text-[13.5px] font-medium tracking-tight text-[var(--docs-text)] hover:text-[var(--docs-hover)] transition-colors"
           >
             Docs
           </Link>
@@ -243,7 +241,7 @@ export function DocsSidebar({ slug, onNavigate, onSearch, inDrawer = false }: Do
           onClick={onSearch}
           aria-label="Search documentation (⌘K)"
           title="Search documentation (⌘K)"
-          className="flex h-8 w-8 items-center justify-center rounded-md text-[var(--docs-secondary)] hover:text-white hover:bg-[var(--docs-card-hover)] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/40"
+          className="flex h-8 w-8 items-center justify-center rounded-md text-[var(--docs-secondary)] hover:text-[var(--docs-hover)] hover:bg-[var(--docs-card-hover)] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/40"
         >
           <Search className="h-4 w-4" strokeWidth={1.5} />
         </button>
@@ -274,19 +272,18 @@ export function DocsSidebar({ slug, onNavigate, onSearch, inDrawer = false }: Do
                 type="button"
                 aria-expanded={isOpen}
                 onClick={() => toggleGroup(g.id)}
-                className={`group flex h-[38px] w-full items-center justify-between rounded-md px-3 text-left text-[14px] font-medium transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/40 ${
-                  isCurrentGroup || isOpen ? "text-[var(--docs-text)]" : "text-[var(--docs-secondary)]"
-                }`}
+                className={`group flex h-[34px] w-full items-center justify-between rounded-md px-3 text-left text-[13.5px] font-medium transition-colors hover:text-[var(--docs-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/40 ${isCurrentGroup || isOpen ? "text-[var(--docs-text)]" : "text-[var(--docs-secondary)]"
+                  }`}
               >
                 <span className="truncate">{g.title}</span>
                 {isOpen ? (
                   <ChevronDown
-                    className="h-3.5 w-3.5 text-[var(--docs-muted)] transition-colors group-hover:text-zinc-200"
+                    className="h-3.5 w-3.5 text-[var(--docs-muted)] transition-colors group-hover:text-[var(--docs-icon-hover)]"
                     strokeWidth={1.5}
                   />
                 ) : (
                   <ChevronRight
-                    className="h-3.5 w-3.5 text-[var(--docs-muted)] transition-colors group-hover:text-zinc-200"
+                    className="h-3.5 w-3.5 text-[var(--docs-muted)] transition-colors group-hover:text-[var(--docs-icon-hover)]"
                     strokeWidth={1.5}
                   />
                 )}
@@ -309,16 +306,14 @@ export function DocsSidebar({ slug, onNavigate, onSearch, inDrawer = false }: Do
                           onClick={onNavigate}
                           title={article.title}
                           aria-current={isActive ? "page" : undefined}
-                          className={`group flex h-[34px] items-center gap-2.5 rounded-md pl-6 pr-2.5 text-[14px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/40 ${
-                            isActive
+                          className={`group flex h-[30px] items-center gap-2.5 rounded-md pl-6 pr-2.5 text-[13px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/40 ${isActive
                               ? "bg-[var(--docs-card-hover)] font-medium text-[var(--docs-text)] shadow-none"
-                              : "text-[var(--docs-secondary)] hover:bg-[var(--docs-card-hover)] hover:text-white"
-                          }`}
+                              : "text-[var(--docs-secondary)] hover:bg-[var(--docs-card-hover)] hover:text-[var(--docs-hover)]"
+                            }`}
                         >
                           <Icon
-                            className={`h-4 w-4 shrink-0 ${
-                              isActive ? "text-[var(--docs-text)]" : "text-[var(--docs-muted)] group-hover:text-zinc-300"
-                            }`}
+                            className={`h-4 w-4 shrink-0 ${isActive ? "text-[var(--docs-text)]" : "text-[var(--docs-muted)] group-hover:text-[var(--docs-icon-hover)]"
+                              }`}
                             strokeWidth={1.5}
                             aria-hidden
                           />
@@ -334,9 +329,9 @@ export function DocsSidebar({ slug, onNavigate, onSearch, inDrawer = false }: Do
                       <button
                         type="button"
                         onClick={() => setExpandedGettingStarted(true)}
-                        className="group flex h-7 w-full items-center gap-2 rounded-md pl-6 pr-2.5 text-[13px] font-medium text-[var(--docs-muted)] hover:bg-[var(--docs-card-hover)] hover:text-zinc-300 transition-colors"
+                        className="group flex h-7 w-full items-center gap-2 rounded-md pl-6 pr-2.5 text-[13px] font-medium text-[var(--docs-muted)] hover:bg-[var(--docs-card-hover)] hover:text-[var(--docs-icon-hover)] transition-colors"
                       >
-                        <Plus className="h-3.5 w-3.5 shrink-0 text-[var(--docs-muted)] group-hover:text-zinc-300" strokeWidth={1.5} />
+                        <Plus className="h-3.5 w-3.5 shrink-0 text-[var(--docs-muted)] group-hover:text-[var(--docs-icon-hover)]" strokeWidth={1.5} />
                         <span>{g.articles.length - PRIMARY_GETTING_STARTED.length} more guides</span>
                       </button>
                     </li>
@@ -347,9 +342,9 @@ export function DocsSidebar({ slug, onNavigate, onSearch, inDrawer = false }: Do
                       <button
                         type="button"
                         onClick={() => setExpandedGettingStarted(false)}
-                        className="group flex h-7 w-full items-center gap-2 rounded-md pl-6 pr-2.5 text-[13px] font-medium text-[var(--docs-muted)] hover:bg-[var(--docs-card-hover)] hover:text-zinc-300 transition-colors"
+                        className="group flex h-7 w-full items-center gap-2 rounded-md pl-6 pr-2.5 text-[13px] font-medium text-[var(--docs-muted)] hover:bg-[var(--docs-card-hover)] hover:text-[var(--docs-icon-hover)] transition-colors"
                       >
-                        <ChevronUp className="h-3.5 w-3.5 shrink-0 text-[var(--docs-muted)] group-hover:text-zinc-300" strokeWidth={1.5} />
+                        <ChevronUp className="h-3.5 w-3.5 shrink-0 text-[var(--docs-muted)] group-hover:text-[var(--docs-icon-hover)]" strokeWidth={1.5} />
                         <span>Show fewer</span>
                       </button>
                     </li>
@@ -365,8 +360,7 @@ export function DocsSidebar({ slug, onNavigate, onSearch, inDrawer = false }: Do
       <div className="shrink-0 border-t border-[var(--docs-border)] p-2.5 space-y-0.5 bg-[var(--docs-sidebar-bg)]">
         {[
           { href: "/docs", label: "Docs", icon: BookOpen },
-          { href: "/docs/developer-api", label: "Developers", icon: Terminal },
-          { href: "/docs/quick-start", label: "Learn", icon: PlayCircle },
+          { href: "/docs/developer-overview", label: "Developers", icon: Terminal },
           { href: "/contact", label: "Contact support", icon: MessageSquare },
         ].map(({ href, label, icon: Icon }) => {
           const isActive = isBottomActive(href);
@@ -377,16 +371,14 @@ export function DocsSidebar({ slug, onNavigate, onSearch, inDrawer = false }: Do
               href={href}
               onClick={onNavigate}
               aria-current={isActive ? "page" : undefined}
-              className={`group flex h-[34px] items-center gap-2.5 rounded-md px-3 text-[14px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/40 ${
-                isActive
+              className={`group flex h-[32px] items-center gap-2.5 rounded-md px-3 text-[13.5px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/40 ${isActive
                   ? "bg-[var(--docs-card-hover)] font-medium text-[var(--docs-text)] shadow-none"
-                  : "text-[var(--docs-secondary)] hover:bg-[var(--docs-card-hover)] hover:text-white"
-              }`}
+                  : "text-[var(--docs-secondary)] hover:bg-[var(--docs-card-hover)] hover:text-[var(--docs-hover)]"
+                }`}
             >
               <Icon
-                className={`h-4 w-4 shrink-0 ${
-                  isActive ? "text-[var(--docs-text)]" : "text-[var(--docs-muted)] group-hover:text-zinc-300"
-                }`}
+                className={`h-4 w-4 shrink-0 ${isActive ? "text-[var(--docs-text)]" : "text-[var(--docs-muted)] group-hover:text-[var(--docs-icon-hover)]"
+                  }`}
                 strokeWidth={1.5}
               />
               <span className="truncate">{label}</span>

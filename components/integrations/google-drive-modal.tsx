@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -20,13 +20,22 @@ import {
   CheckCircle2,
   FileText,
 } from "lucide-react";
-import { integrationsApi } from "@/lib/api";
+import { coverLettersApi, integrationsApi, resumesApi } from "@/lib/api";
 import { toast } from "sonner";
 
 interface DriveImportResult {
   resume_id?: string;
   name: string;
   file_size_bytes?: number;
+}
+
+interface DriveFile {
+  id: string;
+  name: string;
+  mime_type: string;
+  size: number | null;
+  modified_at: string | null;
+  importable: boolean;
 }
 
 interface DriveExportResult {
@@ -48,7 +57,9 @@ export function GoogleDriveModal({
 }: GoogleDriveModalProps) {
   const [activeTab, setActiveTab] = useState<"import" | "export">("import");
   
-  // Import state
+  // Import state: files are chosen from the list Google lets Applivo see (drive.file scope), never typed as raw ids
+  const [files, setFiles] = useState<DriveFile[] | null>(null);
+  const [filesError, setFilesError] = useState<string | null>(null);
   const [fileId, setFileId] = useState("");
   const [customName, setCustomName] = useState("");
   const [importing, setImporting] = useState(false);
@@ -57,6 +68,30 @@ export function GoogleDriveModal({
   // Export state
   const [exportDocType, setExportDocType] = useState<"resume" | "cover_letter">("resume");
   const [exportDocId, setExportDocId] = useState("");
+  const [docs, setDocs] = useState<{ id: string; label: string }[]>([]);
+
+  useEffect(() => {
+    if (!open) return;
+    integrationsApi
+      .driveFiles()
+      .then((r) => setFiles(r.data.files))
+      .catch((err: unknown) => {
+        const d = (err as { response?: { data?: { detail?: unknown } } })?.response?.data?.detail;
+        setFilesError(typeof d === "string" ? d : (d as { message?: string } | undefined)?.message || "Could not list Drive files.");
+      });
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    setExportDocId("");
+    const req = exportDocType === "resume" ? resumesApi.list() : coverLettersApi.list();
+    req
+      .then((r) => {
+        const rows = (Array.isArray(r.data) ? r.data : r.data?.items ?? r.data?.resumes ?? r.data?.cover_letters ?? []) as Record<string, unknown>[];
+        setDocs(rows.map((d) => ({ id: String(d.id), label: String(d.name ?? d.title ?? d.target_company ?? d.id) })));
+      })
+      .catch(() => setDocs([]));
+  }, [open, exportDocType]);
   const [exporting, setExporting] = useState(false);
   const [exportResult, setExportResult] = useState<DriveExportResult | null>(null);
 
@@ -159,20 +194,29 @@ export function GoogleDriveModal({
           <TabsContent value="import" className="space-y-4 pt-3">
             <form onSubmit={handleImport} className="space-y-3.5">
               <div className="space-y-1.5">
-                <Label htmlFor="drive-file-id" className="text-xs text-zinc-300">
-                  Google Drive File ID <span className="text-red-400">*</span>
+                <Label className="text-xs text-zinc-300">
+                  Choose a file <span className="text-red-400">*</span>
                 </Label>
-                <Input
-                  id="drive-file-id"
-                  placeholder="e.g. 1A2b3C4d5E6f7G8h9I0j"
-                  value={fileId}
-                  onChange={(e) => setFileId(e.target.value)}
-                  className="bg-zinc-900 border-zinc-700 text-xs text-white placeholder:text-zinc-500 font-mono"
-                  required
-                />
-                <p className="text-[11px] text-zinc-400">
-                  Found in your Drive share link: <code className="text-zinc-300">drive.google.com/file/d/&lt;FILE_ID&gt;/view</code>. Only PDF files up to 10MB are imported.
-                </p>
+                {filesError ? (
+                  <p className="text-[11px] text-red-300">{filesError}</p>
+                ) : files === null ? (
+                  <p className="text-[11px] text-zinc-400">Loading files…</p>
+                ) : files.length === 0 ? (
+                  <p className="text-[11px] text-zinc-400">
+                    No files available yet. With the narrow Drive permission Applivo can only see files it created (for example earlier exports) or that you open with Applivo. Export a document first, or upload your resume directly under Resumes.
+                  </p>
+                ) : (
+                  <div className="max-h-44 overflow-y-auto rounded-lg border border-zinc-800 divide-y divide-zinc-800">
+                    {files.map((f) => (
+                      <label key={f.id} className={`flex items-center gap-2 px-3 py-2 text-xs ${f.importable ? "cursor-pointer text-zinc-200" : "text-zinc-600"}`}>
+                        <input type="radio" name="drive-file" disabled={!f.importable} checked={fileId === f.id} onChange={() => setFileId(f.id)} />
+                        <span className="truncate">{f.name}</span>
+                        {!f.importable && <span className="text-[10px]">(over 10 MB)</span>}
+                      </label>
+                    ))}
+                  </div>
+                )}
+                <p className="text-[11px] text-zinc-400">PDF files and Google Docs (converted to PDF), up to 10MB.</p>
               </div>
 
               <div className="space-y-1.5">
@@ -190,7 +234,7 @@ export function GoogleDriveModal({
 
               <div className="rounded-lg bg-zinc-900/60 border border-zinc-800/80 p-3 text-[11px] text-zinc-400 leading-relaxed">
                 <strong className="text-zinc-300">Security Guarantee: </strong>
-                Applivo only accesses the specific file ID you submit. We never index or scan unrelated files in your Drive.
+                Applivo can only see files it created or that you opened with it. It never indexes or scans the rest of your Drive.
               </div>
 
               {importResult && (
@@ -259,16 +303,20 @@ export function GoogleDriveModal({
 
               <div className="space-y-1.5">
                 <Label htmlFor="export-doc-id" className="text-xs text-zinc-300">
-                  Document ID <span className="text-red-400">*</span>
+                  Document <span className="text-red-400">*</span>
                 </Label>
-                <Input
+                <select
                   id="export-doc-id"
-                  placeholder="e.g. UUID from your Resumes or Letters tab"
                   value={exportDocId}
                   onChange={(e) => setExportDocId(e.target.value)}
-                  className="bg-zinc-900 border-zinc-700 text-xs text-white placeholder:text-zinc-500 font-mono"
+                  className="w-full rounded-md bg-zinc-900 border border-zinc-700 text-xs text-white px-2 py-2"
                   required
-                />
+                >
+                  <option value="">{docs.length ? "Select a document" : "No documents found"}</option>
+                  {docs.map((d) => (
+                    <option key={d.id} value={d.id}>{d.label}</option>
+                  ))}
+                </select>
               </div>
 
               {exportResult && (

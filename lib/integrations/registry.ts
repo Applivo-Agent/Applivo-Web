@@ -607,7 +607,7 @@ export const INTEGRATION_REGISTRY: IntegrationItem[] = [
     tag: "AI Assistant",
     description: "Built-in conversational career assistant and multi-agent application workflow orchestrator.",
     summary: "Interactive AI career coaching, skill gap analysis, and realistic mock interview simulations.",
-    logo: "/logos/lumi.png",
+    logo: "/logos/lumi.webp",
     logoAlt: "Lumi Logo",
     featured: false,
     status: "Built-in",

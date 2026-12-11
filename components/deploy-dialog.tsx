@@ -7,7 +7,7 @@ import { useExtension } from "@/lib/extension";
 import { extApi } from "@/lib/api";
 import type { QueueItem } from "@/lib/extension-bridge";
 
-const PRESELECT = 5;
+const PRESELECT = 30;
 
 const ERRORS: Record<string, string> = {
   already_running: "A run is already in progress.",
@@ -128,7 +128,7 @@ export function DeployDialog({ open, onClose }: { open: boolean; onClose: () => 
 
         <div className="flex items-center justify-between gap-3 border-t border-[var(--app-border-strong)] px-5 py-4">
           <p className="text-[11px] text-zinc-500">
-            {items && items.length > PRESELECT ? `First ${PRESELECT} preselected. ` : ""}About a minute between jobs, like a person would.
+            {items && items.length > PRESELECT ? `First ${PRESELECT} preselected. ` : ""}A few seconds between jobs. Closed listings are skipped.
           </p>
           <div className="flex gap-2">
             <button onClick={onClose} className="rounded-xl border border-[var(--app-border-strong)] px-4 py-2 text-xs font-semibold text-white hover:bg-white/[0.05]">Cancel</button>

@@ -40,7 +40,7 @@ export interface SettingsState {
   strategyMode: "aggressive" | "balanced" | "quality";
 
   // AI Settings
-  aiProvider: "groq" | "gemini" | "openrouter" | "openai" | "anthropic";
+  aiProvider: "openrouter" | "gemini" | "openai" | "anthropic";
   aiModel: string;
   reasoningDepth: "fast" | "balanced" | "deep";
   applicationStyle: "professional" | "technical" | "startup" | "enterprise";
@@ -108,8 +108,8 @@ export function backendToFrontend(b: Record<string, any>): SettingsState {
     autoApprovalThreshold: b.auto_approval_threshold ?? 75,
     scheduleInterval: (b.schedule_interval ?? "6hours") as SettingsState["scheduleInterval"],
     strategyMode: (b.agent_strategy ?? "balanced") as SettingsState["strategyMode"],
-    aiProvider: (b.ai_provider ?? "openai") as SettingsState["aiProvider"],
-    aiModel: b.ai_model ?? "gpt-4o",
+    aiProvider: (b.ai_provider ?? "openrouter") as SettingsState["aiProvider"],
+    aiModel: b.ai_model ?? "auto",
     reasoningDepth: (b.reasoning_depth ?? "balanced") as SettingsState["reasoningDepth"],
     applicationStyle: (b.app_gen_style ?? "professional") as SettingsState["applicationStyle"],
     fallbackEnabled: b.fallback_enabled ?? true,
@@ -198,7 +198,7 @@ export const DEFAULT_SETTINGS: SettingsState = {
 
   strategyMode: "balanced",
 
-  aiProvider: "groq",
+  aiProvider: "openrouter",
   aiModel: "auto",
   reasoningDepth: "balanced",
   applicationStyle: "professional",

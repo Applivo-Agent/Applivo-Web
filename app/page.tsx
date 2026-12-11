@@ -1,20 +1,38 @@
 "use client";
-import Link from "next/link";
 import { NavBar } from "@/components/NavBar";
+import { NovaeHero } from "@/components/ainest/NovaeHero";
 import { motion, useScroll, useTransform, AnimatePresence, MotionConfig } from "framer-motion";
 import { useEffect, useState, useRef, useMemo } from "react";
 import {
-  Zap, Brain, ChevronRight, Check,
-  Bot, Search, FileText, Send, Bell, BarChart2,
-  ArrowRight, Globe, Sparkles, Shield, Target,
-  MessageSquare, Star, TrendingUp, Loader2,
-  ChevronDown, Activity, ShieldCheck, Book,
-  Mail, ExternalLink, Paperclip, Database,
+  Zap,
+  Brain,
+  ChevronRight,
+  Check,
+  Bot,
+  Search,
+  FileText,
+  Send,
+  Bell,
+  BarChart2,
+  ArrowRight,
+  Globe,
+  Shield,
+  Target,
+  MessageSquare,
+  Star,
+  TrendingUp,
+  Loader2,
+  ChevronDown,
+  Activity,
+  ShieldCheck,
+  Book,
+  Mail,
+  ExternalLink,
+  Paperclip,
+  Database,
 } from "lucide-react";
 import { PLAN_FEATURES, PLAN_PRICES } from "@/lib/subscription";
-import dynamic from "next/dynamic";
 
-const KiloagentBackground = dynamic(() => import("@/components/KiloagentBackground").then(m => ({ default: m.KiloagentBackground })), { ssr: false });
 import { MiddleHero } from "@/components/ainest/MiddleHero";
 import { WorkflowBento } from "@/components/ainest/WorkflowBento";
 import { SecondaryBento } from "@/components/ainest/SecondaryBento";
@@ -148,7 +166,7 @@ function HeroMockup() {
             <div className="flex items-center gap-2 bg-[var(--sx-bg-17171a)] border border-white/[0.08] rounded-full pl-3 pr-2.5 py-1 min-w-[190px] sm:min-w-[220px]">
               <Globe className="w-3 h-3 text-zinc-500 shrink-0" />
               <div className="text-zinc-400 text-xs sm:text-[12.5px] font-sans tracking-normal truncate">
-                https://app.applivo.in/
+                https://applivo.in/
               </div>
               <div className="ml-auto text-zinc-500 hover:text-zinc-300 transition-colors cursor-pointer shrink-0">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M12 5v14M5 12h14" /></svg>
@@ -187,84 +205,18 @@ export default function LandingPage() {
         <NavBar />
 
         {/* ── HERO ─────────────────────────────────────────── */}
-        <section className="relative min-h-screen flex flex-col items-center justify-center pt-[96px] pb-16 px-4 sm:px-6 md:px-8 overflow-hidden bg-[var(--sx-bg-0a0a0a)]">
-          {/* Matrix ASCII Rain Background */}
-          <KiloagentBackground />
-
-          {/* Text Header Container */}
-          <div className="relative z-20 w-full max-w-4xl mx-auto text-center mt-6 sm:mt-8">
-            {/* Spacer where the "New" badge used to be: keeps the headline exactly where it was. */}
-            <div aria-hidden="true" className="h-[30px]" />
-            <motion.h1
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.1 }}
-              className="k-h1 mt-6 text-center flex flex-col items-center max-w-2xl mx-auto"
-            >
-              <span className="text-[var(--sx-tx-a1a1a1)] block">Apply to more internships</span>
-              <span className="text-white font-semibold">without retyping every form.</span>
-            </motion.h1>
-
-            {/* Subtitle - Kiloagent Style */}
-            <motion.p
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.2 }}
-              className="k-body max-w-xl mx-auto mt-6 text-center !text-[13.5px] sm:!text-[14.5px]"
-            >
-              Applivo scores Internshala listings against your resume, drafts screening answers from your profile, and fills the form in your Chrome. You choose whether it submits or stops for review.
-            </motion.p>
-
-            {/* CTA buttons */}
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.3 }}
-              className="flex flex-wrap justify-center items-center gap-3 mt-8"
-            >
-              <Link
-                href={isLoggedIn ? "/dashboard" : "/register"}
-                className="k-btn k-btn-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0a]"
-              >
-                {isLoggedIn ? "Go to dashboard" : "Get started"}
-              </Link>
-              <Link
-                href="/#workflow"
-                className="k-btn k-btn-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0a]"
-              >
-                See how it works
-              </Link>
-              <p className="basis-full text-center text-[12.5px] text-zinc-500 mt-1">
-                Starter includes a 7-day free trial. Automation works on Internshala today.
-              </p>
-            </motion.div>
-          </div>
-
-          {/* Dashboard mockup (Kiloagent overlay style with ~1,040px width) */}
-          <div className="relative z-20 w-full max-w-[1040px] mx-auto mt-16 sm:mt-20 md:mt-22">
-            <HeroMockup />
-          </div>
-        </section>
+        <NovaeHero isLoggedIn={isLoggedIn} />
 
         <MiddleHero />
 
         <div id="workflow" className="relative z-10 pt-20 md:pt-28 pb-16 md:pb-24">
           <div className="max-w-4xl mx-auto text-center px-4 sm:px-6 relative z-10">
             <h2 className="k-h2 mb-3.5 text-[26px] sm:text-[28px] md:text-[32px] font-semibold tracking-tight leading-[1.2] max-w-2xl mx-auto">
-              <span className="text-[var(--sx-tx-a1a1a1)] block">From listing to submitted application,</span>
-              <span className="text-white font-semibold block">in three steps you control.</span>
+              <span className="text-white">From listing to submitted application,</span> <span className="text-[#77777d] [html.light_&]:text-[#a1a1aa]">in three steps you control.</span>
             </h2>
-            <p className="k-body max-w-xl mx-auto text-[13px] sm:text-[14px] text-zinc-400 leading-relaxed">
+            <p className="k-body max-w-xl mx-auto mb-8 md:mb-10 text-[13px] sm:text-[14px] text-zinc-400 leading-relaxed">
               Applivo finds and scores listings, prepares your answers, and fills the form in your own browser. You choose what to apply to and whether each run may submit. Your progress lands on one board.
             </p>
-            <div className="mt-5 mb-8 md:mb-10 flex justify-center">
-              <Link
-                href="#features"
-                className="inline-flex items-center justify-center px-5 py-2 rounded-full bg-white hover:bg-zinc-200 text-black font-semibold text-xs sm:text-sm transition-all duration-200 shadow-[0_2px_14px_rgba(255,255,255,0.12)] hover:scale-[1.02] active:scale-[0.98]"
-              >
-                See what it does and what it needs
-              </Link>
-            </div>
           </div>
           <WorkflowBento />
 
@@ -277,8 +229,7 @@ export default function LandingPage() {
         <div id="features" className="py-16 md:py-24 relative">
           <div className="max-w-4xl mx-auto text-center px-4 sm:px-6 mb-12 md:mb-14 relative z-10">
             <h2 className="k-h2 mb-3.5 text-[26px] sm:text-[28px] md:text-[32px] font-semibold tracking-tight leading-[1.2] max-w-2xl mx-auto">
-              <span className="text-[var(--sx-tx-a1a1a1)] block">What it does,</span>
-              <span className="text-white font-semibold block">and what it needs.</span>
+              <span className="text-white">What it does,</span> <span className="text-[#77777d] [html.light_&]:text-[#a1a1aa]">and what it needs.</span>
             </h2>
             <p className="k-body max-w-2xl mx-auto text-[13px] sm:text-[14px] text-zinc-400 leading-relaxed">
               Each tool below solves one part of a high-volume application search, with the requirement stated up front.

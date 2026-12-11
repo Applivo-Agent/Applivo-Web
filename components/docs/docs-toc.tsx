@@ -51,9 +51,8 @@ export function DocsToc({ headings }: { headings: Heading[] }) {
                     window.history.pushState(null, "", `#${h.id}`);
                   }
                 }}
-                className={`block py-0.5 leading-snug transition-colors hover:text-white ${
-                  h.level === 3 ? "pl-3 text-[12.5px]" : ""
-                } ${isActive ? "font-medium text-[var(--docs-text)]" : "text-[var(--docs-secondary)]"}`}
+                className={`block py-0.5 leading-snug transition-colors hover:text-[var(--docs-hover)] ${h.level === 3 ? "pl-3 text-[12.5px]" : ""
+                  } ${isActive ? "font-medium text-[var(--docs-text)]" : "text-[var(--docs-secondary)]"}`}
               >
                 {h.text}
               </a>

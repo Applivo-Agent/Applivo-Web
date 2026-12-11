@@ -5,12 +5,14 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Script from "next/script";
 import { useAuth } from "@/lib/auth";
-import { Eye, EyeOff, Loader2, ArrowLeft } from "lucide-react";
+import { Eye, EyeOff, Loader2, ArrowLeft, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { nextQuery, safeNext } from "@/lib/safe-redirect";
 import { getErrorMessage } from "@/lib/utils";
 import {
   AuthLayout,
+  AUTH_INPUT,
+  AUTH_PRIMARY,
   SocialButtons,
   AuthDivider,
 } from "@/components/auth/AuthLayout";
@@ -33,7 +35,6 @@ export default function LoginPage() {
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
-  const [appleLoading, setAppleLoading] = useState(false);
   const [nextUrl, setNextUrl] = useState<string | null>(null);
 
   useEffect(() => {
@@ -76,8 +77,12 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      await verifyLoginOtp(email.trim(), otp);
+      const loggedInUser = await verifyLoginOtp(email.trim(), otp);
       toast.success("Welcome back!");
+      if (!loggedInUser?.onboarding_completed) {
+        router.push("/onboarding");
+        return;
+      }
       router.push(nextUrl || "/dashboard");
     } catch (err: any) {
       toast.error(getErrorMessage(err, "Invalid or expired verification code"));
@@ -107,8 +112,12 @@ export default function LoginPage() {
         callback: async (response: { credential?: string }) => {
           if (response?.credential) {
             try {
-              await loginWithGoogle(response.credential);
+              const loggedInUser = await loginWithGoogle(response.credential);
               toast.success("Welcome back to Applivo!");
+              if (!loggedInUser?.onboarding_completed) {
+                router.push("/onboarding");
+                return;
+              }
               router.push(nextUrl || "/dashboard");
             } catch (err: any) {
               toast.error(getErrorMessage(err, "Google sign-in failed. Please try again."));
@@ -132,29 +141,13 @@ export default function LoginPage() {
     }
   };
 
-  const handleAppleClick = () => {
-    const appleClientId = process.env.NEXT_PUBLIC_APPLE_CLIENT_ID;
-    if (!appleClientId) {
-      toast.error(
-        "Apple Sign-In is not configured yet. Required setup: Apple Developer Service ID, APPLE_CLIENT_ID, and backend credentials."
-      );
-      return;
-    }
-
-    setAppleLoading(true);
-    toast.info("Connecting to Apple authentication...");
-    setTimeout(() => {
-      setAppleLoading(false);
-    }, 1500);
-  };
-
   const footer =
     step === "login" ? (
       <p>
         Don&apos;t have an account?{" "}
         <Link
           href={"/register" + nextQuery(nextUrl)}
-          className="text-white hover:underline font-medium transition-colors"
+          className="font-medium text-[#f4f4f5] hover:underline [html.light_&]:text-[#18181b]"
         >
           Sign up
         </Link>
@@ -176,11 +169,14 @@ export default function LoginPage() {
             : `Enter the 6-digit code sent to ${email}`
         }
         footer={footer}
+        tab={step === "login" ? "signin" : undefined}
+        tabQuery={nextQuery(nextUrl)}
       >
         {step === "login" ? (
           <form onSubmit={handleLoginSubmit} className="space-y-4">
             {/* Email Input */}
-            <div>
+            <div className="relative">
+              <Mail aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6b6b72] [html.light_&]:text-[#a1a1aa]" strokeWidth={1.6} />
               <input
                 type="email"
                 required
@@ -188,7 +184,7 @@ export default function LoginPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Enter your email"
                 autoComplete="email"
-                className="w-full h-10 px-4 rounded-xl bg-[var(--sx-bg-19191b)] border border-[var(--sx-bd-2b2b2b)] focus:border-white/30 text-[14px] text-[var(--sx-tx-f5f5f5)] placeholder:text-[var(--sx-tx-71717a)] outline-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 transition-colors"
+                className={`${AUTH_INPUT} pl-10`}
               />
             </div>
 
@@ -201,7 +197,7 @@ export default function LoginPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your password"
                 autoComplete="current-password"
-                className="w-full h-10 px-4 pr-11 rounded-xl bg-[var(--sx-bg-19191b)] border border-[var(--sx-bd-2b2b2b)] focus:border-white/30 text-[14px] text-[var(--sx-tx-f5f5f5)] placeholder:text-[var(--sx-tx-71717a)] outline-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 transition-colors"
+                className={`${AUTH_INPUT} pr-11`}
               />
               <button
                 type="button"
@@ -218,13 +214,13 @@ export default function LoginPage() {
             </div>
 
             {/* Remember Me & Forgot Password */}
-            <div className="flex items-center justify-between text-[13px] pt-0.5">
+            <div className="flex items-center justify-between text-[12.5px]">
               <label className="flex items-center gap-2 cursor-pointer text-[var(--sx-tx-a1a1aa)] hover:text-[var(--sx-tx-f5f5f5)] select-none">
                 <input
                   type="checkbox"
                   checked={rememberMe}
                   onChange={(e) => setRememberMe(e.target.checked)}
-                  className="w-4 h-4 rounded border-[var(--sx-bd-2b2b2b)] bg-[var(--sx-bg-19191b)] text-white focus:ring-0 focus:ring-offset-0 cursor-pointer accent-white"
+                  className="w-3.5 h-3.5 rounded cursor-pointer accent-[#e4e4e7] [html.light_&]:accent-[#18181b]"
                 />
                 <span>Remember for 30 days</span>
               </label>
@@ -241,7 +237,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full h-10 flex items-center justify-center gap-2 rounded-xl bg-white hover:bg-[var(--sx-bg-ededed)] text-[var(--sx-tx-0a0a0a)] text-[14px] font-semibold transition-all active:scale-[0.99] disabled:opacity-50 shadow-sm"
+              className={AUTH_PRIMARY}
             >
               {loading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -253,12 +249,10 @@ export default function LoginPage() {
             {/* Subtle Divider */}
             <AuthDivider text="OR SIGN IN WITH" />
 
-            {/* Social Buttons (Google & Apple side-by-side) */}
+            {/* Social Buttons (Google) */}
             <SocialButtons
-              onAppleClick={handleAppleClick}
               onGoogleClick={handleGoogleClick}
               googleLoading={googleLoading}
-              appleLoading={appleLoading}
             />
           </form>
         ) : (
@@ -275,14 +269,14 @@ export default function LoginPage() {
                   setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
                 }
                 placeholder="000000"
-                className="w-full h-11 px-3.5 rounded-xl bg-[var(--sx-bg-19191b)] border border-[var(--sx-bd-2b2b2b)] text-center text-xl font-mono tracking-[0.35em] text-[var(--sx-tx-f5f5f5)] focus:outline-none focus:border-white/30 transition-colors"
+                className={`${AUTH_INPUT} h-12 text-center font-mono text-[20px] tracking-[0.35em]`}
               />
             </div>
 
             <button
               type="submit"
               disabled={loading || otp.length < 6}
-              className="w-full h-10 flex items-center justify-center gap-2 rounded-xl bg-[var(--sx-bg-f5f5f5)] hover:bg-white text-[var(--sx-tx-080808)] text-[14px] font-semibold transition-all active:scale-[0.99] disabled:opacity-50"
+              className={AUTH_PRIMARY}
             >
               {loading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />

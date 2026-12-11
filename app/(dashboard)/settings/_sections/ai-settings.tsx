@@ -18,16 +18,15 @@ type MinPlan = "starter" | "pro" | "premium";
 interface ModelDef {
   key: string;
   label: string;
-  provider: "groq" | "gemini" | "openrouter";
+  provider: "openrouter" | "gemini" | "deepseek";
   providers?: string[];
   description: string;
   minPlan: MinPlan;
 }
 
 const PROVIDERS = [
-  { id: "groq" as const,       label: "Groq",       description: "Fast inference, Llama models" },
+  { id: "openrouter" as const, label: "OpenRouter", description: "Standard managed AI provider" },
   { id: "gemini" as const,     label: "Gemini",     description: "Google DeepMind models" },
-  { id: "openrouter" as const, label: "OpenRouter", description: "200+ models via one API" },
 ];
 
 // The model list comes from the server (GET /settings/v2/ai/models): exactly what the router can run, with
@@ -304,9 +303,9 @@ const STYLE_OPTIONS = [
 ];
 
 const FALLBACK_STRATEGY_OPTIONS = [
-  { id: "fastest" as const,      label: "Fastest",      description: "Groq → Gemini Flash → DeepSeek. Prioritize speed." },
-  { id: "balanced" as const,     label: "Balanced",     description: "Groq 70B → Gemini → DeepSeek. Best all-round." },
-  { id: "best_quality" as const, label: "Best Quality", description: "Claude Sonnet → DeepSeek R1 → Gemini Pro. Max quality." },
+  { id: "fastest" as const,      label: "Fastest",      description: "OpenRouter → Gemini Flash → DeepSeek. Prioritize speed." },
+  { id: "balanced" as const,     label: "Balanced",     description: "OpenRouter 20B → Gemini → DeepSeek. Best all-round." },
+  { id: "best_quality" as const, label: "Best Quality", description: "Claude Sonnet → DeepSeek R1 → Gemini Flash. Max quality." },
 ];
 
 // ── Main ───────────────────────────────────────────────────────────────────────

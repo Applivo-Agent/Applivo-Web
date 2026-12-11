@@ -6,7 +6,7 @@ import { authApi } from "@/lib/api";
 import { Loader2, ArrowLeft, MailCheck } from "lucide-react";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/utils";
-import { AuthLayout } from "@/components/auth/AuthLayout";
+import { AuthLayout, AUTH_INPUT, AUTH_PRIMARY } from "@/components/auth/AuthLayout";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -34,7 +34,7 @@ export default function ForgotPasswordPage() {
       Remember your password?{" "}
       <Link
         href="/login"
-        className="text-white hover:underline font-medium transition-colors"
+        className="font-medium text-[#f4f4f5] hover:underline [html.light_&]:text-[#18181b]"
       >
         Log in
       </Link>
@@ -61,14 +61,14 @@ export default function ForgotPasswordPage() {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Email address"
               autoComplete="email"
-              className="w-full h-11 px-4 rounded-xl bg-[var(--sx-bg-19191b)] border border-[var(--sx-bd-2b2b2b)] focus:border-white/30 text-[14px] text-[var(--sx-tx-f5f5f5)] placeholder:text-[var(--sx-tx-71717a)] outline-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 transition-colors"
+              className={AUTH_INPUT}
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full h-11 flex items-center justify-center gap-2 rounded-xl bg-[var(--sx-bg-f5f5f5)] hover:bg-white text-[var(--sx-tx-080808)] text-[14px] font-semibold transition-all active:scale-[0.99] disabled:opacity-50 shadow-sm"
+            className={AUTH_PRIMARY}
           >
             {loading ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -87,7 +87,7 @@ export default function ForgotPasswordPage() {
             <button
               type="button"
               onClick={() => setSubmitted(false)}
-              className="w-full h-11 flex items-center justify-center gap-2 rounded-xl bg-[var(--sx-bg-18181b)] hover:bg-[var(--sx-bg-202024)] border border-[var(--sx-bd-2b2b2b)] text-[var(--sx-tx-f5f5f5)] text-[13.5px] font-medium transition-colors"
+              className="w-full h-11 flex items-center justify-center gap-2 rounded-[10px] bg-[#ffffff]/[0.05] border border-[#ffffff]/[0.08] text-[#e4e4e7] text-[13.5px] font-medium transition-colors hover:bg-[#ffffff]/[0.08] [html.light_&]:bg-[#ffffff] [html.light_&]:border-[#0f0f11]/[0.1] [html.light_&]:text-[#18181b]"
             >
               Didn&apos;t get an email? Try again
             </button>

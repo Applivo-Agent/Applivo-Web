@@ -16,7 +16,7 @@ export function DocsCodeBlock({ code, lang, label }: { code: string; lang?: stri
     <div className="my-6 overflow-hidden rounded-lg border border-[var(--docs-border)] bg-[var(--docs-card)]">
       <div className="flex items-center justify-between border-b border-[var(--docs-border)] px-4 py-2 text-[12px] text-[var(--docs-dim)]">
         <span>{label ?? lang ?? "code"}</span>
-        <button type="button" onClick={copy} aria-label="Copy code" className="inline-flex items-center gap-1.5 rounded px-1.5 py-0.5 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/40">
+        <button type="button" onClick={copy} aria-label="Copy code" className="inline-flex items-center gap-1.5 rounded px-1.5 py-0.5 hover:text-[var(--docs-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/40">
           {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
           {copied ? "Copied" : "Copy"}
         </button>

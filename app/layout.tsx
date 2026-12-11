@@ -20,9 +20,9 @@ export const metadata: Metadata = {
     type: "website",
   },
   icons: {
-    icon: "/applivo-emblem.png",
-    shortcut: "/applivo-emblem.png",
-    apple: "/applivo-emblem.png",
+    icon: "/applivo-emblem.webp",
+    shortcut: "/applivo-emblem.webp",
+    apple: "/applivo-emblem.webp",
   },
 };
 

@@ -12,193 +12,264 @@ import {
   MapPin,
   Briefcase,
   Search,
-  Building2,
   Calendar,
-  Lock,
-  Sparkles,
-  SlidersHorizontal,
+  Target,
   Bot,
-  ExternalLink,
   ChevronRight,
-  ShieldCheck,
-  TrendingUp,
+  Globe,
+  Plus,
+  Home,
+  Inbox,
+  PanelLeft,
+  Folder,
+  FileSearch,
+  Share,
+  Play,
+  Pause,
+  Bold,
+  Italic,
+  Underline,
+  Link2,
+  Code2,
+  AlignLeft,
+  Check,
+  X,
+  Send,
 } from "lucide-react";
 
-/* ─── MINI SIDEBAR FOR APPLIVO PREVIEW ────────────────────────── */
+/* Shared look for every screen inside the mockup. Colours use the landing
+   page's theme variables so the window flips cleanly between dark and light. */
+const SCREEN = "flex h-full w-full bg-[var(--sx-bg-0c0c0e)] text-zinc-300 select-none overflow-hidden";
 
-function PreviewSidebar({ activeTab }: { activeTab: string }) {
-  const menuItems = [
-    { id: "jobs", label: "Jobs", icon: Briefcase },
-    { id: "assistant", label: "Assistant", icon: Bot },
-    { id: "applications", label: "Applications", icon: Layers },
-    { id: "analytics", label: "Analytics", icon: BarChart3 },
-  ];
+/* ─── SIDEBAR (Kilo-style: workspace switcher, search, menu, projects) ─── */
 
+const MENU = [
+  { id: "jobs", label: "Jobs", icon: Briefcase },
+  { id: "assistant", label: "Assistant", icon: Bot },
+  { id: "applications", label: "Applications", icon: Layers },
+  { id: "analytics", label: "Analytics", icon: BarChart3 },
+];
+
+const SAVED = [
+  { label: "Frontend", sub: "Bengaluru" },
+  { label: "Backend", sub: "Remote" },
+  { label: "AI internships", sub: "Hybrid" },
+];
+
+function Sidebar({ active }: { active: string }) {
   return (
-    <div className="w-[140px] sm:w-[155px] shrink-0 border-r border-white/[0.08] bg-[var(--sx-bg-0c0c0e)] p-3 flex flex-col justify-between text-xs select-none">
-      <div className="space-y-3">
-        {/* Workspace Brand */}
-        <div className="flex items-center gap-2 px-1 py-1">
-          <div className="w-5 h-5 rounded-md bg-white/[0.08] border border-white/10 flex items-center justify-center p-0.5">
-            <Image
-              src="/logo.png"
-              alt="Applivo"
-              width={14}
-              height={14}
-              className="object-contain"
-            />
-          </div>
-          <span className="font-semibold text-white text-xs tracking-tight">Applivo</span>
+    <div className="hidden sm:flex w-[170px] shrink-0 flex-col gap-3 border-r border-white/[0.07] p-3 text-[11px]">
+      {/* Workspace switcher */}
+      <div className="flex items-center justify-between px-1">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="flex h-5 w-5 items-center justify-center rounded-md border border-white/10 bg-white/[0.06]">
+            <Image src="/logo.webp" alt="" width={13} height={13} className="object-contain" />
+          </span>
+          <span className="truncate font-semibold text-white">Applivo</span>
         </div>
-
-        {/* Navigation list */}
-        <div className="space-y-0.5 pt-1">
-          <div className="px-1.5 mb-1 text-[9px] font-bold text-zinc-500 uppercase tracking-wider">
-            Workspace
-          </div>
-          {menuItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = item.id === activeTab;
-            return (
-              <div
-                key={item.id}
-                className={`flex items-center gap-2 px-2 py-1.5 rounded-lg text-[11px] font-medium transition-colors ${
-                  isActive
-                    ? "bg-white/[0.08] text-white"
-                    : "text-zinc-400 hover:text-white"
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5 shrink-0" />
-                <span>{item.label}</span>
-              </div>
-            );
-          })}
-        </div>
+        <PanelLeft className="h-3.5 w-3.5 text-zinc-500" />
       </div>
 
-      {/* User tag */}
-      <div className="pt-2 border-t border-white/[0.06] flex items-center gap-2 px-1">
-        <div className="w-4 h-4 rounded-full bg-white/10 flex items-center justify-center text-[9px] font-bold text-zinc-300">
-          A
+      {/* Search */}
+      <div className="flex items-center justify-between rounded-md border border-white/[0.07] bg-white/[0.03] px-2 py-1.5 text-zinc-500">
+        <span>Search...</span>
+        <Search className="h-3 w-3" />
+      </div>
+
+      <div className="space-y-0.5">
+        {[{ label: "Home", icon: Home }, { label: "Inbox", icon: Inbox }].map(({ label, icon: Icon }) => (
+          <div key={label} className="flex items-center gap-2 rounded-md px-2 py-1.5 font-medium text-zinc-300">
+            <Icon className="h-3.5 w-3.5 text-zinc-500" />
+            {label}
+          </div>
+        ))}
+      </div>
+
+      <div className="space-y-0.5">
+        <p className="px-2 pb-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-zinc-500">Menu</p>
+        {MENU.map(({ id, label, icon: Icon }) => (
+          <div
+            key={id}
+            className={`flex items-center gap-2 rounded-md px-2 py-1.5 font-medium ${
+              id === active ? "bg-white/[0.07] text-white" : "text-zinc-400"
+            }`}
+          >
+            <Icon className={`h-3.5 w-3.5 ${id === active ? "text-zinc-200" : "text-zinc-500"}`} />
+            {label}
+          </div>
+        ))}
+      </div>
+
+      <div className="space-y-0.5">
+        <p className="px-2 pb-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-zinc-500">Saved searches</p>
+        <div className="flex items-center gap-2 px-2 py-1 text-zinc-400">
+          <Folder className="h-3.5 w-3.5 text-zinc-500" />
+          Internshala
         </div>
-        <span className="text-[10px] text-zinc-400 truncate">Candidate Profile</span>
+        {SAVED.map((s) => (
+          <div key={s.label} className="flex items-center gap-2 py-1 pl-4 pr-2 text-zinc-300">
+            <FileSearch className="h-3.5 w-3.5 shrink-0 text-zinc-500" />
+            <span className="truncate">
+              {s.label} <span className="text-zinc-500">· {s.sub}</span>
+            </span>
+          </div>
+        ))}
       </div>
     </div>
   );
 }
 
-/* ─── STEP 1 PREVIEW: JOB DISCOVERY ──────────────────────────── */
-
-function JobDiscoveryPreview() {
-  const sampleJobs = [
-    {
-      title: "Full Stack Engineer Intern",
-      company: "Razorpay",
-      location: "Bengaluru / Remote",
-      stipend: "₹40k–50k/mo",
-      tags: ["React", "TypeScript", "Node.js"],
-      match: 94,
-    },
-    {
-      title: "Frontend Developer (Junior)",
-      company: "Zerodha",
-      location: "Remote (India)",
-      stipend: "Full-time",
-      tags: ["Next.js", "Tailwind CSS", "REST"],
-      match: 88,
-    },
-    {
-      title: "AI Software Intern",
-      company: "Swiggy",
-      location: "Bengaluru (Hybrid)",
-      stipend: "₹45k/mo",
-      tags: ["Python", "FastAPI", "LLMs"],
-      match: 83,
-    },
-    {
-      title: "Backend Engineer (Go/Python)",
-      company: "Meesho",
-      location: "Bengaluru / Remote",
-      stipend: "₹50k/mo",
-      tags: ["Golang", "PostgreSQL", "Docker"],
-      match: 81,
-    },
-  ];
-
+/* Compact icon-only sidebar for the "Track" step, like Kilo's deploy view. */
+function SidebarCollapsed({ active }: { active: string }) {
   return (
-    <div className="flex h-full w-full bg-[var(--sx-bg-0c0c0e)] text-zinc-300 font-sans select-none overflow-hidden">
-      <PreviewSidebar activeTab="jobs" />
+    <div className="hidden sm:flex w-[46px] shrink-0 flex-col items-center gap-3.5 border-r border-white/[0.07] py-3 text-zinc-500">
+      <PanelLeft className="h-3.5 w-3.5" />
+      <Image src="/logo.webp" alt="" width={14} height={14} className="object-contain" />
+      <Search className="h-3.5 w-3.5" />
+      <Home className="h-3.5 w-3.5" />
+      <Inbox className="h-3.5 w-3.5" />
+      <div className="h-2" />
+      {MENU.map(({ id, icon: Icon }) => (
+        <span key={id} className={`rounded-md p-1 ${id === active ? "bg-white/[0.08] text-zinc-200" : ""}`}>
+          <Icon className="h-3.5 w-3.5" />
+        </span>
+      ))}
+      <div className="h-2" />
+      <Folder className="h-3.5 w-3.5" />
+      <FileSearch className="h-3.5 w-3.5" />
+    </div>
+  );
+}
 
-      <div className="flex-1 flex flex-col p-3.5 sm:p-4 text-xs overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {/* Breadcrumb + Search */}
-        <div className="flex items-center justify-between gap-2 mb-3">
-          <div className="flex items-center gap-1.5 text-[11px] text-zinc-500">
-            <span>Jobs</span>
-            <span>›</span>
-            <span className="text-zinc-300 font-medium">Recommended Feed</span>
-          </div>
-          <span className="text-[10px] text-zinc-400 bg-white/[0.04] px-2 py-0.5 rounded border border-white/[0.06]">
-            4 matches today
+/* Small helpers used by the screens. */
+function Crumbs({ items }: { items: string[] }) {
+  return (
+    <div className="mb-4 flex items-center gap-2 text-[11px] text-zinc-500">
+      {items.map((it, i) => (
+        <span key={it} className="flex items-center gap-2">
+          {i > 0 && <ChevronRight className="h-3 w-3" />}
+          <span className={i === items.length - 1 ? "text-zinc-300" : ""}>{it}</span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function Badge({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.05] px-1.5 py-[1px] text-[9px] font-semibold uppercase tracking-wider text-zinc-300">
+      <CheckCircle2 className="h-2.5 w-2.5" />
+      {children}
+    </span>
+  );
+}
+
+function Chip({ logo, label, invertDark }: { logo: string; label: string; invertDark?: boolean }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-1 text-[10.5px] text-zinc-300">
+      <Image
+        src={logo}
+        alt=""
+        width={12}
+        height={12}
+        className={`h-3 w-3 object-contain ${invertDark ? "invert [html.light_&]:invert-0" : ""}`}
+      />
+      {label}
+    </span>
+  );
+}
+
+function PrimaryBtn({ icon: Icon, children }: { icon: typeof Play; children: React.ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#2f6bff] px-3 py-1.5 text-[11px] font-semibold text-[#ffffff] shadow-[0_0_0_1px_rgba(47,107,255,0.4),0_6px_16px_-6px_rgba(47,107,255,0.7)]">
+      <Icon className="h-3 w-3" />
+      {children}
+    </span>
+  );
+}
+
+function GhostBtn({ icon: Icon, children }: { icon: typeof Play; children: React.ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-[11px] font-medium text-zinc-300">
+      <Icon className="h-3 w-3" />
+      {children}
+    </span>
+  );
+}
+
+function HeaderActions() {
+  return (
+    <div className="flex items-center gap-2 text-zinc-500">
+      <span className="hidden md:inline-flex items-center gap-1 rounded-md border border-white/[0.08] px-2 py-1 text-[10px]">
+        <Share className="h-3 w-3" /> Share
+      </span>
+    </div>
+  );
+}
+
+/* ─── STEP 1: DISCOVER ───────────────────────────────────────── */
+
+const JOBS = [
+  { title: "Full Stack Engineer Intern", company: "Razorpay", location: "Bengaluru / Remote", pay: "₹40k–50k/mo", skills: ["React", "TypeScript", "Node.js"], match: 94 },
+  { title: "Frontend Developer (Junior)", company: "Zerodha", location: "Remote (India)", pay: "Full-time", skills: ["Next.js", "Tailwind CSS", "REST"], match: 88 },
+  { title: "AI Software Intern", company: "Swiggy", location: "Bengaluru (Hybrid)", pay: "₹45k/mo", skills: ["Python", "FastAPI", "LLMs"], match: 83 },
+  { title: "Backend Engineer (Go/Python)", company: "Meesho", location: "Bengaluru / Remote", pay: "₹50k/mo", skills: ["Golang", "PostgreSQL", "Docker"], match: 81 },
+];
+
+function DiscoverScreen() {
+  return (
+    <div className={SCREEN}>
+      <Sidebar active="jobs" />
+      <div className="flex-1 min-w-0 p-4 sm:p-5 text-xs">
+        <Crumbs items={["Jobs", "Recommended feed"]} />
+
+        <div className="mb-1.5 flex items-center gap-2">
+          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/[0.06] border border-white/10">
+            <Target className="h-3 w-3 text-zinc-300" />
+          </span>
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Discovery</span>
+          <Badge>Active</Badge>
+        </div>
+        <div className="mb-3 flex items-start justify-between gap-3">
+          <h4 className="text-[17px] font-semibold tracking-tight text-white">Internships matched to your resume</h4>
+          <HeaderActions />
+        </div>
+
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <PrimaryBtn icon={Play}>Scan listings</PrimaryBtn>
+          <GhostBtn icon={Pause}>Pause</GhostBtn>
+        </div>
+
+        <div className="mb-4 flex flex-wrap items-center gap-1.5 border-b border-white/[0.06] pb-3">
+          <Chip logo="/logos/internshala-icon.png" label="Internshala" />
+          <Chip logo="/logos/linkedin.svg" label="LinkedIn" />
+          <Chip logo="/logos/github.svg" label="GitHub" invertDark />
+          <span className="inline-flex items-center gap-1 px-1 text-[10.5px] text-zinc-500">
+            <Plus className="h-3 w-3" /> Add source
           </span>
         </div>
 
-        {/* Search & Filter row */}
-        <div className="flex items-center gap-2 mb-3">
-          <div className="flex-1 flex items-center gap-2 bg-[var(--sx-bg-141417)] border border-white/[0.07] rounded-lg px-2.5 py-1.5 text-zinc-400 text-[11px]">
-            <Search className="w-3 h-3 text-zinc-500" />
-            <span className="text-zinc-500">Filter by role, skills, location...</span>
-          </div>
-          <div className="flex items-center gap-1 px-2 py-1.5 bg-[var(--sx-bg-141417)] border border-white/[0.07] rounded-lg text-[10px] text-zinc-300">
-            <SlidersHorizontal className="w-2.5 h-2.5" />
-            <span>&gt; 80% Match</span>
-          </div>
-        </div>
-
-        {/* Job Cards List */}
+        <p className="mb-2 text-[10.5px] text-zinc-500">4 new matches today · above 80%</p>
         <div className="space-y-2">
-          {sampleJobs.map((job, idx) => (
-            <div
-              key={idx}
-              className="p-3 rounded-xl bg-[var(--sx-bg-131316)] border border-white/[0.06] hover:border-white/15 transition-all flex items-center justify-between gap-3"
-            >
-              <div className="space-y-1 min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <h4 className="text-[12px] font-semibold text-white truncate">
-                    {job.title}
-                  </h4>
-                </div>
-                <div className="flex flex-wrap items-center gap-2 text-[10.5px] text-zinc-400">
-                  <span className="text-zinc-300 font-medium">{job.company}</span>
-                  <span>•</span>
-                  <span className="flex items-center gap-1">
-                    <MapPin className="w-2.5 h-2.5 text-zinc-500" />
-                    {job.location}
-                  </span>
-                  <span>•</span>
-                  <span>{job.stipend}</span>
-                </div>
-                <div className="flex items-center gap-1 pt-0.5">
-                  {job.tags.map((t) => (
-                    <span
-                      key={t}
-                      className="px-1.5 py-0.2 text-[9px] rounded bg-white/[0.04] border border-white/[0.05] text-zinc-400"
-                    >
-                      {t}
-                    </span>
+          {JOBS.map((job) => (
+            <div key={job.title} className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2.5 [html.light_&]:border-[#e4e4e7] [html.light_&]:bg-[#ffffff]">
+              <div className="min-w-0 space-y-1">
+                <p className="truncate text-[12px] font-semibold text-white">{job.title}</p>
+                <p className="flex flex-wrap items-center gap-x-2 text-[10.5px] text-zinc-400">
+                  <span className="text-zinc-300">{job.company}</span>
+                  <span className="flex items-center gap-1"><MapPin className="h-2.5 w-2.5" />{job.location}</span>
+                  <span className="hidden md:inline">{job.pay}</span>
+                </p>
+                <div className="flex gap-1">
+                  {job.skills.map((s) => (
+                    <span key={s} className="rounded border border-white/[0.06] bg-white/[0.03] px-1.5 text-[9px] text-zinc-400">{s}</span>
                   ))}
                 </div>
               </div>
-
-              {/* Match Score Badge */}
-              <div className="flex flex-col items-end gap-1.5 shrink-0">
-                <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/10 text-white font-mono text-[11px] font-semibold">
-                  <Sparkles className="w-2.5 h-2.5 text-zinc-400" />
-                  <span>{job.match}%</span>
-                </div>
-                <span className="text-[9.5px] text-zinc-400 hover:text-white flex items-center gap-0.5 cursor-pointer">
-                  Details <ChevronRight className="w-2.5 h-2.5" />
-                </span>
-              </div>
+              <span className="flex shrink-0 items-center gap-1 rounded-full border border-white/10 bg-white/[0.05] px-2 py-0.5 font-mono text-[11px] font-semibold text-white">
+                <Target className="h-2.5 w-2.5 text-zinc-400" />
+                {job.match}%
+              </span>
             </div>
           ))}
         </div>
@@ -207,202 +278,135 @@ function JobDiscoveryPreview() {
   );
 }
 
-/* ─── STEP 2 PREVIEW: PREPARE AND APPLY ──────────────────────── */
+/* ─── STEP 2: PREPARE ────────────────────────────────────────── */
 
-function PrepareAndApplyPreview() {
+function PrepareScreen() {
   return (
-    <div className="flex h-full w-full bg-[var(--sx-bg-0c0c0e)] text-zinc-300 font-sans select-none overflow-hidden">
-      <PreviewSidebar activeTab="assistant" />
+    <div className={SCREEN}>
+      <Sidebar active="assistant" />
+      <div className="flex-1 min-w-0 p-4 sm:p-5 text-xs">
+        <Crumbs items={["Assistant", "PhonePe application"]} />
 
-      <div className="flex-1 flex flex-col p-3.5 sm:p-4 text-xs overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {/* Header Breadcrumb */}
-        <div className="flex items-center justify-between gap-2 mb-3">
-          <div className="flex items-center gap-1.5 text-[11px] text-zinc-500">
-            <span>Companion</span>
-            <span>›</span>
-            <span className="text-zinc-300 font-medium">Application Assistant</span>
-          </div>
+        <div className="mb-1.5 flex items-center gap-2">
+          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#5f259f] text-[10px] font-bold text-[#ffffff]">P</span>
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">PhonePe</span>
+          <Badge>Ready</Badge>
+        </div>
+        <div className="mb-3 flex items-start justify-between gap-3">
+          <h4 className="text-[17px] font-semibold tracking-tight text-white">Software Engineer Intern</h4>
+          <HeaderActions />
         </div>
 
-        {/* Selected Job Context Card */}
-        <div className="p-3 rounded-xl bg-[var(--sx-bg-141417)] border border-white/[0.07] mb-3">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-[10px] text-zinc-400 uppercase tracking-wider font-semibold">
-                Target Role
-              </p>
-              <h4 className="text-xs font-bold text-white mt-0.5">
-                Software Engineer Intern • PhonePe
-              </h4>
-            </div>
-            <div className="text-right">
-              <span className="text-[10px] text-zinc-400">Selected Resume</span>
-              <p className="text-[11px] text-zinc-200 font-medium flex items-center gap-1">
-                <FileText className="w-3 h-3 text-zinc-400" />
-                Alex_Dev_2026.pdf
-              </p>
-            </div>
-          </div>
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <PrimaryBtn icon={Play}>Start run</PrimaryBtn>
+          <GhostBtn icon={Pause}>Stop for review</GhostBtn>
         </div>
 
-        {/* Application Readiness Checklist */}
-        <div className="space-y-2 mb-3">
-          <p className="text-[10.5px] font-semibold text-zinc-400 uppercase tracking-wider pl-0.5">
-            Application Readiness Checklist
-          </p>
-
-          <div className="p-2.5 rounded-lg bg-[var(--sx-bg-121215)] border border-white/[0.05] space-y-2 text-[11px]">
-            <div className="flex items-start gap-2">
-              <CheckCircle2 className="w-3.5 h-3.5 text-zinc-300 shrink-0 mt-0.5" />
-              <div>
-                <p className="text-white font-medium">Profile & contact fields aligned</p>
-                <p className="text-[10px] text-zinc-500">Full name, email, GitHub, LinkedIn verified</p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-2">
-              <CheckCircle2 className="w-3.5 h-3.5 text-zinc-300 shrink-0 mt-0.5" />
-              <div>
-                <p className="text-white font-medium">Resume skills matching requirements</p>
-                <p className="text-[10px] text-zinc-500">Python, SQL, REST APIs highlighted for this ATS</p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-2">
-              <CheckCircle2 className="w-3.5 h-3.5 text-zinc-300 shrink-0 mt-0.5" />
-              <div>
-                <p className="text-white font-medium">AI-assisted response draft generated</p>
-                <p className="text-[10px] text-zinc-500">Tailored 120-word response to: &quot;Why are you a good fit?&quot;</p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-2">
-              <CheckCircle2 className="w-3.5 h-3.5 text-zinc-300 shrink-0 mt-0.5" />
-              <div>
-                <p className="text-white font-medium">Custom salary & eligibility expectations set</p>
-                <p className="text-[10px] text-zinc-500">Auto-configured to match employer questions</p>
-              </div>
-            </div>
-          </div>
+        <div className="mb-4 flex flex-wrap items-center gap-1.5 border-b border-white/[0.06] pb-3">
+          <Chip logo="/logos/internshala-icon.png" label="Internshala" />
+          <span className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-1 text-[10.5px] text-zinc-300">
+            <FileText className="h-3 w-3 text-zinc-400" /> Alex_Dev_2026.pdf
+          </span>
+          <Chip logo="/logos/github.svg" label="GitHub" invertDark />
         </div>
 
-        {/* Action Button */}
-        <div className="mt-auto pt-1 flex items-center justify-between gap-2 border-t border-white/[0.05]">
-          <span className="text-[10px] text-zinc-500">Supported portal: Internshala</span>
-          <button className="px-3 py-1.5 rounded-lg bg-white text-black hover:bg-zinc-200 text-[11px] font-semibold transition-all">
-            Autofill with Extension
-          </button>
+        {/* Answer editor */}
+        <div className="mb-2 flex w-fit items-center gap-2.5 rounded-lg border border-white/[0.08] bg-[var(--sx-bg-141417)] px-2.5 py-1 text-zinc-400">
+          <Bold className="h-3 w-3" /><Italic className="h-3 w-3" />
+          <span className="h-3 w-px bg-white/10" />
+          <Underline className="h-3 w-3" /><Link2 className="h-3 w-3" /><Code2 className="h-3 w-3" />
+          <span className="h-3 w-px bg-white/10" />
+          <AlignLeft className="h-3 w-3" />
+          <span className="text-[10.5px] font-medium text-zinc-200">Ask Lumi</span>
         </div>
-      </div>
-    </div>
-  );
-}
+        <p className="mb-1 text-[10.5px] font-medium text-zinc-500">Why are you a good fit for this role?</p>
+        <p className="mb-4 text-[11.5px] leading-[1.65] text-zinc-200">
+          I have built and shipped two full-stack projects with <span className="text-[#6b9bff]">Python, SQL and REST APIs</span>, the
+          three skills this role asks for. At my last internship I cut API response time by 30% by adding caching.
+        </p>
 
-/* ─── STEP 3 PREVIEW: TRACK YOUR PROGRESS ────────────────────── */
-
-function TrackProgressPreview() {
-  const trackerItems = [
-    {
-      company: "Cred",
-      role: "Frontend Engineer Intern",
-      status: "Interview Scheduled",
-      statusColor: "text-white bg-white/10 border-white/20",
-      date: "Nov 2, 2:00 PM",
-    },
-    {
-      company: "Groww",
-      role: "SWE (Full-Time)",
-      status: "Assessment Pending",
-      statusColor: "text-zinc-300 bg-white/[0.05] border-white/10",
-      date: "Due in 2 days",
-    },
-    {
-      company: "Postman",
-      role: "API Platform Intern",
-      status: "Application Viewed",
-      statusColor: "text-zinc-400 bg-white/[0.04] border-white/[0.08]",
-      date: "3 days ago",
-    },
-    {
-      company: "Urban Company",
-      role: "Software Developer",
-      status: "Under Review",
-      statusColor: "text-zinc-400 bg-white/[0.04] border-white/[0.08]",
-      date: "5 days ago",
-    },
-    {
-      company: "Flipkart",
-      role: "Software Development Intern",
-      status: "Application Submitted",
-      statusColor: "text-zinc-500 bg-white/[0.03] border-white/[0.06]",
-      date: "1 week ago",
-    },
-  ];
-
-  return (
-    <div className="flex h-full w-full bg-[var(--sx-bg-0c0c0e)] text-zinc-300 font-sans select-none overflow-hidden">
-      <PreviewSidebar activeTab="applications" />
-
-      <div className="flex-1 flex flex-col p-3.5 sm:p-4 text-xs overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {/* Header Breadcrumb */}
-        <div className="flex items-center justify-between gap-2 mb-3">
-          <div className="flex items-center gap-1.5 text-[11px] text-zinc-500">
-            <span>Applications</span>
-            <span>›</span>
-            <span className="text-zinc-300 font-medium">Tracking Overview</span>
-          </div>
-          <span className="text-[10px] text-zinc-400">Last updated: Today</span>
-        </div>
-
-        {/* 4 Stat Cards */}
-        <div className="grid grid-cols-4 gap-2 mb-3.5">
+        <p className="mb-1.5 text-[10.5px] text-zinc-500">Checks before the run</p>
+        <ul className="space-y-1.5 text-[11px]">
           {[
-            { label: "Submitted", val: "28" },
-            { label: "Under Review", val: "14" },
-            { label: "Interviews", val: "4" },
-            { label: "Avg Match", val: "86%" },
-          ].map((stat, i) => (
-            <div
-              key={i}
-              className="p-2 rounded-lg bg-[var(--sx-bg-141417)] border border-white/[0.06] text-center"
-            >
-              <p className="text-white font-bold text-sm leading-tight">{stat.val}</p>
-              <p className="text-[9px] text-zinc-400 mt-0.5 truncate">{stat.label}</p>
-            </div>
+            "Profile and contact fields filled",
+            "Answers use only your resume facts",
+            "Salary and availability answered",
+            "Missing requirement: none",
+          ].map((t) => (
+            <li key={t} className="flex items-center gap-2 text-zinc-300">
+              <Check className="h-3 w-3 text-zinc-400" />
+              {t}
+            </li>
           ))}
-        </div>
+        </ul>
+      </div>
+    </div>
+  );
+}
 
-        {/* Applications pipeline list */}
-        <div className="space-y-1.5">
-          <p className="text-[10.5px] font-semibold text-zinc-400 uppercase tracking-wider pl-0.5">
-            Active Applications
-          </p>
+/* ─── STEP 3: TRACK (blurred board + success dialog) ─────────── */
 
-          <div className="divide-y divide-white/[0.04] rounded-lg bg-[var(--sx-bg-121215)] border border-white/[0.05] overflow-hidden">
-            {trackerItems.map((item, i) => (
-              <div
-                key={i}
-                className="px-3 py-2 flex items-center justify-between gap-2"
-              >
-                <div className="min-w-0">
-                  <p className="text-white font-medium text-[11.5px] truncate">
-                    {item.role}
-                  </p>
-                  <p className="text-[10px] text-zinc-400">{item.company}</p>
+const TRACKED = [
+  { role: "Frontend Engineer Intern", company: "Cred", status: "Interview" },
+  { role: "SWE (Full-Time)", company: "Groww", status: "Assessment" },
+  { role: "API Platform Intern", company: "Postman", status: "Viewed" },
+  { role: "Software Developer", company: "Urban Company", status: "Under review" },
+  { role: "Software Development Intern", company: "Flipkart", status: "Submitted" },
+];
+
+function TrackScreen() {
+  return (
+    <div className={`${SCREEN} relative`}>
+      <SidebarCollapsed active="applications" />
+      <div className="relative flex-1 min-w-0 p-4 sm:p-5 text-xs">
+        {/* Board behind the dialog */}
+        <div className="pointer-events-none blur-[3px] opacity-60">
+          <Crumbs items={["Applications", "Board"]} />
+          <div className="mb-3 grid grid-cols-4 gap-2">
+            {[["28", "Submitted"], ["14", "In review"], ["4", "Interviews"], ["86%", "Avg match"]].map(([v, l]) => (
+              <div key={l} className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-2 text-center">
+                <p className="text-sm font-semibold text-white">{v}</p>
+                <p className="text-[9px] text-zinc-500">{l}</p>
+              </div>
+            ))}
+          </div>
+          <div className="divide-y divide-white/[0.05] rounded-lg border border-white/[0.06]">
+            {TRACKED.map((t) => (
+              <div key={t.role} className="flex items-center justify-between px-3 py-2">
+                <div>
+                  <p className="text-[11.5px] font-medium text-white">{t.role}</p>
+                  <p className="text-[10px] text-zinc-500">{t.company}</p>
                 </div>
-
-                <div className="flex flex-col items-end gap-0.5 shrink-0">
-                  <span
-                    className={`text-[9.5px] font-medium px-2 py-0.5 rounded-full border ${item.statusColor}`}
-                  >
-                    {item.status}
-                  </span>
-                  <span className="text-[9px] text-zinc-500">{item.date}</span>
-                </div>
+                <span className="rounded-full border border-white/10 px-2 py-0.5 text-[9.5px] text-zinc-400">{t.status}</span>
               </div>
             ))}
           </div>
         </div>
+
+        {/* Dialog */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.96, y: 8 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ duration: 0.35, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+          className="absolute left-4 right-4 top-[42%] mx-auto max-w-[380px] -translate-y-1/2 sm:right-auto sm:left-[22%] sm:w-[360px] rounded-2xl border border-white/[0.08] bg-[var(--sx-bg-141417)] px-6 py-7 text-center shadow-[0_30px_60px_-20px_rgba(0,0,0,0.6)] [html.light_&]:border-[#e4e4e7] [html.light_&]:bg-[#ffffff] [html.light_&]:shadow-[0_24px_48px_-16px_rgba(24,24,27,0.18),0_2px_6px_rgba(24,24,27,0.06)]"
+        >
+          <span className="absolute right-3 top-3 flex h-5 w-5 items-center justify-center rounded-full bg-white/[0.06] text-zinc-500">
+            <X className="h-3 w-3" />
+          </span>
+          <div className="relative mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-white/10 bg-white/[0.05]">
+            <Send className="h-6 w-6 text-zinc-200" />
+            <span className="absolute -right-2 -top-1 rounded-full border border-white/15 bg-[var(--sx-bg-1b1b1f)] px-1.5 text-[8.5px] font-semibold text-zinc-300">
+              SENT
+            </span>
+          </div>
+          <p className="text-[15px] font-semibold text-white">Application submitted</p>
+          <p className="mx-auto mt-1.5 max-w-[240px] text-[11px] leading-relaxed text-zinc-400">
+            Software Engineer Intern at PhonePe is now on your board. Status updates appear here.
+          </p>
+          <span className="mt-4 inline-block rounded-lg border border-white/10 bg-white/[0.06] px-3 py-1.5 text-[11px] font-medium text-zinc-200">
+            View board
+          </span>
+        </motion.div>
       </div>
     </div>
   );
@@ -414,19 +418,21 @@ const steps = [
   {
     id: 1,
     label: "Discover",
+    url: "applivo.in/jobs",
     heading: "Know which listings are worth your time",
     body: "Applivo collects Internshala listings and compares each one with your resume. You see a match score, the skills you already have and the ones you are missing, so you can pick what to apply to.",
     bullets: [
       { icon: Compass, text: "Listings collected for your role and location" },
-      { icon: Sparkles, text: "Match score with matching and missing skills" },
+      { icon: Target, text: "Match score with matching and missing skills" },
       { icon: FileText, text: "Requirements and eligibility in one view" },
     ],
     note: "Needs a resume and an Internshala account. The preview shows sample listings.",
-    mockup: <JobDiscoveryPreview />,
+    mockup: <DiscoverScreen />,
   },
   {
     id: 2,
     label: "Prepare",
+    url: "applivo.in/assistant",
     heading: "Get your answers ready, then choose how to run",
     body: "Applivo drafts answers to screening questions from your own profile and resume only. If you lack a requirement, the draft says so. The Companion extension then fills the Internshala form in your Chrome. You choose whether each run submits automatically or stops for your review.",
     bullets: [
@@ -435,11 +441,12 @@ const steps = [
       { icon: CheckCircle2, text: "Autofill with validation; pauses on CAPTCHAs" },
     ],
     note: "Needs Chrome, the Companion extension and a paid plan. Works on Internshala today. You start each run. Sample data shown.",
-    mockup: <PrepareAndApplyPreview />,
+    mockup: <PrepareScreen />,
   },
   {
     id: 3,
     label: "Track",
+    url: "applivo.in/applications",
     heading: "See where every application stands",
     body: "Every application you send through Applivo lands on one board with its status. Check what is pending, export your history, and see how your search is going.",
     bullets: [
@@ -448,7 +455,7 @@ const steps = [
       { icon: BarChart3, text: "Progress analytics and CSV export" },
     ],
     note: "Statuses come from runs you start and updates you record. The preview shows sample data.",
-    mockup: <TrackProgressPreview />,
+    mockup: <TrackScreen />,
   },
 ];
 
@@ -461,134 +468,135 @@ export function HowItWorksSteps() {
 
   useEffect(() => {
     if (isHovered) return;
-
-    // Check prefers-reduced-motion
-    if (
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return;
-    }
-
-    const timer = window.setTimeout(() => {
-      setActive((current) => (current + 1) % steps.length);
-    }, 6000);
-
+    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setTimeout(() => setActive((c) => (c + 1) % steps.length), 6000);
     return () => window.clearTimeout(timer);
   }, [active, isHovered]);
 
   return (
     <div className="relative w-full overflow-x-clip">
       <section
-        className="relative w-full max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-16"
+        className="relative mx-auto w-full max-w-[1240px] px-4 py-10 sm:px-6 lg:px-8 lg:py-16"
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-          {/* ── LEFT COLUMN ────────────────────────────────────────── */}
-          <div className="lg:col-span-5 flex flex-col justify-center">
-            {/* Step pills */}
-            <div className="inline-flex items-center gap-1 p-1 rounded-full bg-[var(--sx-bg-141416)] border border-white/[0.08] mb-6 w-fit shadow-sm">
-              {steps.map((s, i) => (
-                <button
-                  key={s.id}
-                  onClick={() => setActive(i)}
-                  className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-medium transition-all duration-200 ${
-                    active === i
-                      ? "bg-white text-black font-semibold shadow-sm"
-                      : "text-zinc-400 hover:text-white"
-                  }`}
-                >
-                  <span className="opacity-60">{s.id}</span>
-                  <span>{s.label}</span>
-                </button>
-              ))}
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
+          {/* ── LEFT COLUMN ── */}
+          <div className="flex flex-col justify-center lg:col-span-5">
+            {/* Segmented tabs with numbered circles (Kilo style) */}
+            <div className="mb-7 grid w-full max-w-[400px] grid-cols-3 gap-1 rounded-xl border border-white/[0.06] bg-white/[0.03] p-1">
+              {steps.map((s, i) => {
+                const on = active === i;
+                return (
+                  <button
+                    key={s.id}
+                    onClick={() => setActive(i)}
+                    className={`relative flex items-center justify-center gap-2 rounded-lg px-2 py-2 text-[13px] font-medium transition-colors duration-200 ${
+                      on ? "text-black" : "text-zinc-500 hover:text-zinc-200"
+                    }`}
+                  >
+                    {on && (
+                      <motion.span
+                        layoutId="how-tab"
+                        className="absolute inset-0 rounded-lg bg-white shadow-[0_1px_2px_rgba(0,0,0,0.25)] [html.light_&]:bg-[#0a0a0a]"
+                        transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                      />
+                    )}
+                    <span
+                      className={`relative z-10 flex h-[18px] w-[18px] items-center justify-center rounded-full border text-[10px] ${
+                        on ? "border-black/25 [html.light_&]:border-[#ffffff66] [html.light_&]:text-[#ffffff]" : "border-current"
+                      }`}
+                    >
+                      {s.id}
+                    </span>
+                    <span className={`relative z-10 ${on ? "[html.light_&]:text-[#ffffff]" : ""}`}>{s.label}</span>
+                  </button>
+                );
+              })}
             </div>
 
-            {/* Animated step content */}
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={active}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              >
-                {/* Heading: approximate desktop 28–32px */}
-                <h3 className="text-2xl sm:text-[28px] lg:text-[30px] font-semibold text-white tracking-[-0.02em] leading-[1.25] mb-3">
-                  {step.heading}
-                </h3>
-
-                {/* Body description: 15–16px, line-height 1.5–1.65 */}
-                <p className="text-[13px] sm:text-[13.5px] text-zinc-400 leading-[1.6] mb-6 max-w-[420px]">
-                  {step.body}
-                </p>
-
-                {/* Feature list: 14–15px labels with restrained icons */}
-                <div className="flex flex-col gap-3">
-                  {step.bullets.map((b, i) => {
-                    const Icon = b.icon;
-                    return (
-                      <div
-                        key={i}
-                        className="flex items-center gap-3 text-white font-medium text-[14px] sm:text-[14.5px]"
-                      >
-                        <Icon className="w-4 h-4 text-zinc-400 shrink-0" />
-                        <span>{b.text}</span>
-                      </div>
-                    );
-                  })}
-                </div>
-                <p className="mt-5 max-w-[420px] text-[12.5px] leading-relaxed text-zinc-500">{step.note}</p>
-              </motion.div>
-            </AnimatePresence>
+            {/* All three texts share one grid cell, so the column is always as
+                tall as the longest step and nothing moves when tabs change. */}
+            <div className="grid">
+              {steps.map((st, idx) => {
+                const on = idx === active;
+                return (
+                  <motion.div
+                    key={st.id}
+                    aria-hidden={!on}
+                    initial={false}
+                    animate={{ opacity: on ? 1 : 0, y: on ? 0 : 6 }}
+                    transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                    className={`[grid-area:1/1] ${on ? "" : "pointer-events-none invisible"}`}
+                    style={{ visibility: on ? "visible" : "hidden" }}
+                  >
+                    <h3 className="mb-3 text-2xl font-semibold leading-[1.25] tracking-[-0.02em] text-white sm:text-[28px] lg:text-[30px]">
+                      {st.heading}
+                    </h3>
+                    <p className="mb-6 max-w-[420px] text-[13px] leading-[1.6] text-zinc-400 sm:text-[13.5px]">{st.body}</p>
+                    <div className="flex flex-col gap-3">
+                      {st.bullets.map((b, i) => {
+                        const Icon = b.icon;
+                        return (
+                          <div key={i} className="flex items-center gap-3 text-[14px] font-medium text-white sm:text-[14.5px]">
+                            <Icon className="h-4 w-4 shrink-0 text-zinc-400" strokeWidth={1.75} />
+                            <span>{b.text}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <p className="mt-5 max-w-[420px] text-[12.5px] leading-relaxed text-zinc-500">{st.note}</p>
+                  </motion.div>
+                );
+              })}
+            </div>
           </div>
 
-          {/* ── RIGHT COLUMN: APPLIVO PRODUCT PREVIEW ──────────────── */}
-          <div className="lg:col-span-7 w-full relative">
+          {/* ── RIGHT COLUMN: framed browser window ── */}
+          <div className="relative w-full lg:col-span-7">
             <div
-              className="mockup-fade w-full lg:w-[120%] lg:max-w-none rounded-2xl border border-white/[0.08] bg-[var(--sx-bg-0d0d10)] shadow-[0_20px_50px_-15px_rgba(0,0,0,0.85)] flex flex-col h-[440px] sm:h-[490px] lg:h-[570px] relative lg:-mt-12 lg:translate-x-4 overflow-hidden select-none"
+              className="relative w-full overflow-hidden rounded-[22px] border border-white/[0.08] bg-[var(--sx-bg-111111)] p-2 shadow-[0_30px_70px_-25px_rgba(0,0,0,0.85)] [html.light_&]:shadow-[0_20px_50px_-25px_rgba(24,24,27,0.25)] lg:-mt-10 lg:w-[122%] lg:max-w-none lg:translate-x-4"
               style={{
-                maskImage: "linear-gradient(to bottom, black 0%, black 70%, transparent 98%)",
-                WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 70%, transparent 98%)",
+                maskImage: "linear-gradient(to bottom, black 0%, black 72%, transparent 98%)",
+                WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 72%, transparent 98%)",
               }}
             >
-              {/* Clean top chrome with Applivo URL */}
-              <div className="h-10 bg-[var(--sx-bg-121215)] border-b border-white/[0.08] px-3.5 flex items-center justify-between shrink-0">
-                <div className="flex items-center gap-2">
-                  <div className="flex items-center gap-1.5 bg-[var(--sx-bg-1b1b1f)] border border-white/[0.06] rounded-md px-2.5 py-1 text-[11px] text-zinc-400 min-w-[190px]">
-                    <Lock className="w-3 h-3 text-zinc-500" />
-                    <span>https://app.applivo.in</span>
-                  </div>
+              {/* Browser bar */}
+              <div className="flex items-center gap-2 px-1.5 pb-2 pt-0.5">
+                <div className="flex min-w-[220px] items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-[11.5px] text-zinc-400">
+                  <Globe className="h-3.5 w-3.5 text-zinc-500" />
+                  <AnimatePresence mode="wait">
+                    <motion.span
+                      key={step.url}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.15 }}
+                    >
+                      https://{step.url}
+                    </motion.span>
+                  </AnimatePresence>
                 </div>
-                <div className="flex items-center gap-1.5">
-                  <div className="w-2 h-2 rounded-full bg-white/[0.10]" />
-                  <div className="w-2 h-2 rounded-full bg-white/[0.10]" />
-                  <div className="w-2 h-2 rounded-full bg-white/[0.10]" />
-                </div>
+                <span className="flex h-7 w-7 items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.03] text-zinc-500">
+                  <Plus className="h-3.5 w-3.5" />
+                </span>
               </div>
 
-              {/* Inner product preview view */}
-              <div className="flex-1 relative overflow-hidden">
+              {/* App panel */}
+              <div className="relative h-[420px] overflow-hidden rounded-[14px] border border-white/[0.07] sm:h-[470px] lg:h-[540px]">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={active}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0 }}
-                    transition={{ duration: 0.22, ease: "easeOut" }}
+                    transition={{ duration: 0.25, ease: "easeOut" }}
                     className="h-full w-full"
                   >
                     {step.mockup}
                   </motion.div>
                 </AnimatePresence>
               </div>
-
-              {/* Bottom dissolve overlay for rich gradual blend into page background */}
-              <div
-                className="mockup-dissolve pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[var(--sx-bg-080808)] via-[color-mix(in_srgb,var(--sx-bg-080808)_75%,transparent)] to-transparent z-20"
-                aria-hidden="true"
-              />
             </div>
           </div>
         </div>

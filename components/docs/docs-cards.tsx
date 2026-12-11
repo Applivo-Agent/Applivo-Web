@@ -33,9 +33,9 @@ export function DocsCards({
             className="group flex flex-col justify-between rounded-xl border border-[var(--docs-border)] bg-[var(--docs-card)] overflow-hidden transition-colors hover:border-[var(--sx-bd-383838)] hover:bg-[var(--docs-card-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/40"
           >
             {/* Upper visual region */}
-            <div className="h-[148px] p-5 sm:p-5.5 flex items-start justify-start bg-[var(--docs-card)] transition-colors group-hover:bg-[var(--docs-card-hover)]">
+            <div className="h-[132px] p-5 sm:p-5.5 flex items-start justify-start bg-[var(--docs-card)] transition-colors group-hover:bg-[var(--docs-card-hover)]">
               <Icon
-                className="h-5 w-5 text-[var(--docs-text)] transition-colors group-hover:text-white"
+                className="h-5 w-5 text-[var(--docs-text)] transition-colors group-hover:text-[var(--docs-hover)]"
                 strokeWidth={1.5}
                 aria-hidden
               />
@@ -46,10 +46,10 @@ export function DocsCards({
 
             {/* Lower content region */}
             <div className="flex flex-1 flex-col justify-start p-5 sm:p-5.5 bg-[var(--docs-card)] transition-colors group-hover:bg-[var(--docs-card-hover)]">
-              <h3 className="text-[16px] font-medium tracking-tight text-[var(--docs-text)] transition-colors group-hover:text-white">
+              <h3 className="text-[14.5px] font-medium tracking-tight text-[var(--docs-text)] transition-colors group-hover:text-[var(--docs-hover)]">
                 {article.title}
               </h3>
-              <p className="mt-2 text-[14px] leading-relaxed text-[var(--docs-secondary)] line-clamp-3">
+              <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--docs-secondary)] line-clamp-3">
                 {article.description}
               </p>
             </div>

@@ -7,6 +7,7 @@ import { Radio, Send, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { SettingSection, SettingCard, SettingRow } from "@/components/settings/card";
 import { Toggle } from "@/components/settings/toggle";
+import { Note, Unavailable } from "@/components/settings/controls";
 import { settingsApi, settingsV2Api } from "@/lib/api";
 
 interface NotificationStatus {
@@ -53,12 +54,14 @@ export function NotificationsSection() {
   return (
     <SettingSection>
       <SettingCard
+        anchor="notifications-channels"
         title="Delivery Channels"
         description="Where Applivo sends alerts such as interview requests, application results and failures"
         icon={<Radio className="w-4 h-4 text-white" />}
       >
         <div className="space-y-1">
           <SettingRow
+            anchor="notif-email"
             label="Email"
             description={
               status
@@ -74,6 +77,7 @@ export function NotificationsSection() {
           </SettingRow>
 
           <SettingRow
+            anchor="notif-telegram"
             label="Telegram"
             description={
               status?.telegram_connected
@@ -94,6 +98,7 @@ export function NotificationsSection() {
           </SettingRow>
 
           <SettingRow
+            anchor="notif-test"
             label="Send a test message"
             description="Sends a real message through the channel and reports whether it was accepted."
           >
@@ -110,6 +115,15 @@ export function NotificationsSection() {
               )}
             </div>
           </SettingRow>
+        </div>
+      </SettingCard>
+
+      <SettingCard anchor="notifications-events" title="Which alerts you get" description="Controlling individual kinds of alert.">
+        <div className="space-y-3">
+          <Unavailable title="Per-event switches (submissions, follow-ups, employer responses, extension and sync failures)">
+            Delivery only honours the two channel switches above. Applivo doesn&apos;t apply per-event choices yet, so none are shown rather than offering switches that wouldn&apos;t change anything.
+          </Unavailable>
+          <Note>Account and billing messages (sign-in codes, password resets, payment and subscription notices) are always sent. They can&apos;t be turned off.</Note>
         </div>
       </SettingCard>
     </SettingSection>

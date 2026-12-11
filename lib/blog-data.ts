@@ -1,7 +1,11 @@
+import type { CoverArtKind } from "@/components/blog/CoverArt";
+
 export interface BlogSection {
   heading: string;
   body: string[];
   list?: string[];
+  /** Optional pull-quote or tip shown after the section text. */
+  callout?: string;
 }
 
 export interface BlogArticle {
@@ -11,23 +15,472 @@ export interface BlogArticle {
   description: string;
   readingTime: string;
   publishedAt: string;
+  /** ISO date used for sorting. */
+  date: string;
+  author: string;
+  featured?: boolean;
   coverImage: string;
+  /** Optional looping MP4 shown over the cover (Framer-style). */
+  coverVideo?: string;
+  /** Related illustration drawn in code; takes the place of the image/video cover. */
+  art?: CoverArtKind;
   altText: string;
   summary: string;
   content: BlogSection[];
 }
 
-export const BLOG_ARTICLES: BlogArticle[] = [
+export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
+  {
+    slug: "meet-the-applivo-agent",
+    category: "Product",
+    title: "Meet the Applivo agent: from search to submitted, with you in the loop",
+    description:
+      "The agent scans job boards, scores each listing against your resume, drafts screening answers and fills forms in your own browser. You approve before anything is sent.",
+    readingTime: "6 min read",
+    publishedAt: "Dec 8, 2026",
+    date: "2026-12-08",
+    author: "Applivo Team",
+    featured: true,
+    coverImage: "/blog/covers/c-silk-1.jpg",
+    altText: "Soft silk-like particle folds lit from above",
+    summary:
+      "One request, four steps, and a review screen at the end. Here is what happens between typing what you want and pressing submit.",
+    content: [
+      {
+        heading: "One request instead of forty tabs",
+        body: [
+          "Applying for internships usually means the same loop dozens of times: open a listing, check whether it fits, retype your details, answer the same screening questions with slightly different wording, then try to remember where you applied.",
+          "The Applivo agent turns that loop into a single request. You tell it what you are looking for, and it works through the repetitive parts while you keep the decisions.",
+        ],
+      },
+      {
+        heading: "What the agent does, step by step",
+        body: ["Every run follows the same four steps, and you can watch each one as it happens:"],
+        list: [
+          "Scan: it reads new listings from the boards you have connected and drops the ones that clearly do not match your preferences.",
+          "Score: each remaining listing is compared with your resume and profile, so the strongest matches rise to the top.",
+          "Draft: screening answers are written from what is already in your profile, not invented from nothing.",
+          "Fill: forms are completed in your own Chrome, using the extension, so the application comes from your browser and your account.",
+        ],
+      },
+      {
+        heading: "You approve before anything is sent",
+        body: [
+          "With Review before submit turned on, the agent stops at the final step and shows you every application it has prepared. You can edit an answer, skip a listing or send the batch.",
+          "We think this matters more than speed. An application carries your name, so you should see it before a recruiter does.",
+        ],
+        callout: "The agent prepares. You decide. Nothing is submitted without the review step unless you turn it off yourself.",
+      },
+      {
+        heading: "Internshala first, helpful everywhere",
+        body: [
+          "On Internshala the agent can complete the full flow. On other boards such as LinkedIn, Indeed and Glassdoor it prepares everything, including tailored answers and a matched resume, and you submit with a click.",
+          "Every application lands in your tracker either way, so you always know what was sent, when, and what to follow up on.",
+        ],
+      },
+      {
+        heading: "Getting started",
+        body: [
+          "Upload your resume, check the profile that Applivo builds from it, connect your boards and install the Chrome extension. Your first run takes a few minutes to set up and then works from the same profile every time.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "how-we-score-a-listing-against-your-resume",
+    category: "Engineering",
+    title: "How we score a listing against your resume",
+    description:
+      "A look at how Applivo turns a job description and a resume into a single match score, and why we show you the reasons behind it.",
+    readingTime: "8 min read",
+    publishedAt: "Dec 2, 2026",
+    date: "2026-12-02",
+    author: "Applivo Engineering",
+    coverImage: "/blog/covers/c-ridges-3.jpg",
+    altText: "Rolling landscape of fine particle contour lines",
+    summary:
+      "A match score is only useful if you can trust it. We break listings and resumes into comparable parts, weigh them, and keep the explanation next to the number.",
+    content: [
+      {
+        heading: "Why a score at all",
+        body: [
+          "When a board returns hundreds of listings, the hard part is not finding jobs. It is deciding which ten deserve your attention today. A score gives you a starting order, so the agent spends its effort, and you spend your review time, on the listings most likely to be worth it.",
+        ],
+      },
+      {
+        heading: "Breaking both documents into parts",
+        body: [
+          "A job description and a resume are written very differently, so comparing them as raw text gives poor results. We first extract structured parts from each:",
+        ],
+        list: [
+          "Skills, normalised against a shared skills catalogue so that 'ReactJS', 'React.js' and 'React' count as the same thing.",
+          "Role and level, so an internship listing is not matched as if it were a senior role.",
+          "Practical constraints such as location, remote or in-office, duration and stated stipend.",
+          "Evidence from your projects and experience, not only the skills section.",
+        ],
+      },
+      {
+        heading: "Weighing what matters",
+        body: [
+          "Required skills count for more than nice-to-haves, and a skill you have used in a project counts for more than one you have only listed. Hard constraints such as location act as filters rather than small penalties, because a perfect skills match in a city you cannot work in is still not a match.",
+        ],
+        callout: "A high score with the wrong location is a wasted application. Constraints filter; skills rank.",
+      },
+      {
+        heading: "Showing the reasons",
+        body: [
+          "Every score comes with a short explanation: the skills that matched, the ones that were missing and any constraint that lowered it. If the reasoning looks wrong, you can see why and adjust your profile instead of guessing.",
+          "This also keeps the agent honest. When it drafts an answer or tailors a resume, it works from the same matched evidence, so it highlights things you have actually done.",
+        ],
+      },
+      {
+        heading: "What we are still improving",
+        body: [
+          "Listings are often vague, and some boards hide key details until you open the form. We keep refining how we read incomplete listings and how we treat transferable experience, especially for students whose strongest evidence is coursework and personal projects.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "filling-forms-in-your-own-chrome",
+    category: "Engineering",
+    title: "Filling forms in your own Chrome, not a server farm",
+    description:
+      "Why Applivo fills applications through a browser extension on your machine, and what that means for your accounts and your data.",
+    readingTime: "7 min read",
+    publishedAt: "Nov 24, 2026",
+    date: "2026-11-24",
+    author: "Applivo Engineering",
+    coverImage: "/blog/covers/c-ribbon-3.jpg",
+    altText: "Twisting ribbon of light particles",
+    summary:
+      "Applications are filled in the browser you already use, signed in as you. Here is why we chose that design and the trade-offs that come with it.",
+    content: [
+      {
+        heading: "The easy way and the right way",
+        body: [
+          "The easy way to automate applications is to log in to your accounts from a remote server and click through forms there. It is also the way most likely to trip security checks, break a board's terms and put your account at risk.",
+          "We took the other route. The Applivo extension runs in your own Chrome, in the session you are already signed in to, and fills forms the way you would.",
+        ],
+      },
+      {
+        heading: "How a fill works",
+        body: ["When the agent reaches the fill step, the extension:"],
+        list: [
+          "Opens the application page in a normal tab in your browser.",
+          "Reads the form fields and matches them to your profile and the answers drafted for this listing.",
+          "Fills the fields and attaches the right resume version.",
+          "Stops at the final step for your review when Review before submit is on.",
+        ],
+      },
+      {
+        heading: "Your passwords never leave your browser",
+        body: [
+          "Because the extension works inside your existing session, Applivo never asks for or stores your job board passwords. If a board asks you to sign in again or complete a check, the run pauses and you handle it yourself.",
+        ],
+        callout: "No stored board passwords, no remote logins. If a site asks who you are, you answer, not us.",
+      },
+      {
+        heading: "The trade-offs",
+        body: [
+          "Running locally means your computer needs to be on and Chrome needs to be open for the fill step. We think that is a fair price for keeping your accounts safe, and scanning and scoring still happen in the background.",
+          "Forms also change without warning. When a field cannot be matched confidently, the extension leaves it for you rather than guessing.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "review-before-submit",
+    category: "Product",
+    title: "Review before submit: why the agent waits for you",
+    description:
+      "Automation should save time without taking away control. A look at the review step and how to get the most out of it.",
+    readingTime: "5 min read",
+    publishedAt: "Nov 18, 2026",
+    date: "2026-11-18",
+    author: "Applivo Team",
+    coverImage: "/blog/covers/c-dots-3.webp",
+    altText: "Sphere made of glowing particle dots",
+    summary:
+      "The review step is the one place where you see every prepared application side by side. Five minutes here protects every application you send.",
+    content: [
+      {
+        heading: "Why it is on by default",
+        body: [
+          "An application is a first impression, and you only make it once per listing. We would rather the agent pause and wait than send something you would have changed.",
+        ],
+      },
+      {
+        heading: "What you see in review",
+        body: ["For each prepared application, the review screen shows:"],
+        list: [
+          "The listing, its match score and the reasons behind it.",
+          "Every screening answer the agent drafted, ready to edit inline.",
+          "The resume version that will be attached.",
+          "A one-click option to skip the listing entirely.",
+        ],
+      },
+      {
+        heading: "A quick review routine",
+        body: [
+          "Read the first sentence of each answer. If it sounds generic, rewrite it with one specific detail about the company or the role. Check that the resume version suits the listing. Then send the batch.",
+        ],
+        callout: "A good review takes about a minute per application. That minute is where most of the quality comes from.",
+      },
+      {
+        heading: "When to turn it off",
+        body: [
+          "Some people prefer the agent to submit straight away for listings above a high match score on boards they trust. That is your choice, and you can switch it back at any time from the agent's settings.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "screening-answers-that-sound-like-you",
+    category: "Guides",
+    title: "Screening answers that sound like you",
+    description:
+      "How to answer common internship screening questions with specific, honest detail, and how to edit AI drafts so they keep your voice.",
+    readingTime: "7 min read",
+    publishedAt: "Nov 12, 2026",
+    date: "2026-11-12",
+    author: "Applivo Team",
+    coverImage: "/blog/covers/c-ridges-1.jpg",
+    altText: "Layered particle ridges fading into the dark",
+    summary:
+      "Recruiters read a lot of identical answers. A short, specific answer that could only have come from you stands out more than a long, polished one.",
+    content: [
+      {
+        heading: "What recruiters are actually checking",
+        body: [
+          "Screening questions are usually a quick filter. The reader wants to know three things: can you do the work, will you show up for the dates and hours, and did you read the listing.",
+        ],
+      },
+      {
+        heading: "The most common questions",
+        body: ["Most internship forms ask a version of these:"],
+        list: [
+          "Why should we hire you for this role? Name one skill the listing asks for and one place you have used it.",
+          "Are you available for the full duration? Answer plainly, and mention any exam dates up front.",
+          "Describe a project you are proud of. Say what you built, what tools you used and what changed because of it.",
+          "Why this company? Mention one specific thing from their product, website or listing.",
+        ],
+      },
+      {
+        heading: "A simple structure",
+        body: [
+          "Keep answers to three or four sentences: a direct answer, one piece of evidence and one link back to the role. Short answers are easier to read and harder to get wrong.",
+        ],
+        callout: "Direct answer, one piece of evidence, one link to the role. Then stop.",
+      },
+      {
+        heading: "Editing an AI draft",
+        body: [
+          "Applivo drafts answers from your profile, so the facts are yours, but the wording can still feel generic. When you review a draft, replace any phrase you would never say out loud, add one concrete number or name, and cut the last sentence if it only repeats the first.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "one-page-internship-resume",
+    category: "Guides",
+    title: "A one-page internship resume, section by section",
+    description:
+      "What to put in each section of a student resume when you do not have much work experience yet, and what to leave out.",
+    readingTime: "8 min read",
+    publishedAt: "Nov 5, 2026",
+    date: "2026-11-05",
+    author: "Applivo Team",
+    coverImage: "/blog/covers/c-ribbon-1.jpg",
+    altText: "Ribbon of light particles curving across the frame",
+    summary:
+      "One page, a clear order and evidence over adjectives. A resume that a recruiter can scan in under a minute.",
+    content: [
+      {
+        heading: "Start with the order",
+        body: [
+          "For most students the order is: name and contact details, education, projects, experience, skills, then achievements. If you have relevant internship experience, move it above projects.",
+        ],
+      },
+      {
+        heading: "Projects do the heavy lifting",
+        body: ["Without much work history, projects are your proof. For each one, write:"],
+        list: [
+          "What you built, in one line.",
+          "The tools and languages you used.",
+          "One result: users, performance, a grade, a prize or a link to the live project.",
+        ],
+      },
+      {
+        heading: "Skills that match the listings",
+        body: [
+          "List the skills you can discuss in an interview, grouped by type. Use the same names that appear in listings, because that is also what matching systems, including ours, look for.",
+        ],
+        callout: "If you cannot talk about a skill for two minutes, it does not belong on the resume yet.",
+      },
+      {
+        heading: "What to leave out",
+        body: [
+          "Skip photos, full addresses, objective statements and long lists of soft skills. Keep fonts plain and avoid tables or columns that some application systems cannot read.",
+        ],
+      },
+      {
+        heading: "Keep one master copy",
+        body: [
+          "Keep a longer master resume with everything, and create shorter versions from it for different roles. Applivo can suggest which version suits each listing and tracks which one you sent.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "why-we-built-applivo",
+    category: "Company",
+    title: "Why we built Applivo",
+    description:
+      "Applying for internships should not feel like a second job. The story behind Applivo and the principles we build by.",
+    readingTime: "4 min read",
+    publishedAt: "Oct 30, 2026",
+    date: "2026-10-30",
+    author: "Applivo Team",
+    coverImage: "/blog/covers/c-dots-2.jpg",
+    altText: "Field of glowing particle dots",
+    summary:
+      "We built the tool we wanted while applying ourselves: one that does the repetitive work and leaves the decisions with the student.",
+    content: [
+      {
+        heading: "The problem we kept running into",
+        body: [
+          "Finding an internship in India often means applying to dozens or even hundreds of listings. Most of that time goes into retyping the same details and answering the same questions, not into choosing the right roles or preparing for interviews.",
+        ],
+      },
+      {
+        heading: "What we set out to build",
+        body: [
+          "We wanted something that would take care of the repetitive work without sending low-quality applications in your name. That led to a few principles we still follow:",
+        ],
+        list: [
+          "You stay in control. The agent prepares and you approve.",
+          "Your accounts stay yours. We fill forms in your browser and never store board passwords.",
+          "Quality over volume. Scoring decides what is worth applying to before anything is drafted.",
+          "Honest answers. Drafts are built from your real profile, not invented experience.",
+        ],
+      },
+      {
+        heading: "Where we are going",
+        body: [
+          "We started with Internshala because it is where most students look for internships. We are adding more boards, better matching for students with little work experience and clearer tracking, so you always know what to do next.",
+        ],
+        callout: "The goal is not more applications. It is the right applications, sent with less effort.",
+      },
+    ],
+  },
+  {
+    slug: "reading-an-internship-listing",
+    category: "Guides",
+    title: "Reading an internship listing: stipend, duration and red flags",
+    description:
+      "How to read an internship listing in two minutes, what the details really tell you and the warning signs worth skipping.",
+    readingTime: "6 min read",
+    publishedAt: "Oct 27, 2026",
+    date: "2026-10-27",
+    author: "Applivo Team",
+    coverImage: "/blog/covers/c-ridges-2.webp",
+    altText: "Particle ridges stacked like a landscape",
+    summary:
+      "Not every listing deserves an application. A quick checklist to spot the good ones and avoid the ones that waste your time.",
+    content: [
+      {
+        heading: "Read these four details first",
+        body: ["Before the description, check the basics:"],
+        list: [
+          "Stipend: is it stated clearly, fixed or performance-based?",
+          "Duration and start date: do they fit your semester and exams?",
+          "Location: in-office, hybrid or remote, and whether relocation is expected.",
+          "Responsibilities: are they specific, or a long list of everything?",
+        ],
+      },
+      {
+        heading: "Signs of a good listing",
+        body: [
+          "Good listings describe the actual work, name the tools you will use, mention who you will report to and say what you will learn. They usually ask for a few specific skills rather than a wish list.",
+        ],
+      },
+      {
+        heading: "Red flags worth skipping",
+        body: ["Be careful with listings that:"],
+        list: [
+          "Ask you to pay a fee for training, registration or a certificate.",
+          "Offer a stipend only after you reach sales targets.",
+          "Have no company details, website or verifiable contact.",
+          "Ask for personal documents such as ID numbers before any interview.",
+        ],
+        callout: "A genuine internship never asks you to pay to join.",
+      },
+      {
+        heading: "Let the filters do the first pass",
+        body: [
+          "Set your minimum stipend, preferred locations and duration in your Applivo preferences, and the agent will skip listings that do not meet them before scoring anything.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "follow-ups-that-dont-feel-awkward",
+    category: "Guides",
+    title: "Follow-ups that don't feel awkward",
+    description:
+      "When to follow up after applying or interviewing, what to say and how to keep it short, polite and useful.",
+    readingTime: "5 min read",
+    publishedAt: "Nov 28, 2026",
+    date: "2026-11-28",
+    author: "Applivo Team",
+    coverImage: "/blog/covers/c-dots-1.jpg",
+    altText: "Sphere of particle dots on a dark background",
+    summary:
+      "A short, well-timed follow-up shows interest without pressure. Here are the timings and templates we recommend.",
+    content: [
+      {
+        heading: "When to follow up",
+        body: ["A simple schedule works for most applications:"],
+        list: [
+          "After applying: wait about a week if you have a recruiter's contact.",
+          "After an interview: send a thank-you note within 24 hours.",
+          "After a promised deadline passes: wait two or three working days, then check in once.",
+        ],
+      },
+      {
+        heading: "Keep it to three sentences",
+        body: [
+          "Thank them, restate your interest in one line with one specific detail and ask a single clear question, such as whether there is an update on the timeline.",
+        ],
+        callout: "Thank you, one specific detail, one question. Anything longer rarely gets read.",
+      },
+      {
+        heading: "What to avoid",
+        body: [
+          "Do not send several follow-ups in a week, attach your resume again unless asked, or ask why you have not heard back. One polite message is enough; if there is no reply, move on.",
+        ],
+      },
+      {
+        heading: "Use your tracker",
+        body: [
+          "Applivo records when each application was sent and its current status, so you can see which ones are due for a follow-up instead of trying to remember.",
+        ],
+      },
+    ],
+  },
   {
     slug: "build-a-smarter-job-search-workflow",
-    category: "Job Search",
+    category: "Guides",
     title: "Build a Repeatable Weekly Job Search Routine",
     description:
       "Pick two or three target roles, rank opportunities in tiers, tailor each application and keep a weekly routine you can sustain.",
     readingTime: "7 min read",
-    publishedAt: "October 2026",
-    coverImage: "/blog/smarter-job-search-workflow.jpg",
-    altText: "Architectural minimal 3D glass steps illustrating a structured job search progression",
+    publishedAt: "Oct 6, 2026",
+    date: "2026-10-06",
+    author: "Applivo Team",
+    coverImage: "/blog/covers/c-silk-4.jpg",
+    altText: "Silk-like particle sheet folding in soft light",
     summary:
       "Replace panic-applying with a process: fewer target roles, ranked opportunities and a weekly funnel you can measure.",
     content: [
@@ -101,14 +554,16 @@ export const BLOG_ARTICLES: BlogArticle[] = [
   },
   {
     slug: "how-ai-can-improve-your-applications",
-    category: "AI & Careers",
+    category: "Guides",
     title: "How to Use AI on Job Applications Without Losing Your Voice",
     description:
       "Use AI to read job descriptions, find skill gaps and draft answers that you review and edit, so the application still sounds like you.",
     readingTime: "8 min read",
-    publishedAt: "October 2026",
-    coverImage: "/blog/how-ai-improves-applications.jpg",
-    altText: "Minimal dark futuristic digital analytics and glass document interface representing AI analysis",
+    publishedAt: "Oct 14, 2026",
+    date: "2026-10-14",
+    author: "Applivo Team",
+    coverImage: "/blog/covers/c-ribbon-2.jpg",
+    altText: "Ribbon of light arching across the frame",
     summary:
       "How to use language models to analyse listings, spot missing keywords and draft answers responsibly, with you checking every line.",
     content: [
@@ -171,14 +626,16 @@ export const BLOG_ARTICLES: BlogArticle[] = [
   },
   {
     slug: "from-application-tracking-to-career-progress",
-    category: "Productivity",
+    category: "Guides",
     title: "Track Your Applications So You Know What to Do Next",
     description:
       "Set up a simple pipeline with stages, interview notes and a few metrics so you follow up on time and see what is working.",
     readingTime: "7 min read",
-    publishedAt: "October 2026",
-    coverImage: "/blog/tracking-to-career-progress.jpg",
-    altText: "Minimalist horizontal progression tiles and milestone indicator representing career tracking",
+    publishedAt: "Oct 22, 2026",
+    date: "2026-10-22",
+    author: "Applivo Team",
+    coverImage: "/blog/covers/c-silk-3.jpg",
+    altText: "Silk-like particle waves in soft light",
     summary:
       "Use a lightweight pipeline, an interview log and a few numbers to decide where to spend your time next.",
     content: [
@@ -251,4 +708,32 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       },
     ],
   },
+];
+
+/** All articles, newest first. */
+export const BLOG_ARTICLES: BlogArticle[] = [...BLOG_ARTICLES_UNSORTED]
+  .map((a) => ({
+    ...a,
+    coverVideo: a.coverVideo ?? (a.coverImage.startsWith("/blog/covers/") ? a.coverImage.replace(/\.(jpg|webp)$/, ".mp4") : undefined),
+  }))
+  .sort((a, b) => b.date.localeCompare(a.date));
+
+export const BLOG_CATEGORIES = ["Product", "Engineering", "Guides", "Company"] as const;
+
+export interface BlogUpdate {
+  title: string;
+  date: string;
+}
+
+/** Short product changelog shown on the blog index. */
+export const BLOG_UPDATES: BlogUpdate[] = [
+  { title: "Agent run demo on the homepage", date: "Dec 9, 2026" },
+  { title: "Review before submit toggle", date: "Dec 4, 2026" },
+  { title: "Light theme", date: "Nov 27, 2026" },
+  { title: "Resume match reasons", date: "Nov 20, 2026" },
+  { title: "Skills catalogue sync", date: "Nov 14, 2026" },
+  { title: "Invoice receipts by email", date: "Nov 6, 2026" },
+  { title: "Referral rewards", date: "Oct 29, 2026" },
+  { title: "Profile import from GitHub", date: "Oct 21, 2026" },
+  { title: "Application tracker filters", date: "Oct 12, 2026" },
 ];

@@ -105,7 +105,8 @@ export const COMPARISON_SECTIONS: ComparisonSection[] = [
   {
     section: "Applications & Automation",
     rows: [
-      { label: "Daily application quota", starter: "50 / day", pro: "100 / day", premium: "150 / day" },
+      { label: "Daily application quota (submitted applications, resets 00:00 UTC)", starter: "50 / day", pro: "100 / day", premium: "150 / day" },
+      { label: "Supported job platforms (verified)", starter: "Internshala only", pro: "Internshala + 7 more (autofill; not yet live-verified)", premium: "Internshala + 7 more (autofill; not yet live-verified)" },
       { label: "Internshala job scraping & sync", starter: true, pro: true, premium: true },
       { label: "Automated application bot", starter: true, pro: true, premium: true },
       { label: "Application tracker (Kanban & Table)", starter: true, pro: true, premium: true },

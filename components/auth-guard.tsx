@@ -29,6 +29,10 @@ export function AuthGuard({ children, feature, requireAdmin }: GuardProps) {
       router.replace("/dashboard");
       return;
     }
+    if (user && !user.is_superuser && !user.onboarding_completed) {
+      router.replace("/onboarding");
+      return;
+    }
   }, [isAuthenticated, isLoading, subLoading, router, requireAdmin, user]);
 
   if (isLoading || subLoading) {

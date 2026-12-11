@@ -36,17 +36,24 @@ function ShellBody({
   mobileOpen,
   closeMobile,
   isChat,
+  isJobs,
 }: {
   children: React.ReactNode;
   collapsed: boolean;
   mobileOpen: boolean;
   closeMobile: () => void;
   isChat: boolean;
+  isJobs: boolean;
 }) {
   const { isOpen: isLumiOpen } = useLumi();
+  const isViewportConstrained = isChat || isJobs;
 
   return (
-    <div className={`app-shell dashboard-typography user-app ${isChat ? "h-screen max-h-screen overflow-hidden" : "min-h-screen"} bg-[var(--app-sidebar)]`}>
+    <div
+      className={`app-shell dashboard-typography user-app ${
+        isViewportConstrained ? "h-screen max-h-screen overflow-hidden" : "min-h-screen"
+      } bg-[var(--app-sidebar)]`}
+    >
       <Sidebar />
       {mobileOpen && (
         <button
@@ -55,10 +62,28 @@ function ShellBody({
           onClick={closeMobile}
         />
       )}
-      <div className={`app-main ${isChat ? "h-screen max-h-screen overflow-hidden" : "min-h-screen"} flex flex-col transition-[padding] duration-200 ${collapsed ? "md:pl-[var(--app-sidebar-w-collapsed)]" : "md:pl-[var(--app-sidebar-w)]"}`}>
+      <div
+        className={`app-main ${
+          isViewportConstrained ? "h-screen max-h-screen overflow-hidden" : "min-h-screen"
+        } flex flex-col transition-[padding] duration-200 ${
+          collapsed ? "md:pl-[var(--app-sidebar-w-collapsed)]" : "md:pl-[var(--app-sidebar-w)]"
+        }`}
+      >
         <AppHeader />
-        <main className={`flex-1 min-w-0 bg-[var(--app-bg)] md:border-l border-t border-[var(--app-border)] px-4 md:px-6 ${isChat ? "min-h-0 overflow-hidden pt-3 pb-1 flex flex-col" : "overflow-x-hidden pt-4 pb-10"}`}>
-          <div className={`w-full ${isChat ? "h-full flex-1 min-h-0 flex flex-col" : ""}`}>
+        <main
+          className={`flex-1 min-w-0 bg-[var(--app-bg)] md:border-l border-t border-[var(--app-border)] ${
+            isChat
+              ? "min-h-0 overflow-hidden p-0 flex flex-col"
+              : isJobs
+              ? "min-h-0 overflow-hidden px-4 md:px-6 pt-3 pb-3 flex flex-col"
+              : "px-4 md:px-6 overflow-x-hidden pt-4 pb-10"
+          }`}
+        >
+          <div
+            className={`w-full ${
+              isViewportConstrained ? "h-full flex-1 min-h-0 flex flex-col" : ""
+            }`}
+          >
             <PageTransition>{children}</PageTransition>
           </div>
         </main>
@@ -82,6 +107,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => { setMobileOpen(false); }, [pathname]);
 
+  // Graphite + Jade: the signed-in app's dark palette lives under html.app-graphite (see globals.css), so it also reaches
+  // dialogs and popovers portalled into <body>, and is removed again when the user leaves the app for a public page.
+  useEffect(() => {
+    document.documentElement.classList.add("app-graphite");
+    return () => document.documentElement.classList.remove("app-graphite");
+  }, []);
+
   const toggle = useCallback(() => {
     if (window.matchMedia("(max-width: 767px)").matches) {
       setMobileOpen((o) => !o);
@@ -101,6 +133,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   const isChat = pathname === "/chat";
+  const isJobs = pathname === "/jobs";
 
   // Density comes from the saved setting (shared cache with the Settings page); the cached value avoids a flash.
   const { data: savedSettings } = useQuery({
@@ -128,6 +161,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           mobileOpen={mobileOpen}
           closeMobile={closeMobile}
           isChat={isChat}
+          isJobs={isJobs}
         >
           {children}
         </ShellBody>

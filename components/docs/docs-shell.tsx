@@ -39,7 +39,7 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
         <div className="fixed inset-0 z-50 lg:hidden">
           <button aria-label="Close navigation" className="absolute inset-0 bg-black/75 backdrop-blur-sm" onClick={() => setDrawer(false)} />
           <aside role="dialog" aria-modal="true" aria-label="Documentation navigation" className="absolute inset-y-0 left-0 w-[min(320px,88vw)] border-r border-[var(--docs-border)] bg-[var(--docs-sidebar-bg)]">
-            <button onClick={() => setDrawer(false)} aria-label="Close" className="absolute right-3.5 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-md text-[var(--docs-secondary)] hover:text-white"><X className="h-4 w-4" /></button>
+            <button onClick={() => setDrawer(false)} aria-label="Close" className="absolute right-3.5 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-md text-[var(--docs-secondary)] hover:text-[var(--docs-hover)]"><X className="h-4 w-4" /></button>
             <DocsSidebar slug={slug} inDrawer onNavigate={() => setDrawer(false)} onSearch={openSearch} />
           </aside>
         </div>

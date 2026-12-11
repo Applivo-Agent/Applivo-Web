@@ -1,78 +1,101 @@
-import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
-import { ArrowRight, Clock } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { NavBar } from "@/components/NavBar";
 import { Footer } from "@/components/Footer";
-import { BLOG_ARTICLES } from "@/lib/blog-data";
+import { BLOG_ARTICLES, BLOG_CATEGORIES, BLOG_UPDATES } from "@/lib/blog-data";
+import { FadeUp, RevealText } from "@/components/blog/BlogMotion";
+import { BlogExplorer } from "@/components/blog/BlogExplorer";
+import { BlogCta } from "@/components/blog/BlogCta";
+import { CategoryTag } from "@/components/blog/PostCard";
+import { ArticleCover } from "@/components/blog/ArticleCover";
 
 export const metadata: Metadata = {
-  title: "Job search guides",
-  description: "Practical guides on organising a high-volume internship and job application search, using AI responsibly on applications and tracking your progress.",
+  title: "Blog",
+  description:
+    "Product news, engineering notes and practical guides for internship and job applications from the Applivo team.",
   alternates: { canonical: "/blog" },
 };
 
 export default function BlogIndexPage() {
+  const featured = BLOG_ARTICLES.find((a) => a.featured) ?? BLOG_ARTICLES[0];
+  const rest = BLOG_ARTICLES.filter((a) => a.slug !== featured.slug);
+
   return (
-    <div className="min-h-screen bg-[var(--sx-bg-090909)] text-[var(--sx-tx-f5f5f5)] flex flex-col justify-between selection:bg-white/20">
+    <div className="flex min-h-screen flex-col bg-[var(--sx-bg-0a0a0a)] text-white selection:bg-white/20">
       <NavBar />
 
-      <main className="pt-24 sm:pt-28 md:pt-32 pb-20 px-4 sm:px-6 md:px-8 relative z-10 flex flex-col items-center flex-1">
-        {/* Header */}
-        <div className="text-center mb-12 sm:mb-16 max-w-2xl mx-auto">
-          <span className="text-[11px] sm:text-[11.5px] font-medium text-[var(--sx-tx-71717a)] uppercase tracking-[0.15em] block mb-3">
-            INSIGHTS & GUIDES
-          </span>
-          <h1 className="text-[32px] sm:text-[36px] md:text-[40px] font-semibold tracking-tight mb-3 leading-[1.2]">
-            <span className="text-[var(--sx-tx-a1a1a1)] block">Guides for a more</span>
-            <span className="text-white font-semibold block">organised job search</span>
-          </h1>
-          <p className="text-[14px] sm:text-[14.5px] text-[var(--sx-tx-a1a1aa)] leading-[1.6] max-w-lg mx-auto">
-            Practical guides on organising a high-volume application search, using AI responsibly on applications and keeping track of where you stand.
-          </p>
-        </div>
-
-        {/* Articles Grid */}
-        <div className="w-full max-w-[1120px] mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-4.5 lg:gap-5 items-stretch">
-          {BLOG_ARTICLES.map((article) => (
-            <Link
-              key={article.slug}
-              href={`/blog/${article.slug}`}
-              className="group rounded-[12px] bg-[var(--sx-bg-111111)] border border-[var(--sx-bd-252525)] hover:border-[var(--sx-bd-383838)] p-4 sm:p-[18px] lg:p-[19px] flex flex-col justify-between transition-all duration-200 overflow-hidden focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40 shadow-sm hover:shadow-[0_4px_24px_rgba(0,0,0,0.5)]"
-            >
-              <div className="flex flex-col">
-                <div className="relative w-full aspect-[16/9] max-h-[168px] rounded-[8px] overflow-hidden bg-[var(--sx-bg-181818)] mb-3.5">
-                  <Image
-                    src={article.coverImage}
-                    alt={article.altText}
-                    fill
-                    className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                  />
-                </div>
-
-                <div className="flex items-center gap-2 mb-2 text-[11.5px] text-[var(--sx-tx-71717a)] font-medium">
-                  <span>{article.category}</span>
-                  <span className="text-[var(--sx-tx-3f3f46)]">·</span>
-                  <span>{article.readingTime}</span>
-                </div>
-
-                <h2 className="text-[17.5px] sm:text-[18px] font-medium text-[var(--sx-tx-f5f5f5)] leading-[1.3] mb-2 group-hover:text-white transition-colors">
-                  {article.title}
-                </h2>
-
-                <p className="text-[13px] sm:text-[13.5px] text-[var(--sx-tx-a1a1aa)] leading-[1.55] font-normal line-clamp-3 mb-4">
-                  {article.description}
+      <main className="flex-1">
+        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 md:px-8">
+          {/* ── Hero ── */}
+          <header className="border-b border-white/[0.07] pb-10 pt-[120px] sm:pb-12 sm:pt-[140px]">
+            <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+              <h1 className="text-[30px] font-semibold leading-[1.1] tracking-[-0.04em] sm:text-[34px] lg:text-[38px]">
+                <RevealText text="Applivo" className="text-white" />{" "}
+                <RevealText text="Blog" className="text-[#77777d] [html.light_&]:text-[#a1a1aa]" delay={0.18} />
+              </h1>
+              <FadeUp delay={0.35} className="max-w-[380px]">
+                <p className="text-[13.5px] leading-[1.6] text-zinc-400">
+                  Product news, engineering notes and practical guides for getting more internships with less retyping.
                 </p>
-              </div>
+              </FadeUp>
+            </div>
+          </header>
 
-              <div className="mt-auto pt-2 flex items-center gap-1.5 text-[12.5px] sm:text-[13px] font-medium text-[var(--sx-tx-e4e4e7)] group-hover:text-white transition-colors">
-                <span>Read article</span>
-                <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" />
+          {/* ── Featured ── */}
+          <FadeUp className="border-b border-white/[0.07] py-12 sm:py-14">
+            <Link href={`/blog/${featured.slug}`} className="group grid items-center gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
+              <div className="order-2 lg:order-1">
+                <div className="flex items-center gap-2.5 text-[12.5px] text-zinc-500">
+                  <CategoryTag>{featured.category}</CategoryTag>
+                  <span>{featured.publishedAt}</span>
+                </div>
+                <h2 className="mt-4 max-w-[460px] text-[20px] font-semibold leading-[1.25] tracking-[-0.025em] text-white sm:text-[24px]">
+                  {featured.title}
+                </h2>
+                <p className="mt-3.5 max-w-[440px] text-[13.5px] leading-[1.65] text-zinc-400">{featured.description}</p>
+                <span className="mt-6 inline-flex h-9 items-center gap-1.5 rounded-full bg-[#ffffff] px-4 text-[13px] font-medium text-[#0a0a0a] transition-transform group-hover:translate-x-0.5 [html.light_&]:bg-[#0f0f11] [html.light_&]:text-[#ffffff]">
+                  Read more <ArrowRight className="h-3.5 w-3.5" />
+                </span>
+              </div>
+              <div className="relative order-1 aspect-[16/10] overflow-hidden rounded-[16px] border border-white/[0.07] bg-[#050505] lg:order-2">
+                <ArticleCover
+                  article={featured}
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 640px"
+                  className="transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+                />
               </div>
             </Link>
-          ))}
+          </FadeUp>
+
+          {/* ── Recent posts (filter + search + cards + list) ── */}
+          <div className="py-14 sm:py-16">
+            <BlogExplorer articles={rest} categories={BLOG_CATEGORIES} />
+          </div>
+
+          {/* ── Updates ── */}
+          <FadeUp className="border-t border-white/[0.07] py-14 sm:py-16">
+            <div className="flex items-end justify-between">
+              <h2 className="text-[20px] font-semibold tracking-[-0.03em] sm:text-[22px]"><span className="text-white">Product</span> <span className="text-[#77777d] [html.light_&]:text-[#a1a1aa]">updates</span></h2>
+              <span className="text-[12.5px] text-zinc-500">What&apos;s new in Applivo</span>
+            </div>
+            <div className="mt-7 grid overflow-hidden rounded-[14px] border border-white/[0.07] sm:grid-cols-2 lg:grid-cols-3">
+              {BLOG_UPDATES.map((u) => (
+                <div
+                  key={u.title}
+                  className="border-b border-white/[0.07] px-5 py-4 sm:[&:nth-child(odd)]:border-r lg:[&:nth-child(odd)]:border-r-0 lg:[&:not(:nth-child(3n))]:border-r lg:[&:nth-last-child(-n+3)]:border-b-0"
+                >
+                  <div className="text-[13.5px] text-white">{u.title}</div>
+                  <div className="mt-0.5 text-[12px] text-zinc-500">{u.date}</div>
+                </div>
+              ))}
+            </div>
+          </FadeUp>
+        </div>
+
+        <div className="border-t border-white/[0.07]">
+          <BlogCta />
         </div>
       </main>
 

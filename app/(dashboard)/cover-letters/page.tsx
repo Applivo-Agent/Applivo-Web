@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { coverLettersApi, jobsApi } from "@/lib/api";
 import { useSubscription } from "@/lib/subscription";
-import { Sparkles, FileText, Send, Wand2, ArrowRight, Clock, Crown, Download, Eye, Trash2, Plus, X , Loader2} from "lucide-react";
+import { PenLine, FileText, Send, Wand2, ArrowRight, Clock, Crown, Download, Eye, Trash2, Plus, X, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -50,8 +50,10 @@ export default function CoverLettersPage() {
       setShowGenerate(false);
       qc.invalidateQueries({ queryKey: ["cover-letters"] });
     },
-    onError: () => {
-      toast.error("Failed to start generation");
+    onError: (err: any) => {
+      const d = err?.response?.data?.detail;
+      // The server enforces the plan: surface its upgrade message instead of a generic failure.
+      toast.error(d?.code === "plan_upgrade_required" ? d.message : "Failed to start generation");
     },
   });
 
@@ -93,7 +95,7 @@ export default function CoverLettersPage() {
   ];
 
   return (
-    <div className="dash-page">
+    <div className="dash-page w-full min-w-0">
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div />
@@ -248,7 +250,7 @@ export default function CoverLettersPage() {
           <div className="bg-[var(--app-card)] border border-[var(--app-border-strong)] rounded-lg p-5">
             <div className="flex items-center gap-2.5 mb-3">
               <div className="p-1.5 rounded-md bg-[var(--app-nested)] border border-[var(--app-border-strong)] text-zinc-400">
-                <Sparkles className="w-4 h-4" />
+                <PenLine className="w-4 h-4" />
               </div>
               <h3 className="text-[15px] sm:text-[16px] font-semibold text-white">AI Tone Tuning</h3>
             </div>

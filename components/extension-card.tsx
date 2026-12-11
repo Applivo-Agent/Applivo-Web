@@ -77,7 +77,7 @@ export function ExtensionPanel({ className }: { className?: string }) {
       <div className="flex items-start justify-between gap-3 mb-3">
         <div className="w-9 h-9 rounded-lg bg-[var(--app-nested)] border border-[var(--app-border-strong)] group-hover:border-white/15 flex items-center justify-center p-1.5 shrink-0 transition-colors">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/applivo-emblem.png" alt="Applivo Browser Extension" className="w-full h-full object-contain" />
+          <img src="/applivo-emblem.webp" alt="Applivo Browser Extension" className="w-full h-full object-contain" />
         </div>
         <span
           className={cn(
@@ -91,7 +91,7 @@ export function ExtensionPanel({ className }: { className?: string }) {
       </div>
 
       <h3 className="text-[14px] font-semibold text-white tracking-tight leading-5">Applivo Browser Extension</h3>
-      <p className="mt-1 text-[12px] text-zinc-400 leading-relaxed line-clamp-2">
+      <p className="mt-1 text-[12px] text-zinc-400 leading-[18px] line-clamp-2">
         Fill and submit supported job forms from your own browser session and logins.
       </p>
 
@@ -120,7 +120,7 @@ export function ExtensionPanel({ className }: { className?: string }) {
               {busy && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               Disconnect
             </button>
-            <Link href="/settings" className={ghostBtn}>
+            <Link href="/settings?tab=extension" className={ghostBtn}>
               <Settings className="w-3.5 h-3.5" />
               Settings
             </Link>
@@ -209,13 +209,16 @@ export function ExtensionPanel({ className }: { className?: string }) {
   );
 }
 
-const TILE_STATUS: Record<string, { text: string; tone: string }> = {
-  connected: { text: "Connected", tone: "text-white" },
-  expired: { text: "Needs reconnect", tone: "text-amber-400/90" },
-  subscription_required: { text: "Plan required", tone: "text-amber-400/90" },
-  disconnected: { text: "Installed", tone: "text-zinc-300" },
-  checking: { text: "Checking…", tone: "text-zinc-400" },
-  not_installed: { text: "Not installed", tone: "text-zinc-400" },
+const TILE_STATUS: Record<
+  string,
+  { text: string; tone: string; Icon: React.ComponentType<{ className?: string }> }
+> = {
+  connected: { text: "Connected", tone: "text-white", Icon: CheckCircle2 },
+  expired: { text: "Needs reconnect", tone: "text-amber-400/90", Icon: AlertTriangle },
+  subscription_required: { text: "Plan required", tone: "text-amber-400/90", Icon: AlertTriangle },
+  disconnected: { text: "Installed", tone: "text-zinc-300", Icon: PlugZap },
+  checking: { text: "Checking…", tone: "text-zinc-400", Icon: Loader2 },
+  not_installed: { text: "Not installed", tone: "text-zinc-400", Icon: Puzzle },
 };
 
 /** Fixed-size tile matching the other connection tiles; actions live in the detail view so the grid never reflows. */
@@ -226,19 +229,24 @@ export function ExtensionCard({ onOpen }: { onOpen: () => void }) {
     <button
       type="button"
       onClick={onOpen}
-      className="group text-left rounded-xl border border-[var(--app-border-strong)] bg-[var(--app-card)] hover:border-white/20 hover:bg-[var(--app-nested)] p-4 flex flex-col transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30"
+      className="group text-left rounded-xl border border-[var(--app-border-strong)] bg-[var(--app-card)] hover:border-white/20 hover:bg-[var(--app-nested)] p-3.5 flex flex-col justify-between transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 h-full"
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="w-6 h-6 flex items-center justify-center shrink-0">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/applivo-emblem.png" alt="" className="w-full h-full object-contain" />
+      <div>
+        <div className="flex items-start justify-between gap-3">
+          <div className="w-5 h-5 flex items-center justify-center shrink-0">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/applivo-emblem.webp" alt="" className="w-full h-full object-contain" />
+          </div>
+          <span className={cn("inline-flex items-center gap-1 text-[11px] font-medium whitespace-nowrap", meta.tone)}>
+            <meta.Icon className={cn("w-3 h-3", status === "checking" && "animate-spin")} />
+            {meta.text}
+          </span>
         </div>
-        <span className={cn("text-[11px] whitespace-nowrap", meta.tone)}>{meta.text}</span>
+        <h3 className="mt-2.5 text-[13.5px] font-semibold text-white tracking-tight leading-5">Applivo Browser Extension</h3>
+        <p className="mt-1 text-[12px] text-zinc-400 leading-[18px] line-clamp-2">
+          Fill and submit supported job forms from your own browser session and logins.
+        </p>
       </div>
-      <h3 className="mt-3 text-[14px] font-semibold text-white tracking-tight leading-5">Applivo Browser Extension</h3>
-      <p className="mt-1 text-[12px] text-zinc-400 leading-relaxed line-clamp-2">
-        Fill and submit supported job forms from your own browser session and logins.
-      </p>
     </button>
   );
 }

@@ -2,18 +2,10 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { NavBar } from "@/components/NavBar";
 import { contactApi, ContactPayload } from "@/lib/api";
-import {
-  Headphones,
-  Loader2,
-  CheckCircle2,
-  AlertCircle,
-  ArrowRight,
-  RotateCcw,
-} from "lucide-react";
-import { siInstagram, siX } from "simple-icons";
+import { Loader2, Check, AlertCircle, ArrowUpRight, RotateCcw } from "lucide-react";
+import { siGithub, siInstagram, siX } from "simple-icons";
 import { Footer } from "@/components/Footer";
 
 /* ─── SVG BRAND ICONS ─────────────────────────────────────── */
@@ -59,6 +51,14 @@ function LinkedInIcon({ className = "h-4 w-4" }: { className?: string }) {
   );
 }
 
+function GitHubIcon({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg role="img" viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d={siGithub.path} />
+    </svg>
+  );
+}
+
 /* ─── VERIFIED OFFICIAL SOCIAL CHANNELS ────────────────────── */
 const OFFICIAL_CHANNELS = [
   {
@@ -82,7 +82,18 @@ const OFFICIAL_CHANNELS = [
     tooltip: "Connect with Applivo on LinkedIn",
     icon: LinkedInIcon,
   },
+  {
+    name: "GitHub",
+    handle: "github.com/Applivo-Agent",
+    href: "https://github.com/Applivo-Agent",
+    tooltip: "Applivo on GitHub",
+    icon: GitHubIcon,
+  },
 ];
+
+const FIELD =
+  "w-full rounded-[10px] border bg-[#ffffff]/[0.03] px-3.5 text-[13.5px] text-[#f4f4f5] placeholder:text-[#5f5f66] outline-none transition-colors focus:border-[#ffffff]/[0.25] focus:bg-[#ffffff]/[0.05] [html.light_&]:bg-[#ffffff] [html.light_&]:text-[#18181b] [html.light_&]:placeholder:text-[#a1a1aa] [html.light_&]:focus:border-[#0f0f11]/[0.3]";
+const LABEL = "mb-1.5 block text-[12px] text-[#8a8a90] [html.light_&]:text-[#71717a]";
 
 /* ─── MAIN CONTACT PAGE COMPONENT ─────────────────────────── */
 export default function ContactPage() {
@@ -190,331 +201,189 @@ export default function ContactPage() {
     setServerMessage("");
   };
 
+  const fieldBorder = (name: string) =>
+    formErrors[name]
+      ? "border-[#ef4444]/50"
+      : "border-[#ffffff]/[0.08] [html.light_&]:border-[#0f0f11]/[0.1]";
+
+  const Err = ({ name }: { name: string }) =>
+    formErrors[name] ? (
+      <p id={`${name}-error`} className="mt-1 text-[11.5px] text-[#f87171] [html.light_&]:text-[#dc2626]">{formErrors[name]}</p>
+    ) : null;
+
   return (
-    <div className="public-flat min-h-screen bg-[var(--sx-bg-0a0a0a)] text-white flex flex-col justify-between selection:bg-white/20">
+    <div className="public-flat flex min-h-screen flex-col bg-[var(--sx-bg-0a0a0a)] text-white selection:bg-white/20">
       <NavBar />
 
-      {/* Main Content Area */}
-      <main className="relative flex-1 pt-20 sm:pt-24 md:pt-28 pb-12 px-4 sm:px-6 overflow-hidden">
-        {/* Subtle ambient lighting texture consistent with landing page */}
-        <div
-          className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.05),transparent_45%)] pointer-events-none [html.light_&]:hidden"
-          aria-hidden="true"
-        />
-        <div
-          className="absolute inset-0 bg-[linear-gradient(to_bottom,transparent,rgba(10,10,10,0.85))] pointer-events-none [html.light_&]:hidden"
-          aria-hidden="true"
-        />
-
-        <div className="relative z-10 max-w-[480px] mx-auto w-full">
-          {/* Header Introduction */}
-          <div className="text-center">
-            {/* Announcement Badge matching visual reference */}
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1 backdrop-blur-md shadow-[0_2px_10px_rgba(0,0,0,0.3)]">
-              <Headphones className="h-3 w-3 text-zinc-400" />
-              <span className="text-[10px] font-semibold tracking-[0.16em] uppercase text-zinc-300">
-                Applivo Support
-              </span>
-            </div>
-
-            {/* Prominent Heading */}
-            <h1 className="mt-4 text-2xl sm:text-3xl md:text-[36px] font-bold tracking-tight text-white flex items-center justify-center">
-              Ask a question or get help
+      <main className="flex-1 px-5 pb-24 pt-[120px] sm:pt-[140px]">
+        <div className="mx-auto grid max-w-[1040px] gap-12 lg:grid-cols-[1fr_520px] lg:gap-20">
+          {/* Left: intro + channels */}
+          <div>
+            <p className="text-[12.5px] text-[#8a8a90] [html.light_&]:text-[#71717a]">Contact</p>
+            <h1 className="mt-3 text-[30px] font-semibold leading-[1.12] tracking-[-0.035em] sm:text-[36px]">
+              <span className="text-white">Get in touch.</span>{" "}
+              <span className="text-[#77777d] [html.light_&]:text-[#a1a1aa]">We reply by email.</span>
             </h1>
-
-            {/* Muted Supporting Text */}
-            <p className="mt-2 text-xs sm:text-sm text-zinc-400 max-w-sm mx-auto leading-relaxed">
-              Ask about your account, billing, integrations or an application that needs attention. Include the page you were on and what you expected to happen so we can help faster. We reply by email.
+            <p className="mt-4 max-w-[380px] text-[13.5px] leading-[1.65] text-zinc-400">
+              Questions about your account, billing or an application that needs attention. Tell us the page you were on and what you expected to happen.
             </p>
-          </div>
 
-          {/* Form / Success State */}
-          <div className="mt-6 sm:mt-7">
-            {submissionStatus === "success" ? (
-              <div
-                role="status"
-                className="rounded-2xl border border-white/[0.06] bg-[color-mix(in_srgb,var(--sx-bg-111111)_80%,transparent)] p-6 sm:p-8 text-center shadow-[0_16px_40px_rgba(0,0,0,0.5)] backdrop-blur-md"
-              >
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-emerald-500/20 bg-emerald-500/10 text-emerald-400">
-                  <CheckCircle2 className="h-6 w-6" />
-                </div>
-                <h2 className="mt-4 text-lg font-bold text-white tracking-tight">
-                  Message Sent
-                </h2>
-                <p className="mt-1.5 text-xs sm:text-sm text-zinc-400 max-w-xs mx-auto leading-relaxed">
-                  {serverMessage ||
-                    "Thank you for contacting us! Your message has been saved and our team has been notified. We will reply to the email address you gave."}
-                </p>
-                <div className="mt-5 flex flex-col sm:flex-row items-center justify-center gap-2.5">
-                  <button
-                    type="button"
-                    onClick={handleResetForm}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.08] bg-white/[0.05] px-4 py-2 text-xs font-semibold text-zinc-200 hover:bg-white/[0.1] hover:text-white transition-all"
-                  >
-                    <RotateCcw className="h-3 w-3" />
-                    <span>Send another message</span>
-                  </button>
-                  <Link
-                    href="/"
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-transparent bg-transparent px-4 py-2 text-xs font-semibold text-zinc-400 hover:text-white transition-all"
-                  >
-                    <span>Return to home</span>
-                    <ArrowRight className="h-3 w-3" />
-                  </Link>
-                </div>
-              </div>
-            ) : (
-              <form
-                onSubmit={handleSubmit}
-                noValidate
-                className="rounded-2xl border border-white/[0.06] bg-[color-mix(in_srgb,var(--sx-bg-111111)_80%,transparent)] p-5 sm:p-6 shadow-[0_16px_40px_rgba(0,0,0,0.5)] backdrop-blur-md"
-              >
-                {/* Honeypot field (hidden from screen, detected for bots) */}
-                <div className="hidden" aria-hidden="true">
-                  <label htmlFor="website">Website</label>
-                  <input
-                    type="text"
-                    id="website"
-                    name="website"
-                    value={formData.website}
-                    onChange={handleChange}
-                    tabIndex={-1}
-                    autoComplete="off"
-                  />
-                </div>
-
-                {/* Server Error Alert Banner */}
-                {submissionStatus === "error" && (
-                  <div
-                    role="alert"
-                    className="mb-4 flex items-start gap-2.5 rounded-xl border border-red-500/20 bg-red-500/10 p-3 text-xs text-red-300"
-                  >
-                    <AlertCircle className="h-3.5 w-3.5 shrink-0 text-red-400 mt-0.5" />
-                    <div className="flex-1">
-                      <p className="font-semibold text-red-200">Unable to send message</p>
-                      <p className="mt-0.5 text-red-300/90 leading-relaxed">{serverMessage}</p>
-                    </div>
-                  </div>
-                )}
-
-                {/* Row 1: First name & Last name */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5">
-                  <div>
-                    <label
-                      htmlFor="first_name"
-                      className="block text-[11px] font-medium text-zinc-300 mb-1"
-                    >
-                      First name <span className="text-zinc-500">*</span>
-                    </label>
-                    <input
-                      id="first_name"
-                      name="first_name"
-                      type="text"
-                      placeholder="Your first name"
-                      value={formData.first_name}
-                      onChange={handleChange}
-                      disabled={submissionStatus === "submitting"}
-                      aria-invalid={Boolean(formErrors.first_name)}
-                      aria-describedby={formErrors.first_name ? "first_name-error" : undefined}
-                      className={`w-full rounded-xl border bg-[color-mix(in_srgb,var(--sx-bg-141415)_90%,transparent)] px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-zinc-500 transition-all focus:outline-none focus:ring-1 ${
-                        formErrors.first_name
-                          ? "border-red-500/60 focus:border-red-500 focus:ring-red-500/30"
-                          : "border-white/[0.08] focus:border-white/30 focus:ring-white/20"
-                      }`}
-                    />
-                    {formErrors.first_name && (
-                      <p id="first_name-error" className="mt-1 text-[11px] text-red-400">
-                        {formErrors.first_name}
-                      </p>
-                    )}
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="last_name"
-                      className="block text-[11px] font-medium text-zinc-300 mb-1"
-                    >
-                      Last name <span className="text-zinc-500">*</span>
-                    </label>
-                    <input
-                      id="last_name"
-                      name="last_name"
-                      type="text"
-                      placeholder="Your last name"
-                      value={formData.last_name}
-                      onChange={handleChange}
-                      disabled={submissionStatus === "submitting"}
-                      aria-invalid={Boolean(formErrors.last_name)}
-                      aria-describedby={formErrors.last_name ? "last_name-error" : undefined}
-                      className={`w-full rounded-xl border bg-[color-mix(in_srgb,var(--sx-bg-141415)_90%,transparent)] px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-zinc-500 transition-all focus:outline-none focus:ring-1 ${
-                        formErrors.last_name
-                          ? "border-red-500/60 focus:border-red-500 focus:ring-red-500/30"
-                          : "border-white/[0.08] focus:border-white/30 focus:ring-white/20"
-                      }`}
-                    />
-                    {formErrors.last_name && (
-                      <p id="last_name-error" className="mt-1 text-[11px] text-red-400">
-                        {formErrors.last_name}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                {/* Row 2: Email & Subject */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5 mt-3 sm:mt-3.5">
-                  <div>
-                    <label
-                      htmlFor="email"
-                      className="block text-[11px] font-medium text-zinc-300 mb-1"
-                    >
-                      Email address <span className="text-zinc-500">*</span>
-                    </label>
-                    <input
-                      id="email"
-                      name="email"
-                      type="email"
-                      placeholder="you@example.com"
-                      value={formData.email}
-                      onChange={handleChange}
-                      disabled={submissionStatus === "submitting"}
-                      aria-invalid={Boolean(formErrors.email)}
-                      aria-describedby={formErrors.email ? "email-error" : undefined}
-                      className={`w-full rounded-xl border bg-[color-mix(in_srgb,var(--sx-bg-141415)_90%,transparent)] px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-zinc-500 transition-all focus:outline-none focus:ring-1 ${
-                        formErrors.email
-                          ? "border-red-500/60 focus:border-red-500 focus:ring-red-500/30"
-                          : "border-white/[0.08] focus:border-white/30 focus:ring-white/20"
-                      }`}
-                    />
-                    {formErrors.email && (
-                      <p id="email-error" className="mt-1 text-[11px] text-red-400">
-                        {formErrors.email}
-                      </p>
-                    )}
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="subject"
-                      className="block text-[11px] font-medium text-zinc-300 mb-1"
-                    >
-                      Subject <span className="text-zinc-500">*</span>
-                    </label>
-                    <input
-                      id="subject"
-                      name="subject"
-                      type="text"
-                      placeholder="How can we help?"
-                      value={formData.subject}
-                      onChange={handleChange}
-                      disabled={submissionStatus === "submitting"}
-                      aria-invalid={Boolean(formErrors.subject)}
-                      aria-describedby={formErrors.subject ? "subject-error" : undefined}
-                      className={`w-full rounded-xl border bg-[color-mix(in_srgb,var(--sx-bg-141415)_90%,transparent)] px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-zinc-500 transition-all focus:outline-none focus:ring-1 ${
-                        formErrors.subject
-                          ? "border-red-500/60 focus:border-red-500 focus:ring-red-500/30"
-                          : "border-white/[0.08] focus:border-white/30 focus:ring-white/20"
-                      }`}
-                    />
-                    {formErrors.subject && (
-                      <p id="subject-error" className="mt-1 text-[11px] text-red-400">
-                        {formErrors.subject}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                {/* Row 3: Message */}
-                <div className="mt-3 sm:mt-3.5">
-                  <label
-                    htmlFor="message"
-                    className="block text-[11px] font-medium text-zinc-300 mb-1"
-                  >
-                    Message <span className="text-zinc-500">*</span>
-                  </label>
-                  <textarea
-                    id="message"
-                    name="message"
-                    rows={4}
-                    placeholder="What happened, and what did you expect?"
-                    value={formData.message}
-                    onChange={handleChange}
-                    disabled={submissionStatus === "submitting"}
-                    aria-invalid={Boolean(formErrors.message)}
-                    aria-describedby={formErrors.message ? "message-error" : undefined}
-                    className={`w-full rounded-xl border bg-[color-mix(in_srgb,var(--sx-bg-141415)_90%,transparent)] px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-zinc-500 transition-all resize-y min-h-[96px] focus:outline-none focus:ring-1 ${
-                      formErrors.message
-                        ? "border-red-500/60 focus:border-red-500 focus:ring-red-500/30"
-                        : "border-white/[0.08] focus:border-white/30 focus:ring-white/20"
-                    }`}
-                  />
-                  {formErrors.message && (
-                    <p id="message-error" className="mt-1 text-[11px] text-red-400">
-                      {formErrors.message}
-                    </p>
-                  )}
-                </div>
-
-                {/* Submit button matching visual reference */}
-                <div className="mt-5 sm:mt-6">
-                  <button
-                    type="submit"
-                    disabled={submissionStatus === "submitting"}
-                    className="w-full flex items-center justify-center gap-2 rounded-xl border border-white/[0.1] bg-white/[0.06] hover:bg-white/[0.1] active:scale-[0.99] text-white font-medium py-3 px-5 text-xs sm:text-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/40 shadow-[0_4px_20px_rgba(0,0,0,0.5)]"
-                  >
-                    {submissionStatus === "submitting" ? (
-                      <>
-                        <Loader2 className="h-3.5 w-3.5 animate-spin text-zinc-300" />
-                        <span>Sending message...</span>
-                      </>
-                    ) : (
-                      <span>Send message</span>
-                    )}
-                  </button>
-                </div>
-              </form>
-            )}
-          </div>
-
-          {/* Social Links & Subtle Divider matching reference 1 */}
-          <div className="mt-8 sm:mt-10">
-            <div className="relative flex items-center justify-center">
-              <div
-                className="absolute inset-0 flex items-center"
-                aria-hidden="true"
-              >
-                <div className="w-full border-t border-white/[0.06]" />
-              </div>
-              <div className="relative flex justify-center bg-[var(--sx-bg-0a0a0a)] px-3">
-                <span className="text-[10px] font-semibold uppercase tracking-[0.25em] text-zinc-500">
-                  Connect With Us
-                </span>
-              </div>
-            </div>
-
-            {/* Clickable Social Icons (X, Instagram, LinkedIn) */}
-            <div className="mt-5 flex items-center justify-center gap-4 sm:gap-5">
-              {OFFICIAL_CHANNELS.map((channel) => {
-                const IconComponent = channel.icon;
+            <div className="mt-10 max-w-[380px] border-t border-[#ffffff]/[0.07] [html.light_&]:border-[#0f0f11]/[0.08]">
+              {OFFICIAL_CHANNELS.map((c) => {
+                const Icon = c.icon;
                 return (
                   <a
-                    key={channel.name}
-                    href={channel.href}
+                    key={c.name}
+                    href={c.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={channel.tooltip}
-                    title={channel.tooltip}
-                    className="group flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.03] text-zinc-400 hover:text-white hover:border-white/20 hover:bg-white/[0.08] active:scale-95 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/40 shadow-[0_2px_8px_rgba(0,0,0,0.4)]"
+                    aria-label={c.tooltip}
+                    className="group flex items-center gap-3 border-b border-[#ffffff]/[0.07] py-3.5 transition-colors [html.light_&]:border-[#0f0f11]/[0.08]"
                   >
-                    <IconComponent className="h-3.5 w-3.5 sm:h-4 sm:w-4 transition-transform group-hover:scale-110" />
+                    <Icon className="h-[15px] w-[15px] text-zinc-400 transition-colors group-hover:text-white" />
+                    <span className="text-[13px] font-medium text-zinc-200 group-hover:text-white">{c.name}</span>
+                    <span className="ml-auto truncate text-[12px] text-zinc-500">{c.handle}</span>
+                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-zinc-600 transition-all group-hover:-translate-y-px group-hover:translate-x-px group-hover:text-white" />
                   </a>
                 );
               })}
             </div>
+
+            <p className="mt-6 text-[12.5px] text-zinc-500">
+              Looking for setup help? Read the{" "}
+              <Link href="/docs" className="text-zinc-200 underline-offset-4 hover:underline">docs</Link> or the{" "}
+              <Link href="/docs/faq" className="text-zinc-200 underline-offset-4 hover:underline">FAQ</Link>.
+            </p>
+          </div>
+
+          {/* Right: form */}
+          <div className="rounded-[18px] border border-[#ffffff]/[0.07] bg-[#ffffff]/[0.02] p-5 sm:p-7 [html.light_&]:border-[#0f0f11]/[0.08] [html.light_&]:bg-[#ffffff]">
+            {submissionStatus === "success" ? (
+              <div className="flex min-h-[420px] flex-col items-center justify-center text-center">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[#ffffff]/[0.12] text-white [html.light_&]:border-[#0f0f11]/[0.12]">
+                  <Check className="h-4 w-4" strokeWidth={2.2} />
+                </div>
+                <h2 className="mt-4 text-[17px] font-semibold tracking-[-0.02em] text-white">Message sent</h2>
+                <p className="mt-1.5 max-w-[300px] text-[13px] leading-[1.6] text-zinc-400">
+                  {serverMessage || "Thanks for writing in. We will reply to the email address you gave."}
+                </p>
+                <div className="mt-6 flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleResetForm}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-[9px] border border-[#ffffff]/[0.1] px-3.5 text-[12.5px] font-medium text-zinc-200 transition-colors hover:bg-[#ffffff]/[0.05] [html.light_&]:border-[#0f0f11]/[0.12]"
+                  >
+                    <RotateCcw className="h-3 w-3" /> Send another
+                  </button>
+                  <Link href="/" className="inline-flex h-9 items-center px-3 text-[12.5px] font-medium text-zinc-400 hover:text-white">
+                    Back to home
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} noValidate className="space-y-4">
+                {/* Honeypot field (hidden from screen, detected for bots) */}
+                <div className="hidden" aria-hidden="true">
+                  <label htmlFor="website">Website</label>
+                  <input type="text" id="website" name="website" value={formData.website} onChange={handleChange} tabIndex={-1} autoComplete="off" />
+                </div>
+
+                {submissionStatus === "error" && (
+                  <div role="alert" className="flex items-start gap-2.5 rounded-[10px] border border-[#ef4444]/25 bg-[#ef4444]/[0.08] p-3 text-[12px]">
+                    <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#f87171]" />
+                    <div>
+                      <p className="font-medium text-[#fca5a5] [html.light_&]:text-[#b91c1c]">Could not send your message</p>
+                      <p className="mt-0.5 leading-relaxed text-[#fca5a5]/80 [html.light_&]:text-[#b91c1c]/80">{serverMessage}</p>
+                    </div>
+                  </div>
+                )}
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {([
+                    ["first_name", "First name", "Jane", "given-name"],
+                    ["last_name", "Last name", "Doe", "family-name"],
+                  ] as const).map(([name, label, ph, ac]) => (
+                    <div key={name}>
+                      <label htmlFor={name} className={LABEL}>{label}</label>
+                      <input
+                        id={name}
+                        name={name}
+                        type="text"
+                        value={formData[name]}
+                        onChange={handleChange}
+                        placeholder={ph}
+                        autoComplete={ac}
+                        aria-invalid={Boolean(formErrors[name])}
+                        aria-describedby={formErrors[name] ? `${name}-error` : undefined}
+                        className={`${FIELD} h-10 ${fieldBorder(name)}`}
+                      />
+                      <Err name={name} />
+                    </div>
+                  ))}
+                </div>
+
+                <div>
+                  <label htmlFor="email" className={LABEL}>Email</label>
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    placeholder="you@example.com"
+                    autoComplete="email"
+                    aria-invalid={Boolean(formErrors.email)}
+                    aria-describedby={formErrors.email ? "email-error" : undefined}
+                    className={`${FIELD} h-10 ${fieldBorder("email")}`}
+                  />
+                  <Err name="email" />
+                </div>
+
+                <div>
+                  <label htmlFor="subject" className={LABEL}>Subject</label>
+                  <input
+                    id="subject"
+                    name="subject"
+                    type="text"
+                    value={formData.subject}
+                    onChange={handleChange}
+                    placeholder="How can we help?"
+                    aria-invalid={Boolean(formErrors.subject)}
+                    aria-describedby={formErrors.subject ? "subject-error" : undefined}
+                    className={`${FIELD} h-10 ${fieldBorder("subject")}`}
+                  />
+                  <Err name="subject" />
+                </div>
+
+                <div>
+                  <label htmlFor="message" className={LABEL}>Message</label>
+                  <textarea
+                    id="message"
+                    name="message"
+                    rows={5}
+                    value={formData.message}
+                    onChange={handleChange}
+                    placeholder="What happened, and what did you expect?"
+                    aria-invalid={Boolean(formErrors.message)}
+                    aria-describedby={formErrors.message ? "message-error" : undefined}
+                    className={`${FIELD} resize-none py-2.5 leading-[1.6] ${fieldBorder("message")}`}
+                  />
+                  <Err name="message" />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={submissionStatus === "submitting"}
+                  className="flex h-10 w-full items-center justify-center gap-2 rounded-[10px] bg-[#ffffff] text-[13.5px] font-semibold text-[#0a0a0a] transition-colors hover:bg-[#e9e9eb] disabled:opacity-60 [html.light_&]:bg-[#0f0f11] [html.light_&]:text-[#ffffff] [html.light_&]:hover:bg-[#27272a]"
+                >
+                  {submissionStatus === "submitting" ? <Loader2 className="h-4 w-4 animate-spin" /> : "Send message"}
+                </button>
+              </form>
+            )}
           </div>
         </div>
       </main>
 
-      {/* Shared Four-Column Footer */}
       <Footer />
     </div>
   );

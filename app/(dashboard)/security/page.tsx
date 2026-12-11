@@ -125,7 +125,7 @@ export default function SecurityPage() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="w-full min-w-0 space-y-4">
 
       <div className="grid gap-4">
         {/* Password Section */}

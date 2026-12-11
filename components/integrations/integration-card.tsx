@@ -31,7 +31,7 @@ const STATUS_META: Record<string, StatusTone> = {
     Icon: PlugZap,
   },
   needs_reauth: {
-    label: "Needs reconnect",
+    label: "Needs reauthorization",
     tone: "text-amber-400/90 border-amber-500/20 bg-amber-500/10",
     Icon: AlertTriangle,
   },
@@ -45,13 +45,18 @@ const STATUS_META: Record<string, StatusTone> = {
     tone: "text-amber-400/90 border-amber-500/20 bg-amber-500/10",
     Icon: Info,
   },
+  upgrade_required: {
+    label: "Upgrade required",
+    tone: "text-zinc-400 border-zinc-700 bg-zinc-800/40",
+    Icon: Info,
+  },
   coming_soon: {
     label: "Coming soon",
     tone: "text-zinc-500 border-[var(--app-border-strong)] bg-white/[0.02]",
     Icon: Clock,
   },
   available_manually: {
-    label: "Manual only",
+    label: "Manual workflow",
     tone: "text-zinc-400 border-[var(--app-border-strong)] bg-white/[0.03]",
     Icon: Info,
   },
@@ -59,7 +64,7 @@ const STATUS_META: Record<string, StatusTone> = {
 
 export const STATUS_LOOKUP = STATUS_META;
 
-const MANAGEABLE_PROVIDERS = new Set(["google_drive", "github", "google_calendar", "slack", "telegram", "notion", "calendly", "zapier", "make", "n8n"]);
+const MANAGEABLE_PROVIDERS = new Set(["google_drive", "gmail", "github", "google_calendar", "slack", "telegram", "notion", "calendly", "zapier", "make", "n8n"]);
 
 const primaryBtn =
   "h-8 px-3 inline-flex items-center justify-center gap-1.5 rounded-lg bg-white text-[12px] font-semibold text-black hover:bg-zinc-200 transition-colors disabled:opacity-60";
@@ -74,27 +79,30 @@ interface Handlers {
   onCheckHealth: (item: IntegrationItem) => void;
 }
 
-/** Hub-style tile: logo, status, name, description, footer. The whole tile opens the detail view. */
+/** Hub-style tile: logo, status, name, description. The whole tile opens the detail view. */
 export function IntegrationCard({ item, connecting, onOpen }: { item: IntegrationItem; connecting?: boolean; onOpen: (item: IntegrationItem) => void }) {
   const meta = STATUS_META[item.status] ?? STATUS_META.not_connected;
+
   return (
     <button
       type="button"
       onClick={() => onOpen(item)}
-      className="group text-left rounded-xl border border-[var(--app-border-strong)] bg-[var(--app-card)] hover:border-white/20 hover:bg-[var(--app-nested)] p-4 flex flex-col transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30"
+      className="group text-left rounded-xl border border-[var(--app-border-strong)] bg-[var(--app-card)] hover:border-white/20 hover:bg-[var(--app-nested)] p-3.5 flex flex-col justify-between transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 h-full"
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="w-6 h-6 rounded-[5px] overflow-hidden flex items-center justify-center shrink-0">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={item.logo} alt="" className="w-full h-full object-contain" />
+      <div>
+        <div className="flex items-start justify-between gap-3">
+          <div className="w-5 h-5 rounded-[4px] overflow-hidden flex items-center justify-center shrink-0">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={item.logo} alt="" className="w-full h-full object-contain" />
+          </div>
+          <span className={cn("inline-flex items-center gap-1 text-[11px] font-medium whitespace-nowrap", meta.tone.split(" ")[0])}>
+            <meta.Icon className={cn("w-3 h-3", connecting && "animate-spin")} />
+            {connecting ? "Connecting…" : meta.label}
+          </span>
         </div>
-        <span className={cn("inline-flex items-center gap-1 text-[11px] whitespace-nowrap", meta.tone.split(" ")[0])}>
-          <meta.Icon className={cn("w-3 h-3", connecting && "animate-spin")} />
-          {connecting ? "Connecting…" : meta.label}
-        </span>
+        <h3 className="mt-2.5 text-[13.5px] font-semibold text-white tracking-tight leading-5">{item.name}</h3>
+        <p className="mt-1 text-[12px] text-zinc-400 leading-[18px] line-clamp-2">{item.description}</p>
       </div>
-      <h3 className="mt-3 text-[14px] font-semibold text-white tracking-tight leading-5">{item.name}</h3>
-      <p className="mt-1 text-[12px] text-zinc-400 leading-relaxed line-clamp-2">{item.description}</p>
     </button>
   );
 }
@@ -132,6 +140,11 @@ export function IntegrationActions({ item, connecting, onConnect, onManage, onSh
         <button type="button" onClick={() => onShowSetup(item)} className={wide}>
           <Info className="w-3.5 h-3.5" />Set up
         </button>
+      )}
+      {item.status === "upgrade_required" && (
+        <a href="/subscription" className={cn(wide, "no-underline")}>
+          <Info className="w-3.5 h-3.5" />Upgrade to use {item.name}
+        </a>
       )}
       {item.status === "coming_soon" && (
         <button type="button" disabled className={cn(wide, "cursor-not-allowed bg-white/[0.06] text-zinc-500")}>

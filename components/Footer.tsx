@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { siGithub } from "simple-icons";
 
 interface FooterProps {
   showCta?: boolean;
@@ -47,8 +48,16 @@ const FOOTER_COLUMNS: FooterColumn[] = [
       { label: "X", href: "https://x.com/applivo_in", external: true },
       { label: "LinkedIn", href: "https://www.linkedin.com/company/applivo-agent/", external: true },
       { label: "Instagram", href: "https://www.instagram.com/applivo.in/", external: true },
+      { label: "GitHub", href: "https://github.com/Applivo-Agent", external: true },
     ],
   },
+];
+
+const SOCIAL = [
+  { label: "Applivo on X", href: "https://x.com/applivo_in", path: "M17.75 3h3.07l-6.71 7.67L22 21h-6.18l-4.84-6.33L5.44 21H2.37l7.18-8.2L2 3h6.34l4.37 5.78L17.75 3Zm-1.08 16.18h1.7L7.4 4.73H5.58l11.09 14.45Z" },
+  { label: "Applivo on LinkedIn", href: "https://www.linkedin.com/company/applivo-agent/", path: "M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z" },
+  { label: "Applivo on Instagram", href: "https://www.instagram.com/applivo.in/", path: "M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23C2.17 15.58 2.16 15.2 2.16 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41C8.42 2.17 8.8 2.16 12 2.16ZM12 0C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63a5.86 5.86 0 0 0-2.13 1.38A5.86 5.86 0 0 0 .63 4.14C.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.31.79.72 1.46 1.38 2.13a5.86 5.86 0 0 0 2.13 1.38c.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56a5.86 5.86 0 0 0 2.13-1.38 5.86 5.86 0 0 0 1.38-2.13c.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91a5.86 5.86 0 0 0-1.38-2.13A5.86 5.86 0 0 0 19.86.63C19.1.33 18.22.13 16.95.07 15.67.01 15.26 0 12 0Zm0 5.84a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32ZM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm6.4-11.85a1.44 1.44 0 1 0 0 2.88 1.44 1.44 0 0 0 0-2.88Z" },
+  { label: "Applivo on GitHub", href: "https://github.com/Applivo-Agent", path: siGithub.path },
 ];
 
 export function Footer({ showCta = false, className = "" }: FooterProps) {
@@ -89,16 +98,23 @@ export function Footer({ showCta = false, className = "" }: FooterProps) {
       )}
 
       {/* ── FOUR-COLUMN FOOTER & WATERMARK ──────────────────── */}
-      <footer className="site-footer relative border-t border-white/[0.06] pt-14 md:pt-18 pb-8 px-5 md:px-8 overflow-hidden">
+      <footer className="site-footer relative border-t border-white/[0.06] pt-14 md:pt-16 pb-8 px-5 md:px-8 overflow-hidden">
         <div className="max-w-[1200px] mx-auto w-full">
-          {/* Four Navigation Columns */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-10 md:gap-12 pb-14 md:pb-20">
+          {/* Brand column + link columns */}
+          <div className="grid grid-cols-2 gap-x-8 gap-y-10 pb-14 md:pb-16 lg:grid-cols-[1.5fr_repeat(4,1fr)] lg:gap-x-10">
+            <div className="col-span-2 lg:col-span-1">
+              <Link href="/" className="inline-flex items-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/40 rounded">
+                <Image src="/logo.webp" alt="" loading="eager" width={24} height={24} className="h-6 w-6 object-contain" />
+                <span className="text-[16px] font-semibold tracking-[-0.02em] text-white">Applivo</span>
+              </Link>
+              <p className="mt-4 max-w-[290px] text-[13px] leading-[1.6] text-zinc-400">
+                Apply to more internships without the retyping. You review, Applivo fills the form.
+              </p>
+            </div>
             {FOOTER_COLUMNS.map((col) => (
               <div key={col.title}>
-                <h3 className="text-[13px] font-normal text-zinc-500 mb-4">
-                  {col.title}
-                </h3>
-                <ul className="space-y-2.5">
+                <h3 className="mb-4 text-[12.5px] font-medium text-zinc-500">{col.title}</h3>
+                <ul className="space-y-3">
                   {col.links.map((link) => (
                     <li key={link.label}>
                       {link.external ? (
@@ -106,14 +122,14 @@ export function Footer({ showCta = false, className = "" }: FooterProps) {
                           href={link.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-[13px] text-zinc-200 hover:text-white transition-colors inline-block focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/40 rounded"
+                          className="inline-block rounded text-[13px] font-medium text-zinc-300 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/40"
                         >
                           {link.label}
                         </a>
                       ) : (
                         <Link
                           href={link.href}
-                          className="text-[13px] text-zinc-200 hover:text-white transition-colors inline-block focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/40 rounded"
+                          className="inline-block rounded text-[13px] font-medium text-zinc-300 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/40"
                         >
                           {link.label}
                         </Link>
@@ -125,57 +141,31 @@ export function Footer({ showCta = false, className = "" }: FooterProps) {
             ))}
           </div>
 
-          {/* Oversized Applivo Brand Watermark */}
-          <div
-            className="relative py-6 sm:py-10 md:py-14 flex items-center justify-center overflow-hidden pointer-events-none select-none"
-            aria-hidden="true"
-          >
-            <div className="flex items-center justify-center gap-4 sm:gap-6 md:gap-8 opacity-40 transition-opacity">
-              {/* Emblem Box */}
-              <div className="w-[52px] h-[52px] sm:w-[80px] sm:h-[80px] md:w-[110px] md:h-[110px] bg-gradient-to-br from-[var(--sx-bg-2a2a2a)] to-[var(--sx-bg-141414)] rounded-2xl md:rounded-3xl flex items-center justify-center border border-white/[0.08] shadow-[inset_0_2px_10px_rgba(255,255,255,0.03)]">
-                <Image
-                  src="/logo.png"
-                  alt="Applivo Logo"
-                  loading="eager"
-                  width={70}
-                  height={70}
-                  className="w-7 h-7 sm:w-11 sm:h-11 md:w-16 md:h-16 object-contain grayscale opacity-60"
-                />
-              </div>
-
-              {/* Massive Wordmark with subtle fade */}
-              <span className="footer-wordmark text-[60px] sm:text-[96px] md:text-[130px] lg:text-[160px] font-extrabold tracking-tighter leading-none text-transparent bg-clip-text bg-gradient-to-b from-white/40 via-white/20 to-white/5">
-                Applivo
-              </span>
-            </div>
+          {/* Oversized wordmark that fades into the background */}
+          <div className="pointer-events-none relative -mb-[2vw] select-none overflow-hidden" aria-hidden="true">
+            <span
+              className="footer-bigmark block text-center text-[22vw] font-medium leading-[0.92] tracking-[-0.055em] text-transparent bg-clip-text bg-[linear-gradient(to_bottom,rgba(255,255,255,0.30)_0%,rgba(255,255,255,0.12)_55%,rgba(255,255,255,0)_92%)] [html.light_&]:bg-[linear-gradient(to_bottom,rgba(24,24,27,0.20)_0%,rgba(24,24,27,0.08)_55%,rgba(24,24,27,0)_92%)] xl:text-[300px]"
+            >
+              Applivo
+            </span>
           </div>
 
-          {/* Clean Bottom Bar */}
-          <div className="border-t border-white/[0.06] pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[13px] text-zinc-400">
-            <div className="flex items-center gap-2.5">
-              <Image
-                src="/logo.png"
-                alt="Applivo"
-                loading="eager"
-                width={18}
-                height={18}
-                className="rounded object-contain opacity-80"
-              />
-              <span className="font-semibold text-zinc-300 tracking-tight">Applivo</span>
-              <span className="text-zinc-700 hidden sm:inline">·</span>
-              <span className="text-zinc-400">© 2026 Applivo. All rights reserved.</span>
-            </div>
-
-            <div className="flex items-center gap-5 text-[13px] text-zinc-300">
-              <Link href="/docs/privacy-policy" className="hover:text-white transition-colors">
-                Privacy Policy
-              </Link>
-              <Link href="/docs/terms-of-use" className="hover:text-white transition-colors">
-                Terms of Use
-              </Link>
-              <Link href="/contact" className="hover:text-white transition-colors">
-                Contact
-              </Link>
+          {/* Bottom bar: copyright left, social icons right */}
+          <div className="relative flex flex-col items-center justify-between gap-4 border-t border-white/[0.06] pt-6 sm:flex-row">
+            <p className="text-[12.5px] text-zinc-500">© 2026 Applivo. All rights reserved.</p>
+            <div className="flex items-center gap-4">
+              {SOCIAL.map((s) => (
+                <a
+                  key={s.label}
+                  href={s.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={s.label}
+                  className="rounded text-zinc-500 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/40"
+                >
+                  <svg viewBox="0 0 24 24" className="h-[17px] w-[17px]" fill="currentColor" aria-hidden="true"><path d={s.path} /></svg>
+                </a>
+              ))}
             </div>
           </div>
         </div>

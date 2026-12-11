@@ -4,15 +4,15 @@ import React, { useState, useMemo, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { 
-  Search, 
-  X, 
-  Sparkles, 
-  Send, 
-  Loader2, 
+import {
+  Search,
+  X,
+  Bot,
+  Send,
+  Loader2,
   ArrowRight,
   AlertCircle,
-  Puzzle
+  Puzzle,
 } from "lucide-react";
 import { platformApi } from "@/lib/api";
 import { toast } from "sonner";
@@ -124,8 +124,7 @@ export function IntegrationsHub() {
           <div className="max-w-2xl">
             {/* Main Section Heading */}
             <h2 className="k-h2 text-[26px] sm:text-[28px] md:text-[32px] font-semibold tracking-tight leading-[1.2]">
-              <span className="text-[var(--sx-tx-a1a1a1)] block">Job sources and the tools</span>
-              <span className="text-white font-semibold block">around your search.</span>
+              <span className="text-white">Job sources and the tools</span> <span className="text-[#77777d] [html.light_&]:text-[#a1a1aa]">around your search.</span>
             </h2>
 
             {/* Supporting Paragraph */}
@@ -343,7 +342,7 @@ export function IntegrationsHub() {
               {submitSuccess ? (
                 <div className="py-6 text-center space-y-2.5">
                   <div className="w-10 h-10 rounded-full bg-white/[0.05] border border-white/10 text-white flex items-center justify-center mx-auto">
-                    <Sparkles className="w-5 h-5 text-zinc-200" />
+                    <Bot className="w-5 h-5 text-zinc-200" />
                   </div>
                   <h4 className="text-sm font-semibold text-white">Request Received</h4>
                   <p className="text-xs text-zinc-400 max-w-xs mx-auto">

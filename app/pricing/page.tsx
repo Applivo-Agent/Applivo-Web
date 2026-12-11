@@ -1,13 +1,12 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { NavBar } from "@/components/NavBar";
 import { Footer } from "@/components/Footer";
 import { PRICING_PLANS, PRICING_FAQS } from "@/lib/pricing-data";
-import { PricingCard } from "@/components/pricing/PricingCard";
+import { PlanCard } from "@/components/ainest/Pricing";
 import { ComparisonTable } from "@/components/pricing/ComparisonTable";
 
 export default function PricingPage() {
@@ -31,9 +30,6 @@ export default function PricingPage() {
 
         {/* ─── 1. PAGE HEADER (RECORD-INSPIRED CENTERED LAYOUT) ─── */}
         <div className="text-center mb-10 sm:mb-12 md:mb-14 relative z-10 max-w-2xl mx-auto px-4">
-          <span className="text-[11px] sm:text-[11.5px] font-medium text-[var(--sx-tx-71717a)] uppercase tracking-[0.15em] block mb-3">
-            PRICING
-          </span>
           <h1 className="text-[32px] sm:text-[36px] md:text-[38px] font-semibold tracking-tight mb-3 leading-[1.2]">
             <span className="text-[var(--sx-tx-a1a1a1)] block">Pick a plan by how many</span>
             <span className="text-white font-semibold block">applications you send a day.</span>
@@ -44,9 +40,9 @@ export default function PricingPage() {
         </div>
 
         {/* ─── 2. THREE COMPACT PLAN CARDS (980px Container, Single Row on Desktop) ─── */}
-        <div className="w-full max-w-[980px] mx-auto grid grid-cols-1 md:grid-cols-3 gap-3.5 lg:gap-4 relative z-10 mb-14 sm:mb-16 items-stretch">
+        <div className="w-full max-w-[940px] mx-auto grid grid-cols-1 md:grid-cols-3 gap-3.5 lg:gap-4 relative z-10 mb-14 sm:mb-16 items-stretch">
           {PRICING_PLANS.map((plan) => (
-            <PricingCard key={plan.id} plan={plan} isLoggedIn={isLoggedIn} />
+            <PlanCard key={plan.id} plan={plan} isLoggedIn={isLoggedIn} />
           ))}
         </div>
 

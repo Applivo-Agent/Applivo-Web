@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { AlertCircle, RefreshCw, Search, ShieldCheck, X } from "lucide-react";
+import { AlertCircle, RefreshCw, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/utils";
 
 import { ExtensionCard, ExtensionPanel } from "@/components/extension-card";
 import { IntegrationCard } from "@/components/integrations/integration-card";
@@ -17,10 +18,11 @@ import { SlackConfigModal } from "@/components/integrations/slack-config-modal";
 import { TelegramConfigModal } from "@/components/integrations/telegram-config-modal";
 import { NotionConfigModal } from "@/components/integrations/notion-config-modal";
 import { CalendlyModal } from "@/components/integrations/calendly-modal";
+import { GmailModal } from "@/components/integrations/gmail-modal";
+import { safeExternalUrl } from "@/lib/url-config";
 import {
   integrationsApi,
   type IntegrationItem,
-  type IntegrationsSummary,
 } from "@/lib/api";
 
 const CALLBACK_ERRORS: Record<string, string> = {
@@ -30,16 +32,14 @@ const CALLBACK_ERRORS: Record<string, string> = {
   unsupported_provider: "That integration is not available.",
   exchange_failed: "The provider rejected the authorization. Please try again.",
   access_denied: "You declined the authorization request.",
+  provider_error: "The provider reported an error. Please try again.",
+  insufficient_scope: "A required permission was not approved, so nothing was connected. Reconnect and keep every requested permission ticked.",
 };
-
-const EXTENSION_KEYWORDS = ["extension", "internshala", "browser", "platform", "companion"];
 
 export default function ConnectPage() {
   const [items, setItems] = useState<IntegrationItem[]>([]);
-  const [summary, setSummary] = useState<IntegrationsSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [connectingId, setConnectingId] = useState<string | null>(null);
   const [manageItem, setManageItem] = useState<IntegrationItem | null>(null);
@@ -51,12 +51,8 @@ export default function ConnectPage() {
     setLoading(true);
     setLoadError(null);
     try {
-      const [listResp, summaryResp] = await Promise.all([
-        integrationsApi.list(),
-        integrationsApi.summary(),
-      ]);
+      const listResp = await integrationsApi.list();
       setItems(listResp.data ?? []);
-      setSummary(summaryResp.data ?? null);
     } catch {
       setLoadError("We could not load your connections. Please try again.");
     } finally {
@@ -91,12 +87,11 @@ export default function ConnectPage() {
     setConnectingId(item.id);
     try {
       const resp = await integrationsApi.getAuthUrl(item.id);
-      const url = resp.data?.auth_url;
-      if (!url) throw new Error("missing auth url");
+      const url = safeExternalUrl(resp.data?.auth_url);
+      if (!url) throw new Error("missing or unsafe auth url");
       window.location.href = url;
     } catch (err: unknown) {
-      const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail;
-      toast.error(detail || `Could not start authorization for ${item.name}.`);
+      toast.error(getErrorMessage(err, `Could not start authorization for ${item.name}.`));
       setConnectingId(null);
     }
   };
@@ -127,37 +122,26 @@ export default function ConnectPage() {
       setDisconnectItem(null);
       await load();
     } catch (err: unknown) {
-      const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail;
-      toast.error(detail || `Failed to disconnect ${disconnectItem.name}.`);
+      toast.error(getErrorMessage(err, `Failed to disconnect ${disconnectItem.name}.`));
     } finally {
       setIsDisconnecting(false);
     }
   };
 
-  const normalizedQuery = query.trim().toLowerCase();
-
-  const matchesQuery = useCallback(
-    (item: IntegrationItem) => {
-      if (!normalizedQuery) return true;
-      const haystack = [item.name, item.description, item.category].join(" ").toLowerCase();
-      return haystack.includes(normalizedQuery);
-    },
-    [normalizedQuery]
-  );
-
   const visibleItems = useMemo(
-    () => items.filter((item) => !item.is_browser_platform && matchesQuery(item)),
-    [items, matchesQuery]
+    () => items.filter((item) => !item.is_browser_platform),
+    [items]
   );
 
-  const showExtension = useMemo(
-    () =>
-      !normalizedQuery ||
-      EXTENSION_KEYWORDS.some((k) => k.includes(normalizedQuery) || normalizedQuery.includes(k)),
-    [normalizedQuery]
-  );
-
-  const totalVisible = visibleItems.length + (showExtension ? 1 : 0);
+  // One list, no plan split: usable connectors first, planned ones last.
+  const sortedItems = useMemo(() => {
+    const rank = (i: IntegrationItem) =>
+      i.status === "connected" ? 0
+      : i.coming_soon || i.status === "coming_soon" ? 3
+      : i.status === "available_manually" ? 2
+      : 1;
+    return [...visibleItems].sort((a, b) => rank(a) - rank(b));
+  }, [visibleItems]);
 
   const selected = selectedId ? items.find((i) => i.id === selectedId) ?? null : null;
 
@@ -184,50 +168,19 @@ export default function ConnectPage() {
         onCheckHealth={handleCheckHealth}
       />
     ) : (
-    <div className="dash-page">
-      {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div />
-        {summary && (
-          <div className="flex items-center gap-2 text-[12px] text-zinc-400 shrink-0">
-            <span>
-              <strong className="text-white">{summary.connected_count}</strong> connected
-            </span>
-            <span className="w-px h-3.5 bg-[var(--app-border-strong)]" />
-            <span className={summary.attention_count > 0 ? "text-amber-400/90" : "text-zinc-400"}>
-              {summary.attention_count > 0 ? `${summary.attention_count} need attention` : "All healthy"}
-            </span>
-          </div>
-        )}
+    <div className="dash-page w-full min-w-0 space-y-6">
+      <div>
+        <h1 className="text-[20px] font-semibold text-[var(--app-text)] tracking-tight">Connections</h1>
+        <p className="text-[13px] text-[var(--app-text-dim)] mt-1">
+          Link the tools you already use so Applivo can import your documents, track recruiter replies and send you alerts.
+        </p>
       </div>
-
-      {/* Search */}
-      <div className="flex items-center gap-2 rounded-lg border border-[var(--app-border-strong)] bg-[var(--app-card)] px-3 h-9 w-full max-w-sm">
-        <Search className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
-        <input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search connections…"
-          className="w-full bg-transparent text-[13px] text-white placeholder:text-zinc-500 focus:outline-none"
-        />
-        {query && (
-          <button
-            type="button"
-            onClick={() => setQuery("")}
-            className="text-zinc-500 hover:text-white transition-colors"
-            aria-label="Clear search"
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
-        )}
-      </div>
-
       {loading ? (
         <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
             <div
               key={i}
-              className="h-[168px] rounded-xl border border-[var(--app-border-strong)] bg-[var(--app-card)] animate-pulse"
+              className="h-[118px] rounded-xl border border-[var(--app-border-strong)] bg-[var(--app-card)] animate-pulse"
             />
           ))}
         </div>
@@ -238,29 +191,20 @@ export default function ConnectPage() {
           <button
             type="button"
             onClick={() => void load()}
-            className="h-8 px-3.5 inline-flex items-center gap-2 rounded-lg border border-[var(--app-border-strong)] bg-[var(--app-nested)] hover:bg-[var(--app-card)] text-[13px] font-medium text-white transition-colors"
+            className="h-8 px-3.5 inline-flex items-center gap-2 rounded-lg border border-[var(--app-border-strong)] bg-[var(--app-nested)] hover:bg-[var(--app-card)] text-[13px] font-medium text-white transition-colors cursor-pointer"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             Retry
           </button>
         </div>
-      ) : totalVisible === 0 ? (
-        <div className="rounded-xl border border-[var(--app-border-strong)] bg-[var(--app-card)] p-8 flex flex-col items-center gap-3 text-center">
-          <p className="text-[13px] text-zinc-400">
-            No connections match &ldquo;{query}&rdquo;.
-          </p>
-          <button
-            type="button"
-            onClick={() => setQuery("")}
-            className="h-8 px-3.5 inline-flex items-center gap-2 rounded-lg border border-[var(--app-border-strong)] bg-[var(--app-nested)] hover:bg-[var(--app-card)] text-[13px] font-medium text-white transition-colors"
-          >
-            Clear search
-          </button>
+      ) : visibleItems.length === 0 ? (
+        <div className="rounded-xl border border-[var(--app-border-strong)] bg-[var(--app-card)] p-8 text-center">
+          <p className="text-[13px] text-zinc-400">No connections available at this time.</p>
         </div>
       ) : (
-        <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {showExtension && <ExtensionCard onOpen={() => setSelectedId("__extension")} />}
-          {visibleItems.map((item) => (
+        <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 auto-rows-[118px]">
+          <ExtensionCard onOpen={() => setSelectedId("__extension")} />
+          {sortedItems.map((item) => (
             <IntegrationCard
               key={item.id}
               item={item}
@@ -273,7 +217,8 @@ export default function ConnectPage() {
 
       <p className="flex items-center gap-2 text-[11px] text-zinc-500 pt-1">
         <ShieldCheck className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
-        Access tokens are encrypted at rest (AES-256-GCM) and never exposed to your browser. You can revoke access at any time by disconnecting.
+        Access tokens are encrypted at rest (AES-256-GCM) and never exposed to your browser. You can revoke access at any time by disconnecting.{" "}
+        <a href="/communications" className="underline hover:text-white">Email &amp; Telegram preferences</a>
       </p>
     </div>
     )}
@@ -286,6 +231,9 @@ export default function ConnectPage() {
           }}
           onSuccess={load}
         />
+      )}
+      {manageItem?.id === "gmail" && (
+        <GmailModal open onOpenChange={(open) => { if (!open) setManageItem(null); }} onSuccess={load} />
       )}
       {manageItem?.id === "github" && (
         <GitHubSyncModal

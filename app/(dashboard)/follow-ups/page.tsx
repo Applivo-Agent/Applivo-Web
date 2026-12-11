@@ -21,7 +21,7 @@ export default function FollowUpsPage() {
   });
 
   return (
-    <div className="dash-page">
+    <div className="dash-page w-full min-w-0">
       <section className="rounded-xl border border-[var(--app-border-strong)] bg-[var(--app-card)] p-4">
         <header className="flex items-baseline justify-between gap-3 mb-3">
           <h2 className="text-[14px] font-medium text-white">Awaiting a response</h2>
@@ -41,7 +41,7 @@ export default function FollowUpsPage() {
             {due.map((a) => (
               <li key={a.id} className="py-3 flex items-center justify-between gap-4">
                 <div className="min-w-0">
-                  <Link href={`/applications/${a.id}`} className="text-[14px] text-white hover:underline break-words">
+                  <Link href={`/applications/detail/?id=${a.id}`} className="text-[14px] text-white hover:underline break-words">
                     {a.job_title_snapshot || a.job?.title || "Role not listed"}
                   </Link>
                   <p className="text-[12px] text-zinc-500 break-words">{a.company_snapshot || a.job?.company_name || "Company not listed"}</p>

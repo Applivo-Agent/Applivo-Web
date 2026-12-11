@@ -25,8 +25,7 @@ export function Insights() {
           INSIGHTS
         </span>
         <h2 className="text-[30px] sm:text-[34px] md:text-[36px] font-semibold tracking-tight mb-3 leading-[1.2]">
-          <span className="text-[var(--sx-tx-a1a1a1)] block">Guides for a more</span>
-          <span className="text-white font-semibold block">organised job search</span>
+          <span className="text-white">Guides for a more</span> <span className="text-[#77777d] [html.light_&]:text-[#a1a1aa]">organised job search</span>
         </h2>
         <p className="text-[14px] sm:text-[14.5px] text-[var(--sx-tx-a1a1aa)] leading-[1.6] max-w-[600px] mx-auto">
           Practical guides on organising a high-volume application search, using AI responsibly on applications and keeping track of where you stand.
@@ -35,7 +34,7 @@ export function Insights() {
 
       {/* ─── Three Image-Led Article Cards (1,120px Centered Container) ─── */}
       <div className="relative z-10 w-full max-w-[1120px] mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-4.5 lg:gap-5 items-stretch">
-        {BLOG_ARTICLES.map((article) => (
+        {BLOG_ARTICLES.slice(0, 3).map((article) => (
           <Link
             key={article.slug}
             href={`/blog/${article.slug}`}

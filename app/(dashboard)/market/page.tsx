@@ -24,7 +24,7 @@ export default function MarketPage() {
 
   if (!isPremium) {
     return (
-      <div className="dash-page">
+      <div className="dash-page w-full min-w-0">
         <div className="bg-[var(--app-card)] border border-[var(--app-border-strong)] rounded-lg p-12 text-center">
           <TrendingUp className="w-8 h-8 text-zinc-400 mx-auto mb-3" />
           <h2 className="text-[16px] font-semibold text-white mb-1.5">Premium Feature</h2>
@@ -36,7 +36,7 @@ export default function MarketPage() {
 
   if (!market) {
     return (
-      <div className="dash-page">
+      <div className="dash-page w-full min-w-0">
         <div className="bg-[var(--app-card)] border border-[var(--app-border-strong)] rounded-lg p-12 text-center">
           <p className="text-[14px] text-zinc-400">No market data available. Run the agent first to collect data.</p>
         </div>
@@ -45,7 +45,7 @@ export default function MarketPage() {
   }
 
   return (
-    <div className="dash-page">
+    <div className="dash-page w-full min-w-0">
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div className="bg-[var(--app-card)] border border-[var(--app-border-strong)] rounded-lg p-5">

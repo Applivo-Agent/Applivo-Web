@@ -7,7 +7,7 @@ import {
   Bell,
   Zap,
   Brain,
-  Sparkles,
+  Bot,
   Globe,
   Puzzle,
   Shield,
@@ -68,7 +68,7 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
       {
         id: "ai-settings",
         label: "AI Settings",
-        icon: Sparkles,
+        icon: Bot,
         description: "Inference provider models, fallback routing, and prompt generation settings.",
       },
     ],

@@ -6,7 +6,7 @@ import Link from "next/link";
 import { authApi } from "@/lib/api";
 import { Eye, EyeOff, Loader2, ArrowLeft, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
-import { AuthLayout } from "@/components/auth/AuthLayout";
+import { AuthLayout, AUTH_INPUT, AUTH_PRIMARY } from "@/components/auth/AuthLayout";
 
 export default function ResetPasswordPage() {
   const router = useRouter();
@@ -93,7 +93,7 @@ export default function ResetPasswordPage() {
               onChange={(e) => setPassword(e.target.value)}
               placeholder="New password (min. 8 characters)"
               autoComplete="new-password"
-              className="w-full h-11 px-4 pr-11 rounded-xl bg-[var(--sx-bg-19191b)] border border-[var(--sx-bd-2b2b2b)] focus:border-white/30 text-[14px] text-[var(--sx-tx-f5f5f5)] placeholder:text-[var(--sx-tx-71717a)] outline-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 transition-colors"
+              className={`${AUTH_INPUT} pr-11`}
             />
             <button
               type="button"
@@ -118,14 +118,14 @@ export default function ResetPasswordPage() {
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Confirm new password"
               autoComplete="new-password"
-              className="w-full h-11 px-4 rounded-xl bg-[var(--sx-bg-19191b)] border border-[var(--sx-bd-2b2b2b)] focus:border-white/30 text-[14px] text-[var(--sx-tx-f5f5f5)] placeholder:text-[var(--sx-tx-71717a)] outline-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 transition-colors"
+              className={AUTH_INPUT}
             />
           </div>
 
           <button
             type="submit"
             disabled={loading || !token}
-            className="w-full h-11 flex items-center justify-center gap-2 rounded-xl bg-[var(--sx-bg-f5f5f5)] hover:bg-white text-[var(--sx-tx-080808)] text-[14px] font-semibold transition-all active:scale-[0.99] disabled:opacity-50 shadow-sm"
+            className={AUTH_PRIMARY}
           >
             {loading ? (
               <Loader2 className="w-4 h-4 animate-spin" />

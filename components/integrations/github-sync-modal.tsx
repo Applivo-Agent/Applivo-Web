@@ -20,6 +20,10 @@ import {
 } from "lucide-react";
 import { integrationsApi } from "@/lib/api";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/utils";
+
+// The server accepts at most this many repositories per sync (MAX_SELECTED_REPOS in app/services/integrations/github.py).
+const MAX_REPOS = 20;
 
 interface RepositoryItem {
   name: string;
@@ -61,15 +65,15 @@ export function GitHubSyncModal({
       const resp = await integrationsApi.githubRepos();
       const list = resp.data?.repositories || [];
       setRepos(list);
-      // Auto-select up to 3 non-empty repos
-      const initial = new Set<string>();
-      list.slice(0, 3).forEach((r: RepositoryItem) => initial.add(r.name));
+      // Start from the user's saved choice; only suggest a few when they have never chosen
+      const saved: string[] = resp.data?.selected || [];
+      const initial = new Set<string>(
+        saved.filter((n) => list.some((r: RepositoryItem) => r.name === n)).slice(0, MAX_REPOS),
+      );
+      if (initial.size === 0) list.slice(0, 3).forEach((r: RepositoryItem) => initial.add(r.name));
       setSelectedRepos(initial);
     } catch (err: unknown) {
-      const msg =
-        (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail ||
-        "Failed to load GitHub repositories.";
-      toast.error(msg);
+      toast.error(getErrorMessage(err, "Failed to load GitHub repositories."));
     } finally {
       setLoading(false);
     }
@@ -79,15 +83,26 @@ export function GitHubSyncModal({
     const next = new Set(selectedRepos);
     if (next.has(name)) {
       next.delete(name);
+    } else if (next.size >= MAX_REPOS) {
+      toast.error(`You can choose up to ${MAX_REPOS} repositories. Untick one to pick another.`);
+      return;
     } else {
       next.add(name);
     }
     setSelectedRepos(next);
   };
 
+  // Keeps what is already ticked, then fills up to the limit in list order (most recently updated first).
   const selectAll = () => {
-    setSelectedRepos(new Set(repos.map((r) => r.name)));
+    const next = new Set(Array.from(selectedRepos).slice(0, MAX_REPOS));
+    for (const r of repos) {
+      if (next.size >= MAX_REPOS) break;
+      next.add(r.name);
+    }
+    setSelectedRepos(next);
+    if (repos.length > MAX_REPOS) toast.message(`Selected the first ${MAX_REPOS}. That is the most one sync can use.`);
   };
+  const atLimit = selectedRepos.size >= MAX_REPOS;
 
   const clearAll = () => {
     setSelectedRepos(new Set());
@@ -106,10 +121,7 @@ export function GitHubSyncModal({
       onSuccess?.();
       onOpenChange(false);
     } catch (err: unknown) {
-      const msg =
-        (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail ||
-        "Failed to sync GitHub projects.";
-      toast.error(msg);
+      toast.error(getErrorMessage(err, "Failed to sync GitHub projects."));
     } finally {
       setSyncing(false);
     }
@@ -139,6 +151,7 @@ export function GitHubSyncModal({
         <div className="flex items-center justify-between text-xs text-zinc-400 border-b border-zinc-800/80 pb-2.5 pt-2 shrink-0">
           <span>
             Selected <strong className="text-white">{selectedRepos.size}</strong> of {repos.length} repositories
+            <span className={atLimit ? "text-zinc-300" : "text-zinc-500"}> · up to {MAX_REPOS}</span>
           </span>
           <div className="flex items-center gap-2">
             <button
@@ -146,7 +159,7 @@ export function GitHubSyncModal({
               onClick={selectAll}
               className="text-xs text-zinc-300 hover:text-white transition-colors"
             >
-              Select all
+              {repos.length > MAX_REPOS ? `Select first ${MAX_REPOS}` : "Select all"}
             </button>
             <span className="text-zinc-600">|</span>
             <button
@@ -177,6 +190,7 @@ export function GitHubSyncModal({
           ) : (
             repos.map((repo) => {
               const isSelected = selectedRepos.has(repo.name);
+              const blocked = !isSelected && atLimit;
               return (
                 <div
                   key={repo.name}
@@ -184,8 +198,11 @@ export function GitHubSyncModal({
                   className={`p-3 rounded-lg border text-left cursor-pointer transition-all flex items-start gap-3 ${
                     isSelected
                       ? "bg-zinc-800/90 border-white/20"
+                      : blocked
+                      ? "bg-zinc-900/30 border-zinc-800/50 opacity-50"
                       : "bg-zinc-900/50 border-zinc-800/70 hover:bg-zinc-900 hover:border-zinc-700"
                   }`}
+                  aria-disabled={blocked}
                 >
                   <Checkbox
                     checked={isSelected}

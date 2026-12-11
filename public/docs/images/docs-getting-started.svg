@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="100%" height="100%">
+  <defs>
+    <pattern id="grid-dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#ffffff" fill-opacity="0.035" />
+    </pattern>
+    <linearGradient id="panel-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#141417" />
+      <stop offset="100%" stop-color="#101012" />
+    </linearGradient>
+    <linearGradient id="header-grad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#18181c" />
+      <stop offset="100%" stop-color="#121215" />
+    </linearGradient>
+    <filter id="subtle-shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity="0.4" />
+    </filter>
+  </defs>
+  <style>
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .sans { font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif; }
+  </style>
+
+  <!-- Deep near-black background -->
+  <rect width="960" height="540" fill="#09090b" />
+  <rect width="960" height="540" fill="url(#grid-dots)" />
+
+  
+  <!-- Outer Frame -->
+  <rect x="24" y="24" width="912" height="492" rx="12" fill="#0d0d10" stroke="#222226" stroke-width="1" />
+  
+  <!-- Header Bar -->
+  <rect x="24" y="24" width="912" height="50" rx="12" fill="url(#header-grad)" />
+  <path d="M 24 74 L 936 74" stroke="#222226" stroke-width="1" />
+  
+  <circle cx="48" cy="49" r="4" fill="#2e2e33" />
+  <circle cx="62" cy="49" r="4" fill="#2e2e33" />
+  <circle cx="76" cy="49" r="4" fill="#2e2e33" />
+  
+  <text x="100" y="54" class="sans" font-size="13" font-weight="600" fill="#f0f0f2">Applivo Onboarding &amp; First-Run Workflow</text>
+  <text x="836" y="54" class="mono" font-size="11" fill="#71717a">4-Stage Pipeline</text>
+
+  <!-- 4 HORIZONTAL STAGES -->
+  
+  <!-- STAGE 1 -->
+  <g transform="translate(48, 100)">
+    <rect width="194" height="388" rx="8" fill="#131316" stroke="#26262c" stroke-width="1" />
+    <circle cx="28" cy="30" r="12" fill="#18181f" stroke="#33333d" stroke-width="1" />
+    <text x="28" y="34" class="sans" font-size="11" font-weight="700" fill="#38bdf8" text-anchor="middle">1</text>
+    <text x="50" y="34" class="sans" font-size="13" font-weight="600" fill="#f0f0f2">Sign In &amp; Profile</text>
+    
+    <line x1="16" y1="56" x2="178" y2="56" stroke="#222226" stroke-width="1" />
+    
+    <!-- Step details -->
+    <text x="20" y="80" class="sans" font-size="11" font-weight="600" fill="#71717a">AUTHENTICATION</text>
+    <rect x="18" y="90" width="158" height="48" rx="5" fill="#17171b" stroke="#242428" stroke-width="1" />
+    <text x="28" y="110" class="sans" font-size="11" font-weight="500" fill="#f0f0f2">Google OAuth / Email</text>
+    <text x="28" y="126" class="mono" font-size="9.5" fill="#8e8e96">JWT session created</text>
+
+    <text x="20" y="160" class="sans" font-size="11" font-weight="600" fill="#71717a">ROLE TARGETS</text>
+    <rect x="18" y="170" width="158" height="90" rx="5" fill="#17171b" stroke="#242428" stroke-width="1" />
+    <text x="28" y="190" class="sans" font-size="11" fill="#8e8e96">Target Titles:</text>
+    <rect x="28" y="198" width="138" height="18" rx="3" fill="#1f1f26" />
+    <text x="34" y="210" class="sans" font-size="9.5" fill="#f0f0f2">Frontend / Fullstack</text>
+    <text x="28" y="234" class="sans" font-size="10.5" fill="#8e8e96">Min Salary: ₹6,00,000</text>
+    <text x="28" y="249" class="sans" font-size="10.5" fill="#8e8e96">Locations: Bangalore, Remote</text>
+
+    <text x="20" y="282" class="sans" font-size="11" font-weight="600" fill="#71717a">DAILY QUOTA</text>
+    <rect x="18" y="292" width="158" height="74" rx="5" fill="#17171b" stroke="#242428" stroke-width="1" />
+    <text x="28" y="312" class="sans" font-size="11.5" font-weight="600" fill="#10b981">Pro: 100 runs / day</text>
+    <text x="28" y="328" class="sans" font-size="10" fill="#8e8e96">Midnight UTC reset</text>
+    <rect x="28" y="338" width="138" height="18" rx="3" fill="#1f1f26" />
+    <text x="97" y="350" class="sans" font-size="9.5" fill="#8e8e96" text-anchor="middle">Starter: 50 | Elite: 150</text>
+  </g>
+
+  <!-- ARROW 1 -> 2 -->
+  <path d="M 248 290 L 264 290" stroke="#3b3b44" stroke-width="1.5" />
+  <polygon points="266,290 260,286 260,294" fill="#3b3b44" />
+
+  <!-- STAGE 2 -->
+  <g transform="translate(270, 100)">
+    <rect width="194" height="388" rx="8" fill="#131316" stroke="#26262c" stroke-width="1" />
+    <circle cx="28" cy="30" r="12" fill="#18181f" stroke="#33333d" stroke-width="1" />
+    <text x="28" y="34" class="sans" font-size="11" font-weight="700" fill="#a855f7" text-anchor="middle">2</text>
+    <text x="50" y="34" class="sans" font-size="13" font-weight="600" fill="#f0f0f2">Upload Resume</text>
+    
+    <line x1="16" y1="56" x2="178" y2="56" stroke="#222226" stroke-width="1" />
+
+    <text x="20" y="80" class="sans" font-size="11" font-weight="600" fill="#71717a">RESUME PARSING</text>
+    <rect x="18" y="90" width="158" height="84" rx="5" fill="#17171b" stroke="#242428" stroke-width="1" />
+    <text x="28" y="110" class="sans" font-size="11" font-weight="500" fill="#f0f0f2">PDF / DOCX Ingestion</text>
+    <text x="28" y="126" class="sans" font-size="10" fill="#8e8e96">PyPDF2 + NLP extraction</text>
+    <rect x="28" y="136" width="138" height="26" rx="3" fill="#10b981" fill-opacity="0.1" />
+    <text x="97" y="152" class="mono" font-size="10" fill="#10b981" text-anchor="middle">38 Skills Identified</text>
+
+    <text x="20" y="196" class="sans" font-size="11" font-weight="600" fill="#71717a">LATEX TAILORING</text>
+    <rect x="18" y="206" width="158" height="74" rx="5" fill="#17171b" stroke="#242428" stroke-width="1" />
+    <text x="28" y="226" class="sans" font-size="11" font-weight="500" fill="#f0f0f2">Dynamic Templates</text>
+    <text x="28" y="242" class="sans" font-size="10" fill="#8e8e96">Modern / Technical style</text>
+    <text x="28" y="258" class="mono" font-size="9.5" fill="#a855f7">Overleaf sync support</text>
+
+    <text x="20" y="302" class="sans" font-size="11" font-weight="600" fill="#71717a">MATCH EMBEDDINGS</text>
+    <rect x="18" y="312" width="158" height="54" rx="5" fill="#17171b" stroke="#242428" stroke-width="1" />
+    <text x="28" y="332" class="mono" font-size="10.5" fill="#38bdf8">pgvector (1536-dim)</text>
+    <text x="28" y="348" class="sans" font-size="10" fill="#8e8e96">Ready for 40-30-30 scoring</text>
+  </g>
+
+  <!-- ARROW 2 -> 3 -->
+  <path d="M 470 290 L 486 290" stroke="#3b3b44" stroke-width="1.5" />
+  <polygon points="488,290 482,286 482,294" fill="#3b3b44" />
+
+  <!-- STAGE 3 -->
+  <g transform="translate(492, 100)">
+    <rect width="194" height="388" rx="8" fill="#131316" stroke="#26262c" stroke-width="1" />
+    <circle cx="28" cy="30" r="12" fill="#18181f" stroke="#33333d" stroke-width="1" />
+    <text x="28" y="34" class="sans" font-size="11" font-weight="700" fill="#f59e0b" text-anchor="middle">3</text>
+    <text x="50" y="34" class="sans" font-size="13" font-weight="600" fill="#f0f0f2">Extension Pairing</text>
+    
+    <line x1="16" y1="56" x2="178" y2="56" stroke="#222226" stroke-width="1" />
+
+    <text x="20" y="80" class="sans" font-size="11" font-weight="600" fill="#71717a">CHROME EXTENSION</text>
+    <rect x="18" y="90" width="158" height="84" rx="5" fill="#17171b" stroke="#242428" stroke-width="1" />
+    <text x="28" y="110" class="sans" font-size="11" font-weight="500" fill="#f0f0f2">Install MV3 Extension</text>
+    <text x="28" y="126" class="sans" font-size="10" fill="#8e8e96">From Chrome Web Store</text>
+    <rect x="28" y="136" width="138" height="26" rx="3" fill="#181820" />
+    <text x="97" y="152" class="mono" font-size="10" fill="#f59e0b" text-anchor="middle">Applivo Companion</text>
+
+    <text x="20" y="196" class="sans" font-size="11" font-weight="600" fill="#71717a">SECURE HANDSHAKE</text>
+    <rect x="18" y="206" width="158" height="80" rx="5" fill="#17171b" stroke="#242428" stroke-width="1" />
+    <text x="28" y="226" class="sans" font-size="10.5" fill="#8e8e96">Enter 6-digit Code:</text>
+    <rect x="28" y="234" width="138" height="24" rx="3" fill="#101014" stroke="#33333d" stroke-width="1" />
+    <text x="97" y="250" class="mono" font-size="12" font-weight="700" fill="#f0f0f2" letter-spacing="3" text-anchor="middle">8 4 9 2 0 1</text>
+    <text x="28" y="272" class="sans" font-size="9.5" fill="#10b981">✔ PKCE Token Exchanged</text>
+
+    <text x="20" y="308" class="sans" font-size="11" font-weight="600" fill="#71717a">PORTAL SESSION</text>
+    <rect x="18" y="318" width="158" height="48" rx="5" fill="#17171b" stroke="#242428" stroke-width="1" />
+    <text x="28" y="338" class="sans" font-size="11" fill="#f0f0f2">Internshala logged in</text>
+    <text x="28" y="352" class="sans" font-size="9.5" fill="#10b981">Session cookie detected</text>
+  </g>
+
+  <!-- ARROW 3 -> 4 -->
+  <path d="M 692 290 L 708 290" stroke="#3b3b44" stroke-width="1.5" />
+  <polygon points="710,290 704,286 704,294" fill="#3b3b44" />
+
+  <!-- STAGE 4 -->
+  <g transform="translate(714, 100)">
+    <rect width="194" height="388" rx="8" fill="#131316" stroke="#26262c" stroke-width="1" />
+    <circle cx="28" cy="30" r="12" fill="#18181f" stroke="#33333d" stroke-width="1" />
+    <text x="28" y="34" class="sans" font-size="11" font-weight="700" fill="#10b981" text-anchor="middle">4</text>
+    <text x="50" y="34" class="sans" font-size="13" font-weight="600" fill="#f0f0f2">Launch First Run</text>
+    
+    <line x1="16" y1="56" x2="178" y2="56" stroke="#222226" stroke-width="1" />
+
+    <text x="20" y="80" class="sans" font-size="11" font-weight="600" fill="#71717a">MATCH THRESHOLD</text>
+    <rect x="18" y="90" width="158" height="64" rx="5" fill="#17171b" stroke="#242428" stroke-width="1" />
+    <text x="28" y="110" class="sans" font-size="11" fill="#8e8e96">Filter threshold:</text>
+    <rect x="28" y="118" width="138" height="24" rx="3" fill="#10b981" fill-opacity="0.1" />
+    <text x="97" y="134" class="sans" font-size="11" font-weight="600" fill="#10b981" text-anchor="middle">Score ≥ 70% Match</text>
+
+    <text x="20" y="176" class="sans" font-size="11" font-weight="600" fill="#71717a">RUN EXECUTION</text>
+    <rect x="18" y="186" width="158" height="96" rx="5" fill="#17171b" stroke="#242428" stroke-width="1" />
+    <rect x="28" y="196" width="138" height="26" rx="4" fill="#38bdf8" fill-opacity="0.15" stroke="#38bdf8" stroke-width="1" />
+    <text x="97" y="213" class="sans" font-size="11" font-weight="600" fill="#38bdf8" text-anchor="middle">▶ Start Queue Run</text>
+    <text x="28" y="240" class="sans" font-size="10.5" fill="#8e8e96">• Single bg tab created</text>
+    <text x="28" y="256" class="sans" font-size="10.5" fill="#8e8e96">• AI answers pre-filled</text>
+    <text x="28" y="272" class="sans" font-size="10.5" fill="#8e8e96">• Resume attached</text>
+
+    <text x="20" y="304" class="sans" font-size="11" font-weight="600" fill="#71717a">LIVE STATUS</text>
+    <rect x="18" y="314" width="158" height="52" rx="5" fill="#17171b" stroke="#242428" stroke-width="1" />
+    <circle cx="32" cy="336" r="3" fill="#10b981" />
+    <text x="42" y="340" class="sans" font-size="11" font-weight="500" fill="#10b981">Submitted: 1/1</text>
+    <text x="28" y="356" class="sans" font-size="9.5" fill="#8e8e96">Tracking in dashboard</text>
+  </g>
+
+</svg>

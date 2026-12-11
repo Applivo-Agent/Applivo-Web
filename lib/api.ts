@@ -1,9 +1,10 @@
 import axios from "axios";
 import { nextQuery, safeNext } from "./safe-redirect";
 
-export const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL ||
-  (process.env.NODE_ENV === "production" ? "" : "http://localhost:8000");
+import { resolveApiBase } from "./url-config";
+
+// One rule for every call: NEXT_PUBLIC_API_URL (without "/api"); empty in production = same origin.
+export const API_BASE = resolveApiBase({ NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL, NODE_ENV: process.env.NODE_ENV });
 
 export const api = axios.create({
   baseURL: `${API_BASE}/api`,
@@ -50,9 +51,9 @@ api.interceptors.response.use(
 // ─── Auth ─────────────────────────────────────────────────────────────────
 export const authApi = {
   // Signup
-  registerInitiate: (data: { email: string; password: string; full_name: string }) =>
+  registerInitiate: (data: { email: string; password: string; full_name: string; referral_code?: string }) =>
     api.post("/auth/register/initiate", data),
-  registerVerify: (data: { email: string; otp: string; purpose: "register"; password?: string; full_name?: string }, userData: Record<string, unknown>) =>
+  registerVerify: (data: { email: string; otp: string; purpose: "register"; password?: string; full_name?: string; referral_code?: string }, userData?: Record<string, unknown>) =>
     api.post("/auth/register/verify", { ...data, ...userData }),
 
   // Login
@@ -65,8 +66,8 @@ export const authApi = {
   resendOtp: (email: string, purpose: "register" | "login") =>
     api.post("/auth/otp/resend", null, { params: { email, purpose } }),
 
-  googleLogin: (id_token: string) =>
-    api.post("/auth/google", { id_token }),
+  googleLogin: (id_token: string, referral_code?: string) =>
+    api.post("/auth/google", { id_token, referral_code }),
   me: () => api.get("/auth/me"),
   status: () => api.get("/auth/status"),
   forgotPassword: (email: string) => api.post("/auth/forgot-password", { email }),
@@ -89,6 +90,9 @@ export const profileApi = {
   listSkills: () => api.get("/profile/skills"),
   addSkill: (data: Record<string, unknown>) => api.post("/profile/skills", data),
   deleteSkill: (id: string) => api.delete(`/profile/skills/${id}`),
+  suggestSkills: (q: string, category?: string) =>
+    api.get("/profile/skills/suggest", { params: { q, category } }),
+  getSkillTaxonomy: () => api.get("/profile/skills/taxonomy"),
 };
 
 // ─── Onboarding ───────────────────────────────────────────────────────────
@@ -96,6 +100,8 @@ export const onboardingApi = {
   status: () => api.get("/v1/onboarding/status"),
   complete: (step: string, data: Record<string, unknown>) =>
     api.post(`/v1/onboarding/${step}`, data),
+  finish: () => api.post("/v1/onboarding/complete"),
+  resendWelcomeEmail: () => api.post("/v1/onboarding/resend-welcome-email"),
   parseResume: (formData: FormData) =>
     api.post("/v1/onboarding/resume/parse", formData, {
       headers: { "Content-Type": "multipart/form-data" },
@@ -112,7 +118,9 @@ export const jobsApi = {
   get: (id: string) => api.get(`/jobs/${id}`),
   analyze: (id: string) => api.post(`/jobs/${id}/analyze`),
   skip: (id: string) => api.post(`/jobs/${id}/skip`),
-  scrape: () => api.post("/jobs/scrape"),
+  scrape: (source?: string) =>
+    api.post("/jobs/scrape", null, { params: source ? { source } : undefined }),
+  sources: () => api.get("/jobs/sources"),
   exportCsv: (params?: Record<string, unknown>) =>
     api.get("/jobs/export-csv", { params, responseType: "blob" }),
   backfillDescriptions: (params?: { limit?: number; force?: boolean; source?: string }) =>
@@ -204,6 +212,15 @@ export const analyticsApi = {
   },
 };
 
+export interface ConversationSummary {
+  id: string;
+  title: string;
+  message_count: number;
+  has_summary: boolean;
+  updated_at: string | null;
+  created_at: string | null;
+}
+
 // ─── Chat ─────────────────────────────────────────────────────────────────
 export const chatApi = {
   // History is kept and loaded server-side per conversation; the client only sends the new message.
@@ -213,8 +230,10 @@ export const chatApi = {
   history: (limit = 50, conversationId?: string) =>
     api.get(`/chat/history?limit=${limit}${conversationId ? `&conversation_id=${conversationId}` : ""}`),
   clearHistory: () => api.delete("/chat/history"),
-  conversations: (limit = 30) => api.get(`/chat/conversations?limit=${limit}`),
-  newConversation: () => api.post("/chat/conversations"),
+  conversations: (limit = 50) => api.get<ConversationSummary[]>(`/chat/conversations?limit=${limit}`),
+  newConversation: () => api.post<ConversationSummary>("/chat/conversations"),
+  renameConversation: (id: string, title: string) =>
+    api.patch<ConversationSummary>(`/chat/conversations/${id}`, { title }),
   deleteConversation: (id: string) => api.delete(`/chat/conversations/${id}`),
 };
 
@@ -229,9 +248,15 @@ export const subscriptionsApi = {
 export const paymentsApi = {
   createOrder: (data: { plan: string }) => api.post("/payments/create-order", data),
   verify: (data: Record<string, string>) => api.post("/payments/verify", data),
+  verifySubscription: (data: {
+    razorpay_subscription_id: string;
+    razorpay_payment_id: string;
+    razorpay_signature: string;
+  }) => api.post("/payments/verify-subscription", data),
+  syncSubscription: () => api.post("/payments/sync-subscription"),
   history: () => api.get("/payments/history"),
-  downloadInvoice: (paymentId: string) =>
-    api.get(`/payments/${encodeURIComponent(paymentId)}/invoice`, { responseType: "blob" }),
+  downloadInvoice: (paymentId: string, view = false) =>
+    api.get(`/payments/${encodeURIComponent(paymentId)}/invoice${view ? "?view=true" : ""}`, { responseType: "blob" }),
   startTrialWithAutopay: (data: { plan: string }) =>
     api.post("/payments/start-trial-with-autopay", data),
   getAutopayManageUrl: () => api.get("/payments/autopay-manage-url"),
@@ -415,7 +440,27 @@ export const extApi = {
   cancelRun: (id: string) => api.post<ExtRun>(`/ext/runs/${id}/cancel`),
   listTokens: () => api.get<{ tokens: { id: string; label: string; created_at: string; last_seen_at: string | null; expires_at: string; revoked: boolean }[] }>("/ext/tokens"),
   revokeToken: (id: string) => api.delete(`/ext/tokens/${id}`),
+  getSettings: () => api.get<ExtSettingsView>("/ext/settings"),
+  updateSettings: (patch: Partial<Omit<ExtSettings, "platforms">> & { platforms?: Record<string, boolean> }) =>
+    api.put<{ settings: ExtSettings }>("/ext/settings", patch),
+  resetSettings: () => api.post<{ settings: ExtSettings }>("/ext/settings/reset"),
 };
+
+export interface ExtSettings {
+  assistant_enabled: boolean;
+  track_applications: boolean;
+  platforms: Record<string, boolean>;
+}
+
+/** Everything the Extension Settings page shows; all of it comes from the server. */
+export interface ExtSettingsView {
+  settings: ExtSettings;
+  platforms: { id: string; name: string; verification: "sample_pages" }[];
+  connection: { connected: boolean; devices: number; last_seen_at: string | null };
+  entitlement: { entitled: boolean; reason: string; plan: string | null; ends_at: string | null; renewal_cancelled: boolean };
+  plans_url: string;
+  last_tracked_at: string | null;
+}
 
 export interface ContactPayload {
   first_name: string;
@@ -440,8 +485,11 @@ export interface IntegrationItem {
   logo: string;
   description: string;
   capabilities: string[];
-  status: "connected" | "not_connected" | "setup_required" | "coming_soon" | "needs_reauth" | "error" | "available_manually";
+  status: "connected" | "not_connected" | "setup_required" | "coming_soon" | "needs_reauth" | "error" | "available_manually" | "upgrade_required";
   status_message?: string;
+  tier?: "starter" | "pro" | "coming_soon";
+  tier_label?: string;
+  coming_soon?: boolean;
   account_identifier?: string;
   account_email?: string;
   account_name?: string;
@@ -470,9 +518,16 @@ export const integrationsApi = {
   getAuthUrl: (provider: string) => api.get<{ auth_url: string; provider: string }>(`/integrations/${provider}/auth-url`),
   disconnect: (provider: string) => api.post<{ success: boolean; provider: string; message: string }>(`/integrations/${provider}/disconnect`),
   checkHealth: (provider: string) => api.get<{ provider: string; status: string; healthy: boolean }>(`/integrations/${provider}/health`),
+  gmailScan: (days = 14) =>
+    api.get<{ suggestions: { message_id: string; from_name: string; from_domain: string | null; subject: string; snippet: string; classification: string | null; application: { id: string; company: string; title: string; status: string } | null; can_apply: boolean }[]; note: string }>("/integrations/gmail/scan", { params: { days } }),
+  gmailApply: (data: { application_id: string; classification: string; message_id: string }) =>
+    api.post<{ success: boolean; status: string }>("/integrations/gmail/apply", data),
+  driveFiles: (page_token?: string) =>
+    api.get<{ files: { id: string; name: string; mime_type: string; size: number | null; modified_at: string | null; importable: boolean }[]; next_page_token: string | null }>(
+      "/integrations/google_drive/files", { params: page_token ? { page_token } : undefined }),
   driveImport: (data: { file_id: string; name?: string }) => api.post("/integrations/google_drive/import", data),
   driveExport: (data: { doc_type: "resume" | "cover_letter"; doc_id: string }) => api.post("/integrations/google_drive/export", data),
-  githubRepos: () => api.get<{ repositories: { name: string; full_name: string; description: string; html_url: string; language: string; stargazers_count: number; forks_count: number; topics: string[]; updated_at: string }[] }>("/integrations/github/repos"),
+  githubRepos: () => api.get<{ selected?: string[]; repositories: { name: string; full_name: string; description: string; html_url: string; language: string; stargazers_count: number; forks_count: number; topics: string[]; updated_at: string }[] }>("/integrations/github/repos"),
   githubSync: (selected_repos: string[]) => api.post("/integrations/github/sync-projects", { selected_repos }),
   createCalendarEvent: (data: { title: string; start_time: string; duration_minutes?: number; description?: string; meeting_link?: string; user_timezone?: string }) =>
     api.post("/integrations/google_calendar/events", data),
@@ -495,12 +550,13 @@ export const integrationsApi = {
   // Telegram
   telegramGenerateLinkCode: () =>
     api.post<{
-      code: string;
       expires_in: number;
       deep_link: string;
       bot_username: string;
       instructions?: string;
     }>("/integrations/telegram/link-code"),
+  telegramStatus: () =>
+    api.get<{ configured: boolean; linked: boolean; blocked: boolean; username: string | null }>("/integrations/telegram/status"),
   telegramUnlink: () => api.delete<{ success: boolean; message: string }>("/integrations/telegram/unlink"),
 
   // Calendly
@@ -573,3 +629,128 @@ export const integrationsApi = {
   getSupportedWebhookEvents: () => api.get<{ events: string[] }>("/integrations/webhook-endpoints/supported-events"),
 };
 
+
+
+// ─── Communications (user preferences + admin center) ─────────────────────
+export type CommCategory = "announcement" | "newsletter" | "promo" | "service_notice";
+export const commsApi = {
+  getPreferences: () =>
+    api.get<{ preferences: Record<CommCategory, { email: boolean; telegram: boolean }>; categories: CommCategory[]; telegram_linked: boolean; note: string }>("/comms/preferences"),
+  updatePreferences: (preferences: Partial<Record<CommCategory, { email?: boolean; telegram?: boolean }>>) =>
+    api.put("/comms/preferences", { preferences }),
+};
+
+export interface AdminCampaign {
+  id: string; category: CommCategory; title: string; subject: string; body_text: string; channels: string[];
+  audience_filter: { plans: string[]; verified_only: boolean }; status: string;
+  previewed_counts: { email: number; telegram: number; total_messages: number; matching_users: number } | null;
+  created_at: string | null; confirmed_at: string | null; completed_at: string | null;
+}
+export const adminCommsApi = {
+  status: () => api.get<{ environment: string; email_provider: string; bulk_send_enabled: boolean; dev_allowlist_only: boolean; telegram_ready: boolean; config_issues: string[] }>("/admin/comms/status"),
+  list: () => api.get<AdminCampaign[]>("/admin/comms/campaigns"),
+  get: (id: string) => api.get<AdminCampaign & { progress: Record<string, unknown> }>(`/admin/comms/campaigns/${id}`),
+  create: (data: { category: CommCategory; title: string; subject: string; body_text: string; channels: string[]; audience_filter: { plans: string[]; verified_only: boolean } }) =>
+    api.post<AdminCampaign>("/admin/comms/campaigns", data),
+  patch: (id: string, data: Partial<{ title: string; subject: string; body_text: string; channels: string[]; category: CommCategory }>) =>
+    api.patch<AdminCampaign>(`/admin/comms/campaigns/${id}`, data),
+  preview: (id: string) =>
+    api.post<{ counts: Record<string, unknown> & { total_messages: number; email: number; telegram: number }; confirm_hash: string; rendered: { subject: string; html: string; text: string }; bulk_send_enabled: boolean; environment: string; dev_allowlist_only: boolean }>(`/admin/comms/campaigns/${id}/preview`),
+  testSend: (id: string) => api.post(`/admin/comms/campaigns/${id}/test-send`),
+  confirm: (id: string, confirm_hash: string) => api.post(`/admin/comms/campaigns/${id}/confirm`, { confirm_hash }),
+  cancel: (id: string) => api.post(`/admin/comms/campaigns/${id}/cancel`),
+  retry: (id: string) => api.post<{ requeued: number }>(`/admin/comms/campaigns/${id}/retry`),
+  progress: (id: string) => api.get<{ status: string; total: number; done: number; by_channel: Record<string, Record<string, number>>; failures: { recipient_id: string; channel: string; status: string; error: string | null }[]; note: string }>(`/admin/comms/campaigns/${id}/progress`),
+};
+
+// ─── Referral & Earn System ───────────────────────────────────────────────
+export interface ReferralOverview {
+  is_eligible: boolean;
+  eligibility_reason: string;
+  current_plan: string | null;
+  referral_code: string | null;
+  referral_link: string | null;
+  metrics: {
+    total_referrals: number;
+    paid_conversions: number;
+    pending_rewards: number;
+    approved_rewards: number;
+    paid_rewards: number;
+    rejected_rewards: number;
+    total_earned_inr: number;
+    pending_review_amount_inr?: number;
+    approved_amount_inr?: number;
+    paid_amount_inr?: number;
+    pending_payout_inr: number;
+  };
+  payout_profile: {
+    payout_type: "upi" | "bank";
+    upi_id: string | null;
+    account_holder_name: string | null;
+    account_number: string | null;
+    ifsc_code: string | null;
+    bank_name: string | null;
+  } | null;
+}
+
+export interface ReferralActivity {
+  id: string;
+  referred_name: string;
+  referral_code: string;
+  registered_at: string;
+  converted_at: string | null;
+  status: "registered" | "pending_review" | "approved" | "paid" | "rejected" | "reversed";
+  plan: string | null;
+  reward_amount_inr: number | null;
+  payout_reference: string | null;
+  paid_at: string | null;
+  rejection_reason: string | null;
+}
+
+export const referralsApi = {
+  validate: (code: string) =>
+    api.get<{ valid: boolean; code?: string; referrer_name?: string; reason?: string }>(`/referrals/validate?code=${encodeURIComponent(code)}`),
+  getOverview: () => api.get<ReferralOverview>("/referrals/overview"),
+  generateCode: () => api.post<{ success: boolean; code: string; link: string }>("/referrals/code"),
+  getActivity: () => api.get<ReferralActivity[]>("/referrals/activity"),
+  getPayoutProfile: () => api.get<{ configured: boolean; profile: any }>("/referrals/payout-profile"),
+  savePayoutProfile: (data: {
+    payout_type: string;
+    upi_id?: string;
+    account_holder_name?: string;
+    account_number?: string;
+    ifsc_code?: string;
+    bank_name?: string;
+  }) => api.post<{ success: boolean; message: string; payout_type: string }>("/referrals/payout-profile", data),
+};
+
+export const adminReferralsApi = {
+  getOverview: () =>
+    api.get<{
+      total_referrals: number;
+      total_rewards: number;
+      pending_count: number;
+      pending_amount_inr: number;
+      approved_count: number;
+      approved_amount_inr: number;
+      paid_count: number;
+      paid_amount_inr: number;
+      rejected_count: number;
+      reversed_count: number;
+    }>("/admin/referrals/overview"),
+  listRewards: (params?: { status?: string; search?: string; page?: number; page_size?: number }) =>
+    api.get<{ items: any[]; total: number; page: number; page_size: number }>("/admin/referrals", { params }),
+  getReward: (id: string) => api.get<any>(`/admin/referrals/${id}`),
+  approveReward: (id: string) =>
+    api.post<{ success: boolean; message: string; reward_id: string; status: string }>(`/admin/referrals/${id}/approve`),
+  rejectReward: (id: string, data: { reason: string; notes?: string }) =>
+    api.post<{ success: boolean; message: string; reward_id: string; status: string; rejection_reason: string }>(
+      `/admin/referrals/${id}/reject`,
+      data
+    ),
+  markPaid: (id: string, data: { payment_reference: string; payout_method?: string; notes?: string }) =>
+    api.post<{ success: boolean; message: string; reward_id: string; status: string; payout_reference: string; paid_at: string }>(
+      `/admin/referrals/${id}/mark-paid`,
+      data
+    ),
+};

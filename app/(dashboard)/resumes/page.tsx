@@ -1,266 +1,662 @@
 "use client";
-import { useState } from "react";
+
+import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { resumesApi } from "@/lib/api";
 import { useSubscription } from "@/lib/subscription";
-import { cn, formatDate } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-import { motion } from "framer-motion";
-import { useDropzone } from "react-dropzone";
-import { FileText, Upload, Plus, Download, Eye, Star, Trash2, Check, ChevronDown, Lock , Loader2} from "lucide-react";
-import Link from "next/link";
-import axios from "axios";
+import {
+  Bookmark,
+  SlidersHorizontal,
+  ListFilter,
+  Palette,
+  ChevronDown,
+  ChevronRight,
+  Upload,
+  Plus,
+  FileText,
+  Check,
+} from "lucide-react";
+import { HeroBanner } from "@/components/resumes/hero-banner";
+import { TemplateCard, TemplateItem } from "@/components/resumes/template-card";
+import { UploadedResumeCard, UserResumeItem } from "@/components/resumes/uploaded-resume-card";
+import { ResumeUploadModal } from "@/components/resumes/resume-upload-modal";
+import { TemplatePreviewModal } from "@/components/resumes/template-preview-modal";
+import { ResumeCustomizeModal } from "@/components/resumes/resume-customize-modal";
+
+// ── Forma Template Catalog Mapped to Backend LaTeX Templates ────────────────
+const TEMPLATE_CATALOG: TemplateItem[] = [
+  // ── Freshly Published ──
+  {
+    id: "default",
+    name: "default",
+    displayName: "Bold Accent Resume",
+    creator: "Gary Stewart",
+    publishedText: "Published today",
+    style: "modern",
+    industry: "product",
+    isPopular: true,
+    isAtsFriendly: true,
+    description: "Modern layout with a bold left accent column, ideal for product, design, and growth roles.",
+  },
+  {
+    id: "resume_professional",
+    name: "resume_professional",
+    displayName: "Classic Professional CV",
+    creator: "Gary Stewart",
+    publishedText: "Published today",
+    style: "professional",
+    industry: "finance",
+    isAtsFriendly: true,
+    description: "Refined two-column corporate structure optimized for executive, corporate, and finance positions.",
+  },
+  {
+    id: "resume_puneet",
+    name: "resume_puneet",
+    displayName: "Modern Personal Profile",
+    creator: "Gary Stewart",
+    publishedText: "Published today",
+    style: "modern",
+    industry: "software",
+    isPopular: true,
+    isAtsFriendly: true,
+    description: "Sleek contemporary layout with a strong personal branding focus and clean section dividers.",
+  },
+  {
+    id: "resume_executive",
+    name: "resume_executive",
+    displayName: "Minimal Executive Resume",
+    creator: "Maria Pearl",
+    publishedText: "Published yesterday",
+    style: "minimal",
+    industry: "executive",
+    isAtsFriendly: true,
+    description: "Ultra-clean minimalist document with structured bullet points and high-density readability.",
+  },
+
+  // ── AI-Generated Templates ──
+  {
+    id: "resume_iiit",
+    name: "resume_iiit",
+    displayName: "Clean Starter Resume",
+    creator: "Thomas Luke",
+    publishedText: "Updated this week",
+    style: "academic",
+    industry: "software",
+    isAiGenerated: true,
+    isAtsFriendly: true,
+    description: "Balanced, structured layout designed for early-career engineers and new graduates.",
+  },
+  {
+    id: "resume_harshibar",
+    name: "resume_harshibar",
+    displayName: "Editorial Style CV",
+    creator: "Mark Moore",
+    publishedText: "Updated this week",
+    style: "editorial",
+    industry: "marketing",
+    isAiGenerated: true,
+    description: "High-contrast editorial typography with academic publication, teaching, and research sections.",
+  },
+  {
+    id: "resume_mteck",
+    name: "resume_mteck",
+    displayName: "Structured Career Resume",
+    creator: "Alex Williams",
+    publishedText: "Updated this week",
+    style: "professional",
+    industry: "software",
+    isAiGenerated: true,
+    isAtsFriendly: true,
+    description: "Comprehensive engineering resume template with distinct skill matrices and project timelines.",
+  },
+  {
+    id: "resume_academic",
+    name: "resume_academic",
+    displayName: "Structured Skills Resume",
+    creator: "Jerry Hernandez",
+    publishedText: "Updated this week",
+    style: "modern",
+    industry: "marketing",
+    isAiGenerated: true,
+    isPopular: true,
+    description: "Refined banner header with structured portfolio and skill highlight sections.",
+  },
+];
 
 export default function ResumesPage() {
   const qc = useQueryClient();
   const { isPro, isPremium } = useSubscription();
-  
-  const downloadResume = async (id: string, filename: string) => {
+
+  // Queries
+  const { data: resumes, isLoading: resumesLoading } = useQuery({
+    queryKey: ["resumes"],
+    queryFn: () => resumesApi.list().then((r) => r.data),
+  });
+
+  const { data: templatesResp, isLoading: templatesLoading } = useQuery({
+    queryKey: ["latex-templates"],
+    queryFn: () => resumesApi.getLatexTemplates().then((r) => r.data),
+  });
+
+  // Mutations
+  const uploadMut = useMutation({
+    mutationFn: (file: File) => {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("name", file.name.replace(/\.pdf$/i, ""));
+      return resumesApi.upload(fd);
+    },
+    onSuccess: () => {
+      toast.success("Resume uploaded successfully!");
+      qc.invalidateQueries({ queryKey: ["resumes"] });
+    },
+    onError: (err: any) =>
+      toast.error(err?.response?.data?.detail || "Failed to upload resume"),
+  });
+
+  const setDefaultMut = useMutation({
+    mutationFn: (id: string) => resumesApi.setDefault(id),
+    onSuccess: () => {
+      toast.success("Primary resume updated");
+      qc.invalidateQueries({ queryKey: ["resumes"] });
+    },
+    onError: (err: any) =>
+      toast.error(err?.response?.data?.detail || "Failed to set default resume"),
+  });
+
+  const deleteMut = useMutation({
+    mutationFn: (id: string) => resumesApi.delete(id),
+    onSuccess: () => {
+      toast.success("Resume deleted");
+      qc.invalidateQueries({ queryKey: ["resumes"] });
+    },
+    onError: (err: any) =>
+      toast.error(err?.response?.data?.detail || "Failed to delete resume"),
+  });
+
+  const selectTemplateMut = useMutation({
+    mutationFn: (name: string) => {
+      // Map aliases to backend supported LaTeX templates
+      const backendName = name === "resume_executive" ? "resume_professional" : name;
+      return resumesApi.selectLatexTemplate(backendName);
+    },
+    onSuccess: () => {
+      toast.success("Active LaTeX resume template updated!");
+      qc.invalidateQueries({ queryKey: ["latex-templates"] });
+    },
+    onError: (err: any) =>
+      toast.error(err?.response?.data?.detail || "Failed to change template"),
+  });
+
+  // Search & Filter state
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedRole, setSelectedRole] = useState("");
+  const [selectedStyle, setSelectedStyle] = useState("");
+  const [selectedIndustry, setSelectedIndustry] = useState("");
+  const [creationType, setCreationType] = useState<"all" | "standard" | "ai">("all");
+  const [savedOnly, setSavedOnly] = useState(false);
+  const [savedTemplates, setSavedTemplates] = useState<string[]>(["default", "resume_puneet"]);
+
+  // Modals & Popovers state
+  const [uploadModalOpen, setUploadModalOpen] = useState(false);
+  const [previewTemplate, setPreviewTemplate] = useState<TemplateItem | null>(null);
+  const [customizeResume, setCustomizeResume] = useState<any | null>(null);
+  const [creationTypeOpen, setCreationTypeOpen] = useState(false);
+  const [styleOpen, setStyleOpen] = useState(false);
+  const [industryOpen, setIndustryOpen] = useState(false);
+
+  const activeTemplateName = templatesResp?.selected || "default";
+
+  // Filter templates
+  const filteredTemplates = useMemo(() => {
+    return TEMPLATE_CATALOG.filter((t) => {
+      if (savedOnly && !savedTemplates.includes(t.name)) return false;
+      if (creationType === "ai" && !t.isAiGenerated) return false;
+      if (creationType === "standard" && t.isAiGenerated) return false;
+      if (selectedStyle && t.style !== selectedStyle) return false;
+      if (selectedRole && t.industry !== selectedRole) return false;
+      if (selectedIndustry && t.industry !== selectedIndustry) return false;
+      if (searchQuery) {
+        const q = searchQuery.toLowerCase();
+        const matchesName = t.displayName.toLowerCase().includes(q);
+        const matchesDesc = (t.description || "").toLowerCase().includes(q);
+        const matchesCreator = (t.creator || "").toLowerCase().includes(q);
+        const matchesStyle = (t.style || "").toLowerCase().includes(q);
+        if (!matchesName && !matchesDesc && !matchesCreator && !matchesStyle) return false;
+      }
+      return true;
+    });
+  }, [savedOnly, savedTemplates, creationType, selectedStyle, selectedRole, selectedIndustry, searchQuery]);
+
+  // Freshly published collection (First 4)
+  const freshlyPublished = useMemo(() => {
+    return filteredTemplates.filter((t) => !t.isAiGenerated).slice(0, 4);
+  }, [filteredTemplates]);
+
+  // AI Generated collection (Remaining or AI tagged)
+  const aiGeneratedTemplates = useMemo(() => {
+    const aiList = filteredTemplates.filter((t) => t.isAiGenerated);
+    return aiList.length ? aiList.slice(0, 4) : filteredTemplates.slice(4, 8);
+  }, [filteredTemplates]);
+
+  // Most Popular collection (Top 4 templates)
+  const mostPopularTemplates = useMemo(() => {
+    return filteredTemplates.filter((t) => t.isPopular || t.isAtsFriendly).slice(0, 4);
+  }, [filteredTemplates]);
+
+  // Primary uploaded resume
+  const primaryResume = useMemo(() => {
+    return (resumes || []).find((r: any) => Boolean(r.is_default)) || resumes?.[0];
+  }, [resumes]);
+
+  // Clean Silent Blob Download Handler (Does NOT open raw API URL in browser tab)
+  const handleDownload = async (resumeId: string, filename?: string) => {
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.get(`/api/resumes/${id}/file`, {
+      const token = typeof window !== "undefined" ? localStorage.getItem("applivo_token") || localStorage.getItem("token") || "" : "";
+      toast.info("Preparing download...");
+      const response = await fetch(`/api/resumes/${resumeId}/file`, {
         headers: { Authorization: `Bearer ${token}` },
-        responseType: "blob",
       });
-      const url = window.URL.createObjectURL(new Blob([response.data]));
+      if (!response.ok) throw new Error("Download failed");
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.setAttribute("download", filename || "resume.pdf");
+      link.download = filename || "resume.pdf";
       document.body.appendChild(link);
       link.click();
       link.remove();
       window.URL.revokeObjectURL(url);
-    } catch (err) {
-      toast.error("Failed to download resume");
+      toast.success("Resume downloaded");
+    } catch {
+      toast.error("Failed to download resume file");
     }
   };
 
-  const { data: resumes, isLoading } = useQuery({ queryKey: ["resumes"], queryFn: () => resumesApi.list().then(r => r.data) });
-  const { data: templates } = useQuery({ queryKey: ["latex-templates"], queryFn: () => resumesApi.getLatexTemplates().then(r => r.data) });
-
-  const [uploadOpen, setUploadOpen] = useState(false);
-  const [file, setFile] = useState<File | null>(null);
-  const [isUploading, setIsUploading] = useState(false);
-
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
-    accept: { "application/pdf": [".pdf"] }, maxFiles: 1,
-    onDrop: (f) => setFile(f[0]),
-  });
-
-  const uploadMut = useMutation({
-    mutationFn: () => {
-      const fd = new FormData();
-      fd.append("file", file!);
-      fd.append("name", file!.name.replace(".pdf", ""));
-      return resumesApi.upload(fd);
-    },
-    onSuccess: () => {
-      toast.success("Resume uploaded");
-      setFile(null);
-      setUploadOpen(false);
-      qc.invalidateQueries({ queryKey: ["resumes"] });
-    },
-    onError: () => toast.error("Failed to upload"),
-    onSettled: () => setIsUploading(false),
-  });
-
-  const setDefault = useMutation({
-    mutationFn: (id: string) => resumesApi.setDefault(id),
-    onSuccess: () => { toast.success("Default resume updated"); qc.invalidateQueries({ queryKey: ["resumes"] }); }
-  });
-
-  const selectTemplate = useMutation({
-    mutationFn: (name: string) => resumesApi.selectLatexTemplate(name),
-    onSuccess: () => { toast.success("LaTeX Template changed"); qc.invalidateQueries({ queryKey: ["latex-templates"] }); },
-  });
-  
-  const deleteMut = useMutation({
-    mutationFn: (id: string) => resumesApi.delete(id),
-    onSuccess: () => { 
-      toast.success("Resume deleted"); 
-      qc.invalidateQueries({ queryKey: ["resumes"] }); 
-    },
-    onError: (err: any) => toast.error(err.response?.data?.detail || "Failed to delete resume"),
-  });
-
-  const handleUpload = () => { if (file) { setIsUploading(true); uploadMut.mutate(); } };
-
-  const resumeCount = resumes?.length || 0;
-  const isAtLimit = resumeCount >= 3;
-
   return (
-    <div className="dash-page">
-      {/* Header */}
-      <div className="flex items-center gap-3">
-        <div className="flex-1">
-          <span className={cn("px-2.5 py-0.5 rounded-full text-[11px] font-medium tracking-wide uppercase", isAtLimit ? "bg-white/[0.06] text-zinc-300 border border-[var(--app-border-strong)]" : "bg-white/5 text-zinc-400 border border-[var(--app-border-strong)]")}>
-            {resumeCount}/3 RESUMES
-          </span>
+    <div className="w-full min-w-0 space-y-4 pb-12">
+      {/* ── 1. Search Hero Banner (Forma Style) ── */}
+      <HeroBanner
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        selectedRole={selectedRole}
+        onRoleChange={setSelectedRole}
+        selectedStyle={selectedStyle}
+        onStyleChange={setSelectedStyle}
+      />
+
+      {/* ── 2. Compact Filter Toolbar (Exact Match to Forma Reference) ── */}
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+        {/* Left Filter Controls */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          {/* 1. Saved Button */}
+          <button
+            type="button"
+            onClick={() => setSavedOnly(!savedOnly)}
+            className={cn(
+              "h-7 px-2.5 rounded-lg text-[11.5px] font-medium border transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs",
+              savedOnly
+                ? "bg-[var(--app-text)] text-[var(--app-bg)] border-[var(--app-text)] font-semibold"
+                : "bg-[var(--app-card)] text-[var(--app-text)] border-[var(--app-border)] hover:border-[var(--app-border-strong)]"
+            )}
+          >
+            <Bookmark className={cn("w-3 h-3", savedOnly ? "fill-current" : "text-[var(--app-label)]")} />
+            <span>Saved</span>
+          </button>
+
+          {/* 2. Creation Type Dropdown */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => {
+                setCreationTypeOpen(!creationTypeOpen);
+                setStyleOpen(false);
+                setIndustryOpen(false);
+              }}
+              className={cn(
+                "h-7 px-2.5 rounded-lg text-[11.5px] font-medium border transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs",
+                creationType !== "all"
+                  ? "bg-[var(--app-text)] text-[var(--app-bg)] border-[var(--app-text)] font-semibold"
+                  : "bg-[var(--app-card)] text-[var(--app-text)] border-[var(--app-border)] hover:border-[var(--app-border-strong)]"
+              )}
+            >
+              <ListFilter className="w-3 h-3 text-[var(--app-label)]" />
+              <span>{creationType === "all" ? "Creation Type" : creationType === "ai" ? "AI Generated" : "Standard"}</span>
+            </button>
+
+            {creationTypeOpen && (
+              <div className="absolute left-0 top-full mt-1.5 z-30 w-48 rounded-xl bg-[var(--app-card)] border border-[var(--app-border-strong)] shadow-xl p-1 text-[12px] animate-in fade-in zoom-in-95 duration-100">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCreationType("all");
+                    setCreationTypeOpen(false);
+                  }}
+                  className={cn(
+                    "w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left cursor-pointer",
+                    creationType === "all" ? "bg-[var(--app-active)] text-[var(--app-text)] font-semibold" : "text-[var(--app-text)] hover:bg-[var(--app-hover)]"
+                  )}
+                >
+                  <span>All Creation Types</span>
+                  {creationType === "all" && <Check className="w-3.5 h-3.5" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCreationType("standard");
+                    setCreationTypeOpen(false);
+                  }}
+                  className={cn(
+                    "w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left cursor-pointer",
+                    creationType === "standard" ? "bg-[var(--app-active)] text-[var(--app-text)] font-semibold" : "text-[var(--app-text)] hover:bg-[var(--app-hover)]"
+                  )}
+                >
+                  <span>Standard Templates</span>
+                  {creationType === "standard" && <Check className="w-3.5 h-3.5" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCreationType("ai");
+                    setCreationTypeOpen(false);
+                  }}
+                  className={cn(
+                    "w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left cursor-pointer",
+                    creationType === "ai" ? "bg-[var(--app-active)] text-[var(--app-text)] font-semibold" : "text-[var(--app-text)] hover:bg-[var(--app-hover)]"
+                  )}
+                >
+                  <span>AI Generated</span>
+                  {creationType === "ai" && <Check className="w-3.5 h-3.5" />}
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* 3. Style Dropdown */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => {
+                setStyleOpen(!styleOpen);
+                setCreationTypeOpen(false);
+                setIndustryOpen(false);
+              }}
+              className={cn(
+                "h-7 px-2.5 rounded-lg text-[11.5px] font-medium border transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs",
+                selectedStyle
+                  ? "bg-[var(--app-text)] text-[var(--app-bg)] border-[var(--app-text)] font-semibold"
+                  : "bg-[var(--app-card)] text-[var(--app-text)] border-[var(--app-border)] hover:border-[var(--app-border-strong)]"
+              )}
+            >
+              <Palette className="w-3 h-3 text-[var(--app-label)]" />
+              <span>{selectedStyle ? selectedStyle.charAt(0).toUpperCase() + selectedStyle.slice(1) : "Style"}</span>
+            </button>
+
+            {styleOpen && (
+              <div className="absolute left-0 top-full mt-1.5 z-30 w-44 rounded-xl bg-[var(--app-card)] border border-[var(--app-border-strong)] shadow-xl p-1 text-[11.5px] animate-in fade-in zoom-in-95 duration-100">
+                {[
+                  { id: "", label: "All Styles" },
+                  { id: "modern", label: "Modern" },
+                  { id: "professional", label: "Professional" },
+                  { id: "academic", label: "Academic" },
+                  { id: "minimal", label: "Minimal" },
+                  { id: "editorial", label: "Editorial" },
+                ].map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedStyle(s.id);
+                      setStyleOpen(false);
+                    }}
+                    className={cn(
+                      "w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left cursor-pointer",
+                      selectedStyle === s.id ? "bg-[var(--app-active)] text-[var(--app-text)] font-semibold" : "text-[var(--app-text)] hover:bg-[var(--app-hover)]"
+                    )}
+                  >
+                    <span>{s.label}</span>
+                    {selectedStyle === s.id && <Check className="w-3.5 h-3.5" />}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* 4. Industry Dropdown */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => {
+                setIndustryOpen(!industryOpen);
+                setCreationTypeOpen(false);
+                setStyleOpen(false);
+              }}
+              className={cn(
+                "h-7 px-2.5 rounded-lg text-[11.5px] font-medium border transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs",
+                selectedIndustry
+                  ? "bg-[var(--app-text)] text-[var(--app-bg)] border-[var(--app-text)] font-semibold"
+                  : "bg-[var(--app-card)] text-[var(--app-text)] border-[var(--app-border)] hover:border-[var(--app-border-strong)]"
+              )}
+            >
+              <span>{selectedIndustry ? selectedIndustry.charAt(0).toUpperCase() + selectedIndustry.slice(1) : "Industry"}</span>
+              <ChevronDown className="w-3 h-3 text-[var(--app-label)]" />
+            </button>
+
+            {industryOpen && (
+              <div className="absolute left-0 top-full mt-1.5 z-30 w-48 rounded-xl bg-[var(--app-card)] border border-[var(--app-border-strong)] shadow-xl p-1 text-[11.5px] animate-in fade-in zoom-in-95 duration-100">
+                {[
+                  { id: "", label: "All Industries" },
+                  { id: "software", label: "Software Engineering" },
+                  { id: "product", label: "Product Management" },
+                  { id: "marketing", label: "Marketing & Growth" },
+                  { id: "finance", label: "Finance & Operations" },
+                  { id: "executive", label: "Executive & Leadership" },
+                ].map((ind) => (
+                  <button
+                    key={ind.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedIndustry(ind.id);
+                      setIndustryOpen(false);
+                    }}
+                    className={cn(
+                      "w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left cursor-pointer",
+                      selectedIndustry === ind.id ? "bg-[var(--app-active)] text-[var(--app-text)] font-semibold" : "text-[var(--app-text)] hover:bg-[var(--app-hover)]"
+                    )}
+                  >
+                    <span>{ind.label}</span>
+                    {selectedIndustry === ind.id && <Check className="w-3.5 h-3.5" />}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
-        <button 
-          onClick={() => setUploadOpen(true)} 
-          disabled={isAtLimit}
-          className="h-8 px-3.5 bg-white text-black rounded-lg text-[13px] font-semibold hover:bg-zinc-200 transition-colors flex gap-2 items-center disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-           <Plus className={cn("w-4 h-4", isAtLimit ? "text-zinc-500" : "text-black")} />
-           <span>{isAtLimit ? "Limit Reached" : "Upload Baseline"}</span>
-        </button>
       </div>
 
-      {uploadOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" onClick={() => !isUploading && setUploadOpen(false)}>
-           <div className="bg-[var(--app-card)] border border-[var(--app-border-strong)] rounded-lg p-5 w-full max-w-md" onClick={e => e.stopPropagation()}>
-             <h3 className="text-[15px] sm:text-[16px] font-semibold text-white tracking-tight mb-4">Upload Base Resume</h3>
-              <div {...getRootProps()} className={cn(
-                "border border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors relative overflow-hidden group",
-                isDragActive 
-                  ? "border-white bg-white/5" 
-                  : "border-[var(--app-border-strong)] bg-[var(--app-nested)] hover:border-white/30"
-              )}>
-                <input {...getInputProps()} />
-                <div className="w-10 h-10 rounded-lg bg-[var(--app-card)] border border-[var(--app-border-strong)] flex items-center justify-center mx-auto mb-3">
-                  <Upload className="w-4 h-4 text-zinc-400" />
-                </div>
-                {file ? (
-                  <p className="text-white font-medium text-[13px]">{file.name}</p>
-                ) : (
-                  <>
-                    <p className="text-[13px] font-medium text-white mb-1">Baseline Document</p>
-                    <p className="text-[12px] text-zinc-400">Drag PDF here or click to browse</p>
-                  </>
-                )}
-              </div>
-             <div className="flex justify-end gap-2.5 mt-5">
-                <button onClick={() => setUploadOpen(false)} disabled={isUploading} className="h-8 px-3.5 bg-[var(--sx-bg-171717)] hover:bg-[var(--app-card)] text-white border border-[var(--app-border-strong)] rounded-md text-[13px] font-medium transition-colors">Cancel</button>
-                <button onClick={handleUpload} disabled={!file || isUploading} className="h-8 px-3.5 bg-white text-black rounded-lg text-[13px] font-semibold hover:bg-zinc-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
-                     {isUploading ? <div className="w-3.5 h-3.5 border-2 border-black/30 border-t-black rounded-full animate-spin" /> : "Upload Resume"}
-                </button>
-             </div>
-           </div>
+      {/* ── 3. Your Resume (User's Uploaded Resumes In Same Card Format) ── */}
+      <section className="space-y-2 pt-1">
+        <div className="flex items-center justify-between">
+          <div>
+            <h3 className="text-[14px] font-bold text-[var(--app-text)] tracking-tight">
+              Your Resume
+            </h3>
+            <p className="text-[11.5px] text-[var(--app-text-dim)]">
+              Your uploaded resume, ready to customize.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setUploadModalOpen(true)}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--app-text)] text-[var(--app-bg)] text-[11.5px] font-semibold hover:opacity-90 transition-opacity cursor-pointer shadow-xs"
+          >
+            <Upload className="w-3 h-3" />
+            <span>Upload Resume</span>
+          </button>
         </div>
+
+        {/* Render uploaded resumes in 4-column grid with identical card geometry */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          {resumes && resumes.length > 0 ? (
+            resumes.map((r: any) => (
+              <UploadedResumeCard
+                key={r.id}
+                resume={r}
+                isPrimary={Boolean(r.is_default)}
+                onSelectPrimary={() => setDefaultMut.mutate(r.id)}
+                onDelete={() => {
+                  if (confirm(`Are you sure you want to delete ${r.name}?`)) {
+                    deleteMut.mutate(r.id);
+                  }
+                }}
+                onDownload={() => handleDownload(r.id, r.name)}
+                onPreview={() => setCustomizeResume(r)}
+              />
+            ))
+          ) : (
+            // Empty state placeholder matching exact card proportions
+            <div
+              onClick={() => setUploadModalOpen(true)}
+              className="flex flex-col items-center justify-center p-4 rounded-xl border border-dashed border-neutral-300 dark:border-white/20 bg-[#f4f5f7] dark:bg-[#18181b] hover:border-[#0f172a] dark:hover:border-white transition-all cursor-pointer min-h-[190px] text-center space-y-1.5 group shadow-2xs"
+            >
+              <div className="w-8 h-8 rounded-full bg-[var(--app-inset)] flex items-center justify-center text-[var(--app-text-dim)] group-hover:text-[var(--app-text)] group-hover:scale-105 transition-all">
+                <Plus className="w-4 h-4" />
+              </div>
+              <div className="space-y-0.5">
+                <p className="text-[12.5px] font-semibold text-[var(--app-text)]">
+                  Upload your resume
+                </p>
+                <p className="text-[11px] text-[var(--app-text-dim)] max-w-xs">
+                  Upload a PDF document to customize with templates and AI autofill.
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* ── 4. Freshly Published Templates ── */}
+      <section id="templates-catalog-section" className="space-y-2 pt-2 scroll-mt-6">
+        <div className="flex items-center gap-1 text-[14px] font-bold text-[var(--app-text)] tracking-tight">
+          <span>Freshly Published</span>
+          <ChevronRight className="w-3.5 h-3.5 text-[var(--app-text-dim)]" />
+        </div>
+        <p className="text-[11.5px] text-[var(--app-text-dim)] -mt-1.5">
+          Our newest templates, hot off the press.
+        </p>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          {freshlyPublished.map((tpl) => (
+            <TemplateCard
+              key={tpl.id}
+              template={tpl}
+              isSelected={activeTemplateName === tpl.name}
+              isLocked={Boolean(tpl.tier && !isPro && !isPremium)}
+              onSelect={() => selectTemplateMut.mutate(tpl.name)}
+              onPreview={() => setPreviewTemplate(tpl)}
+            />
+          ))}
+        </div>
+      </section>
+
+      {/* ── 5. AI-Generated Templates ── */}
+      <section className="space-y-2 pt-2">
+        <div className="flex items-center gap-1 text-[14px] font-bold text-[var(--app-text)] tracking-tight">
+          <span>AI-Generated Templates</span>
+          <ChevronRight className="w-3.5 h-3.5 text-[var(--app-text-dim)]" />
+        </div>
+        <p className="text-[11.5px] text-[var(--app-text-dim)] -mt-1.5">
+          Templates created by AI based on job roles, experience level, and industry needs.
+        </p>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          {aiGeneratedTemplates.map((tpl) => (
+            <TemplateCard
+              key={tpl.id}
+              template={tpl}
+              isSelected={activeTemplateName === tpl.name}
+              isLocked={Boolean(tpl.tier && !isPro && !isPremium)}
+              onSelect={() => selectTemplateMut.mutate(tpl.name)}
+              onPreview={() => setPreviewTemplate(tpl)}
+            />
+          ))}
+        </div>
+      </section>
+
+      {/* ── 6. Most Popular Templates ── */}
+      {mostPopularTemplates.length > 0 && (
+        <section className="space-y-2 pt-2">
+          <div className="flex items-center gap-1 text-[14px] font-bold text-[var(--app-text)] tracking-tight">
+            <span>Most Popular Templates</span>
+            <ChevronRight className="w-3.5 h-3.5 text-[var(--app-text-dim)]" />
+          </div>
+          <p className="text-[11.5px] text-[var(--app-text-dim)] -mt-1.5">
+            Frequently used templates with proven results across top tech, product, and engineering roles.
+          </p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            {mostPopularTemplates.map((tpl) => (
+              <TemplateCard
+                key={`popular-${tpl.id}`}
+                template={tpl}
+                isSelected={activeTemplateName === tpl.name}
+                isLocked={Boolean(tpl.tier && !isPro && !isPremium)}
+                onSelect={() => selectTemplateMut.mutate(tpl.name)}
+                onPreview={() => setPreviewTemplate(tpl)}
+              />
+            ))}
+          </div>
+        </section>
       )}
 
-      {/* Resumes List */}
-      <div className="bg-[var(--app-card)] border border-[var(--app-border-strong)] rounded-lg p-4">
-        <div className="flex items-center justify-between mb-3 border-b border-[var(--app-border-strong)] pb-3">
-          <h2 className="text-[15px] sm:text-[16px] font-semibold text-white tracking-tight flex items-center gap-2.5">
-             <FileText className="w-4 h-4 text-zinc-400" />
-             Base Documents
-          </h2>
-        </div>
-        
-        {isLoading ? (
-           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">{[1,2].map(i => <div key={i} className="skeleton h-32 rounded-lg" />)}</div>
-        ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-              {resumes?.map((res: any) => (
-                <div key={res.id} className={cn("p-3 rounded-lg border transition-all flex flex-col group", res.is_default ? "bg-[var(--app-card)] border-white/30" : "bg-[var(--app-card)] border-[var(--app-border-strong)] hover:border-white/20")}>
-                  <div className="flex justify-between items-start mb-3">
-                    <div className="flex items-center gap-3">
-                      <div className={cn("w-8 h-8 rounded-md flex items-center justify-center shrink-0", res.is_default ? "bg-white text-black" : "bg-[var(--app-card)] border border-[var(--app-border-strong)] text-zinc-400")}>
-                        <FileText className={cn("w-4 h-4", res.is_default ? "text-black" : "text-zinc-400")} />
-                      </div>
-                      <div>
-                        <p className="font-semibold text-[14px] text-white truncate pr-2 max-w-[130px] tracking-tight">{res.name}</p>
-                        <p className="text-[11px] font-medium text-zinc-400">{formatDate(res.created_at)}</p>
-                      </div>
-                    </div>
-                    {res.is_default && <span className="bg-white text-black px-2 py-0.5 rounded text-[10px] font-semibold tracking-wider uppercase">PRIMARY</span>}
-                  </div>
-                  <div className="flex items-center gap-2 mt-auto pt-2.5 border-t border-[var(--app-border-strong)]">
-                    {!res.is_default && (
-                      <>
-                        <button onClick={() => setDefault.mutate(res.id)} className="flex-1 h-8 px-3 bg-[var(--sx-bg-171717)] border border-[var(--app-border-strong)] rounded-md text-[12px] font-medium text-white hover:bg-[var(--app-card)] transition-colors">
-                          Set Primary
-                        </button>
-                        <button 
-                          onClick={() => {
-                            if (confirm("Are you sure you want to delete this resume?")) {
-                              deleteMut.mutate(res.id);
-                            }
-                          }}
-                          className="h-8 w-8 flex items-center justify-center bg-[var(--sx-bg-171717)] border border-[var(--app-border-strong)] rounded-md text-zinc-400 hover:text-red-400 hover:bg-[var(--app-card)] transition-colors"
-                          title="Delete Resume"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </>
-                    )}
-                    <button onClick={() => downloadResume(res.id, `${res.name || 'resume'}.pdf`)} className={cn("h-8 px-3 bg-[var(--sx-bg-171717)] border border-[var(--app-border-strong)] rounded-md text-[12px] font-medium text-white hover:bg-[var(--app-card)] transition-colors flex items-center justify-center gap-1.5", res.is_default ? "flex-1" : "")}>
-                      <Download className="w-3.5 h-3.5" /> <span>Download</span>
-                    </button>
-                  </div>
-                </div>
-              ))}
-              {resumes?.length === 0 && (
-                <div className="col-span-full text-center bg-[var(--app-card)] border border-[var(--app-border-strong)] rounded-lg transition-all flex flex-col items-center justify-center px-5 py-5">
-                  <div className="w-10 h-10 rounded-lg bg-[var(--app-card)] border border-[var(--app-border-strong)] flex items-center justify-center mx-auto mb-3">
-                    <FileText className="w-4 h-4 text-zinc-400" />
-                  </div>
-                  <p className="text-[13px] font-medium text-white mb-1">No Resumes Uploaded</p>
-                  <p className="text-[12px] text-zinc-400 max-w-[260px] mx-auto leading-relaxed">
-                    Upload your baseline PDF to initialize the AI generation engine.
-                  </p>
-                </div>
-              )}
-            </div>
-        )}
-      </div>
+      {/* ── Upload Resume Modal ── */}
+      <ResumeUploadModal
+        isOpen={uploadModalOpen}
+        onClose={() => setUploadModalOpen(false)}
+        onUpload={(file) => uploadMut.mutateAsync(file)}
+        isUploading={uploadMut.isPending}
+      />
 
-      {/* Templates List */}
-      <div className="bg-[var(--app-card)] border border-[var(--app-border-strong)] rounded-lg p-4">
-        <div className="mb-3 border-b border-[var(--app-border-strong)] pb-3">
-           <h2 className="text-[15px] sm:text-[16px] font-semibold text-white tracking-tight flex items-center gap-2.5">
-             Presentation Themes
-             <span className="px-2 py-0.5 bg-white/10 text-zinc-300 rounded text-[10px] font-medium tracking-wide uppercase border border-[var(--app-border-strong)]">AI Matrix</span>
-           </h2>
-           <p className="text-zinc-400 text-[13px] mt-1 max-w-xl">When the agent deploys an application, it dynamically builds an ATS-optimized profile using one of these structural themes.</p>
-        </div>
+      {/* ── Detailed Template Preview Modal ── */}
+      <TemplatePreviewModal
+        template={previewTemplate}
+        isSelected={activeTemplateName === previewTemplate?.name}
+        isLocked={Boolean(previewTemplate?.tier && !isPro && !isPremium)}
+        onClose={() => setPreviewTemplate(null)}
+        onSelect={() => {
+          if (previewTemplate) {
+            selectTemplateMut.mutate(previewTemplate.name);
+          }
+        }}
+      />
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3">
-            {templates?.available?.map((tpl: any) => {
-               const isSelected = templates.selected === tpl.name;
-               const isLocked = tpl.tier !== "starter" && tpl.tier === "premium" && !isPremium || tpl.tier === "pro" && !isPro && !isPremium;
-
-               return (
-                  <motion.div 
-                    key={tpl.name} 
-                    whileHover={!isLocked ? { y: -2 } : {}}
-                    className={cn(
-                      "relative group rounded-lg overflow-hidden border transition-all cursor-pointer flex flex-col h-full bg-[var(--app-card)]",
-                      isSelected ? "border-white/40" : "border-[var(--app-border-strong)] hover:border-white/20"
-                    )} 
-                    onClick={() => !isLocked && selectTemplate.mutate(tpl.name)}
-                  >
-                    <div className="aspect-[1/1.1] bg-black/30 p-2 border-b border-[var(--app-border-strong)] overflow-hidden">
-                        {tpl.preview_img_url ? (
-                        <img src={tpl.preview_img_url} alt={tpl.name} className={cn("w-full h-full object-contain rounded-md opacity-90 group-hover:opacity-100 transition-opacity", isLocked ? "blur-[4px] opacity-40 grayscale" : "")} />
-                        ) : (
-                           <div className="w-full h-full flex items-center justify-center">
-                          <FileText className="w-12 h-12 text-zinc-500" />
-                           </div>
-                        )}
-                     </div>
-                     {isLocked && (
-                        <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/70 backdrop-blur-[2px] z-20">
-                          <div className="bg-[var(--app-card)] border border-[var(--app-border-strong)] p-3 rounded-lg text-center">
-                            <Lock className="w-4 h-4 text-white mx-auto mb-1" />
-                            <span className="text-[10px] font-semibold text-white uppercase tracking-wider">{tpl.tier} ACCESS</span>
-                           </div>
-                        </div>
-                     )}
-                     <div className="p-2.5 bg-[var(--app-nested)] flex flex-col gap-0.5 relative z-10 mt-auto">
-                        <div className="flex items-center justify-between">
-                          <p className="font-semibold text-[13px] text-white capitalize tracking-tight">{tpl.name.replace(/-/g, " ").replace(/_/g, " ")}</p>
-                          {isSelected && <div className="w-4 h-4 bg-white text-black rounded-full flex items-center justify-center"><Check className="w-3 h-3 text-black stroke-[3]" /></div>}
-                        </div>
-                        <p className="text-[11px] font-normal text-zinc-400 line-clamp-1">{tpl.description}</p>
-                     </div>
-                  </motion.div>
-               );
-            })}
-        </div>
-      </div>
+      {/* ── Resume Customize Modal (Opens when user clicks Customize on uploaded resume) ── */}
+      <ResumeCustomizeModal
+        resume={customizeResume}
+        isOpen={Boolean(customizeResume)}
+        isPrimary={Boolean(customizeResume?.is_default)}
+        templates={TEMPLATE_CATALOG}
+        activeTemplateName={activeTemplateName}
+        onClose={() => setCustomizeResume(null)}
+        onSelectTemplate={(tplName) => {
+          selectTemplateMut.mutate(tplName);
+          setCustomizeResume(null);
+        }}
+        onSetPrimary={() => {
+          if (customizeResume) {
+            setDefaultMut.mutate(customizeResume.id);
+            setCustomizeResume(null);
+          }
+        }}
+        onDownload={() => {
+          if (customizeResume) {
+            handleDownload(customizeResume.id, customizeResume.name);
+          }
+        }}
+      />
     </div>
   );
 }

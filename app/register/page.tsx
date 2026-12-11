@@ -5,12 +5,15 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Script from "next/script";
 import { useAuth } from "@/lib/auth";
-import { Eye, EyeOff, Loader2, ArrowLeft } from "lucide-react";
+import { authApi } from "@/lib/api";
+import { Eye, EyeOff, Loader2, ArrowLeft, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { cn, getErrorMessage } from "@/lib/utils";
 import { nextQuery, safeNext } from "@/lib/safe-redirect";
 import {
   AuthLayout,
+  AUTH_INPUT,
+  AUTH_PRIMARY,
   SocialButtons,
   AuthDivider,
 } from "@/components/auth/AuthLayout";
@@ -32,7 +35,9 @@ export default function RegisterPage() {
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
-  const [appleLoading, setAppleLoading] = useState(false);
+  const [cooldown, setCooldown] = useState(60);
+  const [canResend, setCanResend] = useState(false);
+  const [resending, setResending] = useState(false);
 
   const [nextUrl, setNextUrl] = useState<string | null>(null);
   const [planFromUrl, setPlanFromUrl] = useState<string | null>(null);
@@ -51,6 +56,10 @@ export default function RegisterPage() {
     const interval = params.get("interval");
     if (interval) {
       setIntervalFromUrl(interval);
+    }
+    const refCode = params.get("ref") || params.get("referral");
+    if (refCode) {
+      setForm((prev) => ({ ...prev, referral_code: refCode.trim().toUpperCase() }));
     }
   }, []);
 
@@ -89,7 +98,12 @@ export default function RegisterPage() {
 
     setLoading(true);
     try {
-      await register(form.email.trim(), form.password, form.full_name.trim());
+      await register(
+        form.email.trim(),
+        form.password,
+        form.full_name.trim(),
+        form.referral_code.trim() || undefined
+      );
       toast.success("Account initiated! Please check your email for the verification code.");
       setStep("verify");
     } catch (err: any) {
@@ -109,14 +123,11 @@ export default function RegisterPage() {
       await verifyRegisterOtp(form.email.trim(), otp, {
         password: form.password,
         full_name: form.full_name.trim(),
+        referral_code: form.referral_code.trim() || undefined,
       });
       toast.success("Account verified! Let's get started.");
 
-      if (nextUrl) {
-        router.push(nextUrl);
-        return;
-      }
-
+      // Newly registered users must always proceed to onboarding first
       const onboardingUrl = planFromUrl
         ? `/onboarding?plan=${planFromUrl}&interval=${intervalFromUrl}`
         : "/onboarding";
@@ -125,6 +136,39 @@ export default function RegisterPage() {
       toast.error(getErrorMessage(err, "Invalid or expired verification code"));
     } finally {
       setLoading(false);
+    }
+  };
+
+  /* ── RESEND OTP & COOLDOWN ── */
+  useEffect(() => {
+    if (step !== "verify") return;
+    setCooldown(60);
+    setCanResend(false);
+    const interval = setInterval(() => {
+      setCooldown((prev) => {
+        if (prev <= 1) {
+          clearInterval(interval);
+          setCanResend(true);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [step]);
+
+  const handleResendOtp = async () => {
+    if (!canResend || resending) return;
+    setResending(true);
+    try {
+      await authApi.resendOtp(form.email.trim(), "register");
+      toast.success("A new verification code has been sent to your email.");
+      setCooldown(60);
+      setCanResend(false);
+    } catch (err: any) {
+      toast.error(getErrorMessage(err, "Failed to resend verification code"));
+    } finally {
+      setResending(false);
     }
   };
 
@@ -150,9 +194,12 @@ export default function RegisterPage() {
         callback: async (response: { credential?: string }) => {
           if (response?.credential) {
             try {
-              await loginWithGoogle(response.credential);
+              await loginWithGoogle(response.credential, form.referral_code.trim() || undefined);
               toast.success("Welcome to Applivo!");
-              router.push(nextUrl || "/onboarding");
+              const onboardingUrl = planFromUrl
+                ? `/onboarding?plan=${planFromUrl}&interval=${intervalFromUrl}`
+                : "/onboarding";
+              router.push(onboardingUrl);
             } catch (err: any) {
               toast.error(getErrorMessage(err, "Google registration failed"));
             } finally {
@@ -175,29 +222,12 @@ export default function RegisterPage() {
     }
   };
 
-  /* ── APPLE AUTH ── */
-  const handleAppleClick = () => {
-    const appleClientId = process.env.NEXT_PUBLIC_APPLE_CLIENT_ID;
-    if (!appleClientId) {
-      toast.error(
-        "Apple Sign-In is not configured yet. Required setup: Apple Developer Service ID, APPLE_CLIENT_ID, and backend credentials."
-      );
-      return;
-    }
-
-    setAppleLoading(true);
-    toast.info("Connecting to Apple authentication...");
-    setTimeout(() => {
-      setAppleLoading(false);
-    }, 1500);
-  };
-
   const footer = (
     <p>
       Already have an account?{" "}
       <Link
         href={"/login" + nextQuery(nextUrl)}
-        className="text-[var(--sx-tx-f5f5f5)] hover:underline font-medium transition-colors"
+        className="font-medium text-[#f4f4f5] hover:underline [html.light_&]:text-[#18181b]"
       >
         Log in
       </Link>
@@ -214,7 +244,7 @@ export default function RegisterPage() {
       <AuthLayout
         heading={
           step === "initial"
-            ? "Create account"
+            ? "Create an account"
             : step === "details"
             ? "Complete account"
             : "Verify your email"
@@ -227,12 +257,15 @@ export default function RegisterPage() {
             : `Enter the 6-digit code sent to ${form.email}`
         }
         footer={step !== "verify" ? footer : null}
+        tab={step === "initial" ? "signup" : undefined}
+        tabQuery={nextQuery(nextUrl)}
       >
         {/* ── STAGE 1: INITIAL EMAIL-FIRST SCREEN (Exact reference match) ── */}
         {step === "initial" && (
           <form onSubmit={handleInitialNext} className="space-y-3.5">
             {/* Email address */}
-            <div>
+            <div className="relative">
+              <Mail aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6b6b72] [html.light_&]:text-[#a1a1aa]" strokeWidth={1.6} />
               <input
                 type="email"
                 required
@@ -240,7 +273,7 @@ export default function RegisterPage() {
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
                 placeholder="Email address"
                 autoComplete="email"
-                className="w-full h-10 px-4 rounded-xl bg-[var(--sx-bg-19191b)] border border-[var(--sx-bd-2b2b2b)] focus:border-white/30 text-[14px] text-[var(--sx-tx-f5f5f5)] placeholder:text-[var(--sx-tx-71717a)] outline-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 transition-colors"
+                className={`${AUTH_INPUT} pl-10`}
               />
             </div>
 
@@ -254,19 +287,19 @@ export default function RegisterPage() {
                 }
                 placeholder="Referral Code (optional)"
                 autoComplete="off"
-                className="w-full h-10 px-4 rounded-xl bg-[var(--sx-bg-19191b)] border border-[var(--sx-bd-2b2b2b)] focus:border-white/30 text-[14px] text-[var(--sx-tx-f5f5f5)] placeholder:text-[var(--sx-tx-71717a)] outline-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 transition-colors"
+                className={AUTH_INPUT}
               />
             </div>
 
             {/* Terms checkbox */}
             <div className="pt-0.5">
-              <label className="flex items-start gap-2.5 cursor-pointer text-[12.5px] text-[var(--sx-tx-a1a1aa)] leading-normal select-none">
+              <label className="flex items-start gap-2.5 cursor-pointer text-[12px] text-[var(--sx-tx-a1a1aa)] leading-normal select-none">
                 <input
                   type="checkbox"
                   required
                   checked={agreedToTerms}
                   onChange={(e) => setAgreedToTerms(e.target.checked)}
-                  className="w-4 h-4 mt-0.5 rounded border-[var(--sx-bd-2b2b2b)] bg-[var(--sx-bg-19191b)] text-white focus:ring-0 focus:ring-offset-0 cursor-pointer accent-white shrink-0"
+                  className="w-3.5 h-3.5 mt-0.5 rounded cursor-pointer accent-[#e4e4e7] [html.light_&]:accent-[#18181b] shrink-0"
                 />
                 <span>
                   By clicking &quot;Next&quot;, I agree to the{" "}
@@ -293,7 +326,7 @@ export default function RegisterPage() {
             {/* Primary Action Button: "Next" */}
             <button
               type="submit"
-              className="w-full h-10 flex items-center justify-center rounded-xl bg-white hover:bg-[var(--sx-bg-ededed)] text-[var(--sx-tx-0a0a0a)] text-[14px] font-semibold transition-all active:scale-[0.99] shadow-sm"
+              className={AUTH_PRIMARY}
             >
               Next
             </button>
@@ -303,10 +336,8 @@ export default function RegisterPage() {
 
             {/* Social Buttons */}
             <SocialButtons
-              onAppleClick={handleAppleClick}
               onGoogleClick={handleGoogleClick}
               googleLoading={googleLoading}
-              appleLoading={appleLoading}
               compact
             />
           </form>
@@ -326,7 +357,7 @@ export default function RegisterPage() {
                 }
                 placeholder="Full name"
                 autoComplete="name"
-                className="w-full h-10 px-4 rounded-xl bg-[var(--sx-bg-19191b)] border border-[var(--sx-bd-2b2b2b)] focus:border-white/30 text-[14px] text-[var(--sx-tx-f5f5f5)] placeholder:text-[var(--sx-tx-71717a)] outline-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 transition-colors"
+                className={AUTH_INPUT}
               />
             </div>
 
@@ -340,7 +371,7 @@ export default function RegisterPage() {
                 }
                 placeholder="Password (min. 8 characters)"
                 autoComplete="new-password"
-                className="w-full h-10 px-4 pr-11 rounded-xl bg-[var(--sx-bg-19191b)] border border-[var(--sx-bd-2b2b2b)] focus:border-white/30 text-[14px] text-[var(--sx-tx-f5f5f5)] placeholder:text-[var(--sx-tx-71717a)] outline-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 transition-colors"
+                className={`${AUTH_INPUT} pr-11`}
               />
               <button
                 type="button"
@@ -366,14 +397,14 @@ export default function RegisterPage() {
                 }
                 placeholder="Confirm password"
                 autoComplete="new-password"
-                className="w-full h-10 px-4 rounded-xl bg-[var(--sx-bg-19191b)] border border-[var(--sx-bd-2b2b2b)] focus:border-white/30 text-[14px] text-[var(--sx-tx-f5f5f5)] placeholder:text-[var(--sx-tx-71717a)] outline-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 transition-colors"
+                className={AUTH_INPUT}
               />
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full h-10 flex items-center justify-center gap-2 rounded-xl bg-white hover:bg-[var(--sx-bg-ededed)] text-[var(--sx-tx-0a0a0a)] text-[14px] font-semibold transition-all active:scale-[0.99] disabled:opacity-50 shadow-sm"
+              className={AUTH_PRIMARY}
             >
               {loading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -409,14 +440,18 @@ export default function RegisterPage() {
                   setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
                 }
                 placeholder="000000"
-                className="w-full h-11 px-3.5 rounded-xl bg-[var(--sx-bg-19191b)] border border-[var(--sx-bd-2b2b2b)] text-center text-xl font-mono tracking-[0.35em] text-[var(--sx-tx-f5f5f5)] focus:outline-none focus:border-white/30 transition-colors"
+                className={`${AUTH_INPUT} h-12 text-center font-mono text-[20px] tracking-[0.35em]`}
               />
+              <div className="flex items-center justify-between text-[11.5px] text-[var(--sx-tx-a1a1aa)] pt-1 px-1">
+                <span>Expires in 10 minutes</span>
+                <span>Max 5 attempts</span>
+              </div>
             </div>
 
             <button
               type="submit"
               disabled={loading || otp.length < 6}
-              className="w-full h-10 flex items-center justify-center gap-2 rounded-xl bg-white hover:bg-[var(--sx-bg-ededed)] text-[var(--sx-tx-0a0a0a)] text-[14px] font-semibold transition-all active:scale-[0.99] disabled:opacity-50"
+              className={AUTH_PRIMARY}
             >
               {loading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -425,14 +460,31 @@ export default function RegisterPage() {
               )}
             </button>
 
-            <div className="pt-1 flex items-center justify-center">
+            <div className="pt-2 flex items-center justify-between text-[12.5px] px-0.5">
               <button
                 type="button"
                 onClick={() => setStep("details")}
-                className="inline-flex items-center gap-1.5 text-[12.5px] text-[var(--sx-tx-a1a1aa)] hover:text-[var(--sx-tx-f5f5f5)] transition-colors"
+                className="inline-flex items-center gap-1.5 text-[var(--sx-tx-a1a1aa)] hover:text-[var(--sx-tx-f5f5f5)] transition-colors"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 Back
+              </button>
+
+              <button
+                type="button"
+                disabled={!canResend || resending}
+                onClick={handleResendOtp}
+                className="text-[var(--sx-tx-a1a1aa)] hover:text-[var(--sx-tx-f5f5f5)] transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              >
+                {resending ? (
+                  <span className="inline-flex items-center gap-1">
+                    <Loader2 className="w-3 h-3 animate-spin" /> Sending...
+                  </span>
+                ) : !canResend ? (
+                  `Resend code (${cooldown}s)`
+                ) : (
+                  "Resend code"
+                )}
               </button>
             </div>
           </form>

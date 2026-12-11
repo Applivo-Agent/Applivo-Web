@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  PanelLeft, Sparkles, Settings, CreditCard, UserRound, Shield, LogOut, ArrowUpRight, Trash2, Zap,
+  PanelLeft, Settings, CreditCard, UserRound, Shield, LogOut, ArrowUpRight, Plus, History,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useSubscription } from "@/lib/subscription";
@@ -48,7 +48,15 @@ export function AppHeader() {
   const { user, logout } = useAuth();
   const { plan, quota } = useSubscription();
   const { toggle, collapsed } = useShell();
-  const { togglePanel, isOpen: isLumiOpen, newChat, credits } = useLumi();
+  const {
+    togglePanel,
+    isOpen: isLumiOpen,
+    newChat,
+    credits,
+    currentConversationId,
+    conversations,
+    toggleHistory,
+  } = useLumi();
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -94,6 +102,8 @@ export function AppHeader() {
     els[next].focus();
   };
 
+  const activeConv = pathname === "/chat" ? conversations.find((c) => c.id === currentConversationId) : null;
+
   return (
     <header className="app-header sticky top-0 z-20 flex h-[var(--app-header-h)] shrink-0 items-center justify-between gap-3 bg-[var(--app-header)] border-b border-[var(--app-border)] px-4 md:px-6">
       <div className="flex min-w-0 items-center gap-3">
@@ -105,11 +115,22 @@ export function AppHeader() {
         >
           <PanelLeft className="h-4 w-4" strokeWidth={1.75} />
         </button>
-        <div className="flex min-w-0 items-center gap-2">
-          {pathname === "/chat" && (
-            <Image src="/lumi-logo.png" alt="" width={20} height={20} className="w-5 h-5 object-contain shrink-0" />
+        <div className="flex min-w-0 items-center gap-2.5">
+          {pathname === "/chat" ? (
+            <>
+              <Image src="/lumi-logo.webp" alt="Lumi" width={24} height={24} className="w-[22px] h-[22px] object-contain shrink-0" priority />
+              <span className="text-[14px] font-semibold text-white tracking-tight">Lumi</span>
+              {activeConv?.title && (
+                <div className="hidden sm:flex items-center gap-2 pl-2.5 border-l border-[var(--app-border-strong)]">
+                  <span className="text-[13px] text-zinc-300 font-medium truncate max-w-[200px] md:max-w-md">
+                    {activeConv.title}
+                  </span>
+                </div>
+              )}
+            </>
+          ) : (
+            <h1 className="truncate text-[14px] font-medium leading-5 text-white">{titleFor(pathname)}</h1>
           )}
-          <h1 className="truncate text-[14px] font-medium leading-5 text-white">{titleFor(pathname)}</h1>
         </div>
       </div>
 
@@ -119,15 +140,25 @@ export function AppHeader() {
             <button
               type="button"
               onClick={() => void newChat()}
-              className="app-icon-btn"
+              className="app-btn gap-1.5 text-[12px]"
               title="Start new conversation"
               aria-label="Start new conversation"
             >
-              <Trash2 className="h-3.5 w-3.5" />
+              <Plus className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">New chat</span>
+            </button>
+            <button
+              type="button"
+              onClick={toggleHistory}
+              className="app-btn gap-1.5 text-[12px]"
+              title="View conversation history"
+              aria-label="View conversation history"
+            >
+              <History className="h-3.5 w-3.5 text-zinc-400" />
+              <span className="hidden sm:inline">History</span>
             </button>
             {credits && (
               <span className="hidden sm:inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--app-border-strong)] px-2.5 text-[12px] text-zinc-300">
-                <Zap className="h-3 w-3 text-zinc-400" />
                 {credits.is_unlimited ? "Unlimited" : `${credits.remaining} credits`}
               </span>
             )}
@@ -145,7 +176,7 @@ export function AppHeader() {
           aria-expanded={isLumiOpen}
         >
           <Image
-            src="/lumi-logo.png"
+            src="/lumi-logo.webp"
             alt="Lumi"
             width={16}
             height={16}

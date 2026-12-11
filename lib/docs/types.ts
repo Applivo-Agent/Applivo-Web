@@ -31,6 +31,17 @@ export const KNOWN_DOC_IMAGES = new Set([
   "docs-captcha-alert.png",
   "docs-unsupported-form.png",
   "docs-starting-run.png",
+  // Core Technical System Architecture & Workflow SVGs
+  "docs-platform-architecture.svg",
+  "docs-getting-started.svg",
+  "docs-job-search-workflow.svg",
+  "docs-ai-processing-flow.svg",
+  "docs-extension-browser.svg",
+  "docs-integrations-ecosystem.svg",
+  "docs-api-reference.svg",
+  "docs-security-privacy.svg",
+  "docs-troubleshooting-diagnostics.svg",
+  "docs-developer-setup.svg",
   // Integrations hero & flow assets
   "integrations/adzuna.png",
   "integrations/ashby.png",
@@ -115,12 +126,12 @@ export const code = (codeText: string, lang = "bash", label?: string): Block => 
 export const table = (head: string[], ...rows: string[][]): Block => ({ t: "table", head, rows });
 export const img = (label: string, file: string, ratio = "16 / 9", alt?: string, src?: string): Block => {
   const isAvailable = Boolean(src || KNOWN_DOC_IMAGES.has(file) || file.startsWith("/") || file.startsWith("integrations/"));
-  const resolvedSrc = src ?? (isAvailable ? (file.startsWith("/") ? file : `/docs/images/${file}`) : undefined);
+  const resolvedSrc = src ?? (isAvailable ? (file.startsWith("/") ? file : `/docs/images/${file.replace(/\.png$/, ".webp")}`) : undefined);
   return { t: "img", label, file, ratio, alt, src: resolvedSrc };
 };
 export const vid = (label: string, file: string): Block => ({ t: "video", label, file });
 export const diagram = (label: string, file: string, ratio = "16 / 9", caption?: string, src?: string): Block => {
   const isAvailable = Boolean(src || KNOWN_DOC_IMAGES.has(file) || file.startsWith("/") || file.startsWith("integrations/"));
-  const resolvedSrc = src ?? (isAvailable ? (file.startsWith("/") ? file : `/docs/images/${file}`) : undefined);
+  const resolvedSrc = src ?? (isAvailable ? (file.startsWith("/") ? file : `/docs/images/${file.replace(/\.png$/, ".webp")}`) : undefined);
   return { t: "diagram", label, file, ratio, caption, src: resolvedSrc };
 };

@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="100%" height="100%">
+  <defs>
+    <pattern id="grid-dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#ffffff" fill-opacity="0.035" />
+    </pattern>
+    <linearGradient id="panel-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#141417" />
+      <stop offset="100%" stop-color="#101012" />
+    </linearGradient>
+    <linearGradient id="header-grad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#18181c" />
+      <stop offset="100%" stop-color="#121215" />
+    </linearGradient>
+    <filter id="subtle-shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity="0.4" />
+    </filter>
+  </defs>
+  <style>
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .sans { font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif; }
+  </style>
+
+  <!-- Deep near-black background -->
+  <rect width="960" height="540" fill="#09090b" />
+  <rect width="960" height="540" fill="url(#grid-dots)" />
+
+  
+  <!-- Outer Frame -->
+  <rect x="24" y="24" width="912" height="492" rx="12" fill="#0d0d10" stroke="#222226" stroke-width="1" />
+  
+  <rect x="24" y="24" width="912" height="50" rx="12" fill="url(#header-grad)" />
+  <path d="M 24 74 L 936 74" stroke="#222226" stroke-width="1" />
+  
+  <circle cx="48" cy="49" r="4" fill="#2e2e33" />
+  <circle cx="62" cy="49" r="4" fill="#2e2e33" />
+  <circle cx="76" cy="49" r="4" fill="#2e2e33" />
+  
+  <text x="100" y="54" class="sans" font-size="13" font-weight="600" fill="#f0f0f2">Security Architecture &amp; Trust Boundaries</text>
+  <text x="836" y="54" class="mono" font-size="11" fill="#71717a">Zero-Password Policy</text>
+
+  <!-- 3 CONCENTRIC SECURITY TIERS -->
+  
+  <!-- TIER 1: CLIENT BOUNDARY -->
+  <g transform="translate(48, 94)">
+    <rect width="260" height="402" rx="8" fill="#121215" stroke="#222226" stroke-width="1" />
+    <rect x="18" y="16" width="80" height="20" rx="3" fill="#38bdf8" fill-opacity="0.15" />
+    <text x="58" y="30" class="sans" font-size="10" font-weight="700" fill="#38bdf8" text-anchor="middle">CLIENT TIER</text>
+    <text x="108" y="31" class="sans" font-size="13" font-weight="600" fill="#f0f0f2">Browser &amp; Extension</text>
+
+    <rect x="18" y="48" width="224" height="96" rx="5" fill="#16161a" stroke="#26262c" stroke-width="1" />
+    <text x="30" y="70" class="sans" font-size="12" font-weight="600" fill="#10b981">Zero Password Storage</text>
+    <text x="30" y="88" class="sans" font-size="11" fill="#8e8e96">Applivo never asks for, captures,</text>
+    <text x="30" y="104" class="sans" font-size="11" fill="#8e8e96">or transmits job portal passwords.</text>
+    <text x="30" y="124" class="mono" font-size="10" fill="#10b981">Local browser session only</text>
+
+    <rect x="18" y="156" width="224" height="96" rx="5" fill="#16161a" stroke="#26262c" stroke-width="1" />
+    <text x="30" y="178" class="sans" font-size="12" font-weight="600" fill="#f0f0f2">PKCE Code Handshake</text>
+    <text x="30" y="196" class="sans" font-size="11" fill="#8e8e96">Extension pairs with web app using</text>
+    <text x="30" y="212" class="sans" font-size="11" fill="#8e8e96">ephemeral SHA-256 code challenge.</text>
+    <text x="30" y="232" class="mono" font-size="10" fill="#38bdf8">RFC 7636 compliant</text>
+
+    <rect x="18" y="264" width="224" height="114" rx="5" fill="#16161a" stroke="#26262c" stroke-width="1" />
+    <text x="30" y="286" class="sans" font-size="12" font-weight="600" fill="#f0f0f2">Scoped Permissions</text>
+    <text x="30" y="304" class="sans" font-size="11" fill="#8e8e96">• Specific host permissions</text>
+    <text x="30" y="320" class="sans" font-size="11" fill="#8e8e96">• No access to sensitive domains</text>
+    <text x="30" y="336" class="sans" font-size="11" fill="#8e8e96">• Content scripts isolate DOM</text>
+    <text x="30" y="358" class="mono" font-size="10" fill="#71717a">Manifest V3 sandboxing</text>
+  </g>
+
+  <!-- Flow connector -->
+  <path d="M 318 295 L 344 295" stroke="#3b3b44" stroke-width="1.5" />
+  <polygon points="346,295 340,291 340,299" fill="#3b3b44" />
+
+  <!-- TIER 2: TRANSPORT & API SECURITY -->
+  <g transform="translate(348, 94)">
+    <rect width="280" height="402" rx="8" fill="#121215" stroke="#222226" stroke-width="1" />
+    <rect x="18" y="16" width="90" height="20" rx="3" fill="#10b981" fill-opacity="0.15" />
+    <text x="63" y="30" class="sans" font-size="10" font-weight="700" fill="#10b981" text-anchor="middle">TRANSPORT TIER</text>
+    <text x="118" y="31" class="sans" font-size="13" font-weight="600" fill="#f0f0f2">Gateway &amp; Auth</text>
+
+    <rect x="18" y="48" width="244" height="96" rx="5" fill="#16161a" stroke="#26262c" stroke-width="1" />
+    <text x="30" y="70" class="sans" font-size="12" font-weight="600" fill="#f0f0f2">TLS 1.3 Strict In Transit</text>
+    <text x="30" y="88" class="sans" font-size="11" fill="#8e8e96">HSTS enabled with 1-year max-age.</text>
+    <text x="30" y="104" class="sans" font-size="11" fill="#8e8e96">All API calls encrypted end-to-end.</text>
+    <text x="30" y="124" class="mono" font-size="10" fill="#10b981">A+ SSL Labs rating</text>
+
+    <rect x="18" y="156" width="244" height="106" rx="5" fill="#16161a" stroke="#26262c" stroke-width="1" />
+    <text x="30" y="178" class="sans" font-size="12" font-weight="600" fill="#f0f0f2">JWT Token Lifecycle</text>
+    <text x="30" y="196" class="sans" font-size="11" fill="#8e8e96">• Short-lived access token (15m)</text>
+    <text x="30" y="212" class="sans" font-size="11" fill="#8e8e96">• HttpOnly refresh token cookie</text>
+    <text x="30" y="228" class="sans" font-size="11" fill="#8e8e96">• Instant Redis token blacklist on logout</text>
+    <text x="30" y="248" class="mono" font-size="10" fill="#38bdf8">Revocation latency &lt; 5ms</text>
+
+    <rect x="18" y="274" width="244" height="104" rx="5" fill="#16161a" stroke="#26262c" stroke-width="1" />
+    <text x="30" y="296" class="sans" font-size="12" font-weight="600" fill="#f0f0f2">Rate Limiting &amp; DDoS</text>
+    <text x="30" y="314" class="sans" font-size="11" fill="#8e8e96">• 60 req/min per IP on public routes</text>
+    <text x="30" y="330" class="sans" font-size="11" fill="#8e8e96">• Automated IP ban after 5 failed logins</text>
+    <text x="30" y="346" class="sans" font-size="11" fill="#8e8e96">• Redis-backed sliding window</text>
+  </g>
+
+  <!-- Flow connector -->
+  <path d="M 638 295 L 664 295" stroke="#3b3b44" stroke-width="1.5" />
+  <polygon points="666,295 660,291 660,299" fill="#3b3b44" />
+
+  <!-- TIER 3: DATA STORAGE & ISOLATION -->
+  <g transform="translate(668, 94)">
+    <rect width="244" height="402" rx="8" fill="#121215" stroke="#222226" stroke-width="1" />
+    <rect x="18" y="16" width="80" height="20" rx="3" fill="#a855f7" fill-opacity="0.15" />
+    <text x="58" y="30" class="sans" font-size="10" font-weight="700" fill="#a855f7" text-anchor="middle">STORAGE TIER</text>
+    <text x="108" y="31" class="sans" font-size="13" font-weight="600" fill="#f0f0f2">Database &amp; AI</text>
+
+    <rect x="18" y="48" width="208" height="96" rx="5" fill="#16161a" stroke="#26262c" stroke-width="1" />
+    <text x="30" y="70" class="sans" font-size="12" font-weight="600" fill="#f0f0f2">AES-256 At Rest</text>
+    <text x="30" y="88" class="sans" font-size="11" fill="#8e8e96">PostgreSQL tablespace &amp;</text>
+    <text x="30" y="104" class="sans" font-size="11" fill="#8e8e96">S3 resume attachments encrypted.</text>
+    <text x="30" y="124" class="mono" font-size="10" fill="#a855f7">Volume key isolation</text>
+
+    <rect x="18" y="156" width="208" height="106" rx="5" fill="#16161a" stroke="#26262c" stroke-width="1" />
+    <text x="30" y="178" class="sans" font-size="12" font-weight="600" fill="#f0f0f2">Row-Level Security</text>
+    <text x="30" y="196" class="sans" font-size="11" fill="#8e8e96">• Postgres RLS policies</text>
+    <text x="30" y="212" class="sans" font-size="11" fill="#8e8e96">• Zero cross-tenant data leakage</text>
+    <text x="30" y="228" class="sans" font-size="11" fill="#8e8e96">• WHERE user_id = current_user()</text>
+    <text x="30" y="248" class="mono" font-size="10" fill="#10b981">Verified multi-tenant</text>
+
+    <rect x="18" y="274" width="208" height="104" rx="5" fill="#16161a" stroke="#26262c" stroke-width="1" />
+    <text x="30" y="296" class="sans" font-size="12" font-weight="600" fill="#f0f0f2">AI Zero-Retention</text>
+    <text x="30" y="314" class="sans" font-size="11" fill="#8e8e96">• OpenRouter zero data retention</text>
+    <text x="30" y="330" class="sans" font-size="11" fill="#8e8e96">• Resumes NOT used for training</text>
+    <text x="30" y="346" class="sans" font-size="11" fill="#8e8e96">• Ephemeral prompt generation</text>
+  </g>
+
+</svg>
