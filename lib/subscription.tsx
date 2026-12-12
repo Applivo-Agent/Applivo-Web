@@ -207,7 +207,7 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
       daily_limit: Number(candidate.daily_limit ?? 0),
       trial_days_remaining: Number(candidate.trial_days_remaining ?? 0),
       autopay_enabled: Boolean(candidate.autopay_enabled),
-      autopay_status: (typeof candidate.autopay_status === "string" ? candidate.autopay_status : Boolean(candidate.autopay_enabled) ? "active" : "off") as any,
+      autopay_status: (typeof candidate.autopay_status === "string" ? candidate.autopay_status : Boolean(candidate.autopay_enabled) ? "active" : "off") as Subscription["autopay_status"],
     } as Subscription;
   };
 

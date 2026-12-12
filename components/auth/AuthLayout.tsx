@@ -15,6 +15,8 @@ interface AuthLayoutProps {
   tab?: "signup" | "signin";
   /** Query string carried across the switch (e.g. ?next=...). */
   tabQuery?: string;
+  /** Shows the "Platform in development" badge (off for the admin sign-in). */
+  notice?: boolean;
 }
 
 export function AuthLayout({
@@ -24,6 +26,7 @@ export function AuthLayout({
   footer,
   tab,
   tabQuery,
+  notice = true,
 }: AuthLayoutProps) {
   return (
     <main className="public-flat min-h-screen w-full max-w-full flex flex-col items-center justify-center bg-[var(--sx-bg-080808)] px-4 py-8 relative overflow-x-hidden overflow-y-auto select-none">
@@ -108,13 +111,13 @@ export function AuthLayout({
             {!tab && supportingText && <p className="mt-1 text-[12.5px] leading-[1.55] text-[#8a8a90] [html.light_&]:text-[#71717a]">{supportingText}</p>}
           </div>
 
-          <div className="relative mt-3 inline-flex items-center gap-2 rounded-full border border-[#ffffff]/[0.08] bg-[#ffffff]/[0.04] px-2.5 py-1 [html.light_&]:border-[#0f0f11]/[0.08] [html.light_&]:bg-[#0f0f11]/[0.03]">
+          {notice && <div className="relative mt-3 inline-flex items-center gap-2 rounded-full border border-[#ffffff]/[0.08] bg-[#ffffff]/[0.04] px-2.5 py-1 [html.light_&]:border-[#0f0f11]/[0.08] [html.light_&]:bg-[#0f0f11]/[0.03]">
             <span className="relative flex h-1.5 w-1.5">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#a1a1aa] opacity-60" />
               <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#d4d4d8] [html.light_&]:bg-[#52525b]" />
             </span>
             <span className="text-[11.5px] text-[#a1a1aa] [html.light_&]:text-[#52525b]">Platform in development · Access opening soon</span>
-          </div>
+          </div>}
 
 
           <div className="relative mt-4 space-y-2.5">{children}</div>

@@ -2,6 +2,7 @@ import axios from "axios";
 import { nextQuery, safeNext } from "./safe-redirect";
 
 import { resolveApiBase } from "./url-config";
+import { currentArea, tokenKey, userKey } from "./session-keys";
 
 // One rule for every call: NEXT_PUBLIC_API_URL (without "/api"); empty in production = same origin.
 export const API_BASE = resolveApiBase({ NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL, NODE_ENV: process.env.NODE_ENV });
@@ -15,7 +16,8 @@ export const api = axios.create({
 // Attach JWT token to every request
 api.interceptors.request.use((config) => {
   if (typeof window !== "undefined") {
-    const token = localStorage.getItem("applivo_token");
+    // Admin pages send the admin session's token; every other page sends the user's.
+    const token = localStorage.getItem(tokenKey());
     if (token) config.headers.Authorization = `Bearer ${token}`;
   }
   return config;
@@ -27,9 +29,15 @@ api.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       if (typeof window !== "undefined") {
-        localStorage.removeItem("applivo_token");
-        localStorage.removeItem("applivo_user");
-        const path = window.location.pathname;
+        const area = currentArea();
+        localStorage.removeItem(tokenKey(area));
+        localStorage.removeItem(userKey(area));
+        const path = window.location.pathname.replace(/(.)\/+$/, "$1");      // the static site serves /login/ with a slash
+        if (area === "admin") {
+          // An expired admin session goes back to the admin sign-in, never the user one.
+          if (path !== "/admin/login") window.location.href = "/admin/login";
+          return Promise.reject(error);
+        }
         const isPublicPage =
           path === "/" ||
           path === "/contact" ||
@@ -224,7 +232,7 @@ export interface ConversationSummary {
 // ─── Chat ─────────────────────────────────────────────────────────────────
 export const chatApi = {
   // History is kept and loaded server-side per conversation; the client only sends the new message.
-  send: (data: { message: string; persona?: string; conversation_id?: string; job_id?: string }) =>
+  send: (data: { message: string; persona?: string; conversation_id?: string; new_conversation?: boolean; job_id?: string }) =>
     api.post<{ response: string; actions_taken: string[]; conversation_id?: string }>("/chat", data),
   credits: () => api.get("/chat/credits"),
   history: (limit = 50, conversationId?: string) =>

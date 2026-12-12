@@ -82,7 +82,7 @@ export function AppHeader() {
   const name = user?.full_name || user?.email || "Account";
   const initials = name.trim().charAt(0).toUpperCase() || "A";
   const isAdmin = user?.is_superuser ?? false;
-  const planLabel = isAdmin ? "Admin" : PLAN_LABEL[plan] ?? "Free";
+  const planLabel = PLAN_LABEL[plan] ?? "Free";
   const canUpgrade = !isAdmin && plan !== "premium";
 
   const items: { href: string; label: string; icon: typeof Settings }[] = [

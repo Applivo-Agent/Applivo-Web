@@ -47,6 +47,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const [refreshMinutesAgo, setRefreshMinutesAgo] = useState(0);
 
   // Keyboard shortcut for Cmd/Ctrl+K
+  // Same graphite palette as the user app (see AppShell), so admin surfaces, cards and portalled menus match it.
+  useEffect(() => {
+    document.documentElement.classList.add("app-graphite");
+    return () => document.documentElement.classList.remove("app-graphite");
+  }, []);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -267,7 +273,7 @@ interface CreditsOverviewData {
   );
 
   return (
-    <div className="app-shell dashboard-typography min-h-screen bg-[var(--app-sidebar)] text-white flex">
+    <div className="app-shell admin-app dashboard-typography min-h-screen bg-[var(--app-sidebar)] text-white flex">
       {/* Desktop Sidebar */}
       <aside
         className={cn(

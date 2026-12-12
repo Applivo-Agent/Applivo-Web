@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { NavBar } from "@/components/NavBar";
 import { contactApi, ContactPayload } from "@/lib/api";
-import { Loader2, Check, AlertCircle, ArrowUpRight, RotateCcw } from "lucide-react";
+import { Loader2, Check, AlertCircle, RotateCcw } from "lucide-react";
 import { siGithub, siInstagram, siX } from "simple-icons";
 import { Footer } from "@/components/Footer";
 
@@ -63,28 +63,24 @@ function GitHubIcon({ className = "h-4 w-4" }: { className?: string }) {
 const OFFICIAL_CHANNELS = [
   {
     name: "X",
-    handle: "x.com/applivo_in",
     href: "https://x.com/applivo_in",
     tooltip: "Follow @applivo_in on X",
     icon: XIcon,
   },
   {
     name: "Instagram",
-    handle: "instagram.com/applivo.in",
     href: "https://www.instagram.com/applivo.in/",
     tooltip: "Follow @applivo.in on Instagram",
     icon: InstagramIcon,
   },
   {
     name: "LinkedIn",
-    handle: "linkedin.com/company/applivo-agent",
     href: "https://www.linkedin.com/company/applivo-agent/",
     tooltip: "Connect with Applivo on LinkedIn",
     icon: LinkedInIcon,
   },
   {
     name: "GitHub",
-    handle: "github.com/Applivo-Agent",
     href: "https://github.com/Applivo-Agent",
     tooltip: "Applivo on GitHub",
     icon: GitHubIcon,
@@ -228,7 +224,7 @@ export default function ContactPage() {
               Questions about your account, billing or an application that needs attention. Tell us the page you were on and what you expected to happen.
             </p>
 
-            <div className="mt-10 max-w-[380px] border-t border-[#ffffff]/[0.07] [html.light_&]:border-[#0f0f11]/[0.08]">
+            <div className="mt-8 flex items-center gap-4">
               {OFFICIAL_CHANNELS.map((c) => {
                 const Icon = c.icon;
                 return (
@@ -238,12 +234,10 @@ export default function ContactPage() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={c.tooltip}
-                    className="group flex items-center gap-3 border-b border-[#ffffff]/[0.07] py-3.5 transition-colors [html.light_&]:border-[#0f0f11]/[0.08]"
+                    title={c.name}
+                    className="rounded text-zinc-500 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/40 [html.light_&]:hover:text-[#18181b]"
                   >
-                    <Icon className="h-[15px] w-[15px] text-zinc-400 transition-colors group-hover:text-white" />
-                    <span className="text-[13px] font-medium text-zinc-200 group-hover:text-white">{c.name}</span>
-                    <span className="ml-auto truncate text-[12px] text-zinc-500">{c.handle}</span>
-                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-zinc-600 transition-all group-hover:-translate-y-px group-hover:translate-x-px group-hover:text-white" />
+                    <Icon className="h-[17px] w-[17px]" />
                   </a>
                 );
               })}

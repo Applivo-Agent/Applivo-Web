@@ -53,10 +53,10 @@ export function SaveHint({ state, error }: { state: SaveState; error?: string | 
 
 export function PageHeading({ title, description, right }: { title: string; description: string; right?: ReactNode }) {
   return (
-    <div className="mb-2 flex items-start justify-between gap-4 border-b border-[var(--app-border-strong)] pb-5">
+    <div className="mb-8 flex items-start justify-between gap-4 border-b border-[var(--app-border)] pb-6">
       <div className="min-w-0">
-        <h1 className="text-[20px] font-semibold tracking-tight text-white">{title}</h1>
-        <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-zinc-400">{description}</p>
+        <h2 className="text-[20px] font-semibold tracking-tight text-white">{title}</h2>
+        <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-zinc-500">{description}</p>
       </div>
       {right}
     </div>

@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2, Send } from "lucide-react";
 import { toast } from "sonner";
 import { commsApi, type CommCategory } from "@/lib/api";
+import { PageIntro } from "@/components/page-intro";
 
 const LABELS: Record<CommCategory, { title: string; desc: string }> = {
   service_notice: { title: "Service notices", desc: "Maintenance, outages and important changes to Applivo." },
@@ -52,8 +53,7 @@ export default function CommunicationsPage() {
 
   return (
     <div className="dash-page w-full min-w-0">
-      <h1 className="text-[18px] font-semibold text-white">Email &amp; Telegram preferences</h1>
-      <p className="text-[12px] text-zinc-400 mt-1">Marketing messages are off until you opt in. {note}</p>
+      <PageIntro icon={Send} title="Email & Telegram preferences" description={<>Marketing messages are off until you opt in. {note}</>} />
       {error && <p className="mt-4 text-[13px] text-red-400">{error}</p>}
       {!prefs && !error && <Loader2 className="w-4 h-4 animate-spin text-zinc-400 mt-6" />}
       {prefs && (

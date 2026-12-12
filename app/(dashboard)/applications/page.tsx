@@ -22,8 +22,8 @@ import {
   X,
   CheckSquare,
   Square,
-  Check,
-} from "lucide-react";
+  Check, Layers } from "lucide-react";
+import { PageIntro } from "@/components/page-intro";
 
 interface Application {
   id: string;
@@ -323,16 +323,7 @@ export default function ApplicationsPage() {
   return (
     <div className="dash-page relative w-full min-w-0 space-y-6">
       {/* ── 1. Page Header (Clean, minimal, no banners) ─────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h1 className="text-[20px] font-semibold text-[var(--app-text)] tracking-tight">
-            Applications
-          </h1>
-          <p className="text-[13px] text-[var(--app-text-dim)] mt-1">
-            Track and manage your job applications.
-          </p>
-        </div>
-      </div>
+      <PageIntro icon={Layers} title="Applications" description="Track and manage your job applications." />
 
       {/* ── 2. Search and Filter Toolbar ─────────────────────────────── */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">

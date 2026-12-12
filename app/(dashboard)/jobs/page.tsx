@@ -94,6 +94,12 @@ export default function JobsPage() {
   const [showMobileFilters, setShowMobileFilters] = useState(false);
   const [selectedJob, setSelectedJob] = useState<any | null>(null);
 
+  // A search typed in the extension's card arrives as /jobs?q=…
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("q");
+    if (q) setSearchInput(q.slice(0, 120));
+  }, []);
+
   // Debounce search input and location input (300ms)
   useEffect(() => {
     const handler = setTimeout(() => {

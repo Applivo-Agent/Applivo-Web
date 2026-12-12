@@ -9,7 +9,7 @@ import { LumiProvider, useLumi } from "@/lib/lumi-context";
 import { LumiPanel } from "@/components/lumi-panel";
 import { useQuery } from "@tanstack/react-query";
 import { settingsV2Api } from "@/lib/api";
-import { applyDensity, applyMotionPref, applyTimezone } from "@/lib/prefs";
+import { applyTimezone } from "@/lib/prefs";
 import { useAccountThemeSync } from "@/lib/theme-client";
 
 interface ShellState {
@@ -37,6 +37,7 @@ function ShellBody({
   closeMobile,
   isChat,
   isJobs,
+  isSettings,
 }: {
   children: React.ReactNode;
   collapsed: boolean;
@@ -44,6 +45,7 @@ function ShellBody({
   closeMobile: () => void;
   isChat: boolean;
   isJobs: boolean;
+  isSettings: boolean;
 }) {
   const { isOpen: isLumiOpen } = useLumi();
   const isViewportConstrained = isChat || isJobs;
@@ -76,7 +78,10 @@ function ShellBody({
               ? "min-h-0 overflow-hidden p-0 flex flex-col"
               : isJobs
               ? "min-h-0 overflow-hidden px-4 md:px-6 pt-3 pb-3 flex flex-col"
-              : "px-4 md:px-6 overflow-x-hidden pt-4 pb-10"
+              : `px-4 md:px-6 pt-4 pb-10 ${
+                  // "hidden" turns <main> into a scroll container, which stops the sticky settings menu from sticking.
+                  isSettings ? "overflow-x-clip" : "overflow-x-hidden"
+                }`
           }`}
         >
           <div
@@ -134,24 +139,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const isChat = pathname === "/chat";
   const isJobs = pathname === "/jobs";
+  const isSettings = pathname === "/settings";
 
-  // Density comes from the saved setting (shared cache with the Settings page); the cached value avoids a flash.
+  // Account-level display settings (shared cache with the Settings page).
   const { data: savedSettings } = useQuery({
     queryKey: ["settings-v2"],
     queryFn: () => settingsV2Api.getAll().then((r) => r.data),
     staleTime: 30_000,
   });
-  const savedDensity: string | undefined = savedSettings?.data?.dashboard_layout;
   const savedTimezone: string | undefined = savedSettings?.data?.timezone;
-  useEffect(() => { applyDensity(savedDensity); }, [savedDensity]);
   useEffect(() => { applyTimezone(savedTimezone); }, [savedTimezone]);
   useAccountThemeSync(savedSettings?.data?.theme);
-
-  useEffect(() => {                                   // "Smooth transitions" preference -> <html data-motion>
-    applyMotionPref();
-    window.addEventListener("applivo-pref", applyMotionPref);
-    return () => window.removeEventListener("applivo-pref", applyMotionPref);
-  }, []);
 
   return (
     <ShellContext.Provider value={{ collapsed, mobileOpen, toggle, expand, closeMobile }}>
@@ -162,6 +160,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           closeMobile={closeMobile}
           isChat={isChat}
           isJobs={isJobs}
+          isSettings={isSettings}
         >
           {children}
         </ShellBody>

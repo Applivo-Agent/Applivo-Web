@@ -3,6 +3,8 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { applicationsApi } from "@/lib/api";
 import { formatDate } from "@/lib/utils";
+import { Star } from "lucide-react";
+import { PageIntro } from "@/components/page-intro";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const INTERVIEW_STATUSES = ["interview_scheduled", "interview_completed"];
@@ -20,7 +22,8 @@ export default function InterviewsPage() {
   const items = (data ?? []).slice().sort((a, b) => String(a.interview_date ?? "9999").localeCompare(String(b.interview_date ?? "9999")));
 
   return (
-    <div className="dash-page w-full min-w-0">
+    <div className="dash-page w-full min-w-0 space-y-6">
+      <PageIntro icon={Star} title="Interviews" description="Upcoming and past interviews from your applications." />
       <section className="rounded-xl border border-[var(--app-border-strong)] bg-[var(--app-card)] p-4">
         <header className="flex items-baseline justify-between gap-3 mb-3">
           <h2 className="text-[14px] font-medium text-white">Interviews</h2>

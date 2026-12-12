@@ -210,6 +210,8 @@ export function LumiProvider({ children }: { children: React.ReactNode }) {
         message: payload.message,
         persona: payload.persona,
         conversation_id: payload.conversationId || undefined,
+        // No id means "New chat": never let the server fold this into the latest conversation.
+        new_conversation: !payload.conversationId,
         job_id: payload.jobId,
       });
       return res.data;

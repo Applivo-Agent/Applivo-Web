@@ -12,8 +12,10 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/lib/auth";
 import { extApi } from "@/lib/api";
+import { useSubscription } from "@/lib/subscription";
 import {
   bridgeRequest, onBridgeEvent,
   type ExtensionState, type RunState, type QueueReply, type StartReply, type BeginPairReply, type CompletePairReply, type SyncMessagesReply,
@@ -45,6 +47,9 @@ interface ExtensionContextType {
 
 const ExtensionContext = createContext<ExtensionContextType | null>(null);
 
+/** Queries whose data the extension can change. */
+const LIVE_KEYS = ["dashboard", "queue-status", "analytics-perf", "quota-usage", "applications", "profile", "resumes", "ext-"];
+
 const AUTO_KEY = "applivo_ext_autoconnect"; // "off" after the user disconnects on purpose
 const DEVICE_KEY = "applivo_ext_device";
 
@@ -71,6 +76,10 @@ function toStatus(s: ExtensionState | null): ExtensionStatus {
 
 export function ExtensionProvider({ children }: { children: React.ReactNode }) {
   const { isAuthenticated } = useAuth();
+  const qc = useQueryClient();
+  const { refresh: refreshPlan } = useSubscription();
+  const refreshPlanRef = useRef(refreshPlan);
+  refreshPlanRef.current = refreshPlan;
   const [info, setInfo] = useState<ExtensionState | null>(null);
   const [status, setStatus] = useState<ExtensionStatus>("checking");
   const [busy, setBusy] = useState(false);
@@ -149,10 +158,15 @@ export function ExtensionProvider({ children }: { children: React.ReactNode }) {
     })();
     const off = onBridgeEvent((type, payload) => {
       if (type === "run") setRun(payload as RunState);
+      else if (type === "changed") {
+        // The extension recorded an application or the user edited something in its card: show it here without a reload.
+        void qc.invalidateQueries({ predicate: (q) => LIVE_KEYS.some((k) => String(q.queryKey[0]).startsWith(k)) });
+        void refreshPlanRef.current();
+      }
       else apply(payload as ExtensionState);
     });
     return () => { cancelled = true; off(); };
-  }, [apply]);
+  }, [apply, qc]);
 
   // Pick up a run that is already going (page reload mid-run).
   useEffect(() => {

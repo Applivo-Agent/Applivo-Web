@@ -2221,16 +2221,6 @@ html {
   line-height: 16px !important;
 }
 
-/* "Smooth transitions" off (Settings > Appearance): no animated transitions or keyframes anywhere. */
-html[data-motion="reduced"] *,
-html[data-motion="reduced"] *::before,
-html[data-motion="reduced"] *::after {
-  animation-duration: 0.001ms !important;
-  animation-iteration-count: 1 !important;
-  transition-duration: 0.001ms !important;
-  scroll-behavior: auto !important;
-}
-
 /* The pricing card's price keeps its landing-page size inside the compact user-app type scale. */
 .user-app [data-plan-price] {
   font-size: 29px !important;
@@ -2250,9 +2240,7 @@ html[data-motion="reduced"] *::after {
   }
 }
 
-/* ── Density (Settings → Appearance) ──────────────────────────────────────────
-   html[data-density] is set from the saved setting. "comfortable" is the baseline; only the user app is
-   affected (the admin console is not inside .user-app). */
+/* ── Spacing of the signed-in app (the admin console is not inside .user-app) ── */
 .user-app {
   --d-gap: 12px;
   --d-card-pad: 20px;
@@ -2260,25 +2248,11 @@ html[data-motion="reduced"] *::after {
   --d-grid-gap: 16px;
 }
 
-html[data-density="compact"] .user-app {
-  --d-gap: 8px;
-  --d-card-pad: 14px;
-  --d-row-y: 6px;
-  --d-grid-gap: 10px;
-}
-
-html[data-density="spacious"] .user-app {
-  --d-gap: 20px;
-  --d-card-pad: 26px;
-  --d-row-y: 14px;
-  --d-grid-gap: 22px;
-}
-
 .user-app .dash-page {
   gap: var(--d-gap) !important;
 }
 
-/* pages set !gap-3 themselves: this makes that value density-aware */
+/* one grid gap across pages */
 .user-app main .grid:is([class*="gap-3"], [class*="gap-4"], [class*="gap-5"], [class*="gap-6"]) {
   gap: var(--d-grid-gap);
 }
@@ -2994,9 +2968,8 @@ html.app-graphite:not(.light) .app-nav-item[aria-current="page"]::before {
 }
 html.app-graphite:not(.light) .app-nav-label { color: var(--app-label); letter-spacing: .06em; }
 html.app-graphite:not(.light) .app-search { background: var(--app-inset); border-color: var(--app-border-strong); }
-html.app-graphite:not(.light) :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus-visible,
 html.app-graphite:not(.light) :is(button, a, [role="button"], [role="tab"], [role="switch"]):focus-visible {
-  outline: 2px solid var(--focus-ring); outline-offset: 2px;
+  outline: 1px solid rgba(128, 128, 128, 0.45); outline-offset: 2px;
 }
 html.app-graphite:not(.light) ::selection { background: rgba(255, 255, 255, 0.22); }
 /* solid primary action, opt-in: white on dark, near-black on light */
@@ -3033,4 +3006,48 @@ html.light .btn-solid:hover { background: #000000; }
   font-weight: 500 !important;
   letter-spacing: -0.055em !important;
   line-height: 0.92 !important;
+}
+
+/* No browser focus box. Text fields and mouse/programmatic focus on cards, panels and dialogs never
+   get Chrome's square outline; keyboard users still get a faint ring that follows the corner radius. */
+:focus:not(:focus-visible),
+input:focus, textarea:focus, select:focus, [contenteditable]:focus,
+[tabindex="-1"]:focus, [role="dialog"]:focus, main:focus {
+  outline: none;
+}
+:focus-visible {
+  outline: 1px solid rgba(128, 128, 128, 0.45);
+  outline-offset: 2px;
+}
+input:focus-visible, textarea:focus-visible, select:focus-visible, [contenteditable]:focus-visible,
+[tabindex="-1"]:focus-visible, [role="dialog"]:focus-visible, main:focus-visible {
+  outline: none;
+}
+
+/* Admin uses the user app's graphite palette (AdminShell adds html.app-graphite). Older admin panels hard-code
+   see-through whites and zinc shades for cards, rows and borders; map those onto the same tokens the user app uses
+   so every admin card, inner row and divider matches it. Overlays (bg-black/*) and solid buttons are left alone. */
+html.app-graphite:not(.light) .admin-app :is(.bg-zinc-950, .bg-zinc-950\/60, .bg-zinc-900, .bg-zinc-900\/30, .bg-zinc-900\/40,
+  .bg-zinc-900\/60, .bg-zinc-900\/90) {
+  background-color: var(--app-card);
+}
+html.app-graphite:not(.light) .admin-app :is(.bg-white\/\[0\.015\], .bg-white\/\[0\.02\], .bg-white\/\[0\.03\], .bg-white\/\[0\.04\],
+  .bg-white\/\[0\.05\], .bg-white\/5, .bg-white\/\[0\.06\], .bg-zinc-800\/40, .bg-zinc-800\/50, .bg-zinc-800\/60) {
+  background-color: var(--app-nested);
+}
+html.app-graphite:not(.light) .admin-app :is(.border-white\/\[0\.02\], .border-white\/\[0\.03\], .border-white\/\[0\.04\],
+  .border-white\/\[0\.05\], .border-white\/5, .border-white\/\[0\.06\]) {
+  border-color: var(--app-border);
+}
+html.app-graphite:not(.light) .admin-app :is(.border-white\/\[0\.07\], .border-white\/\[0\.08\], .border-white\/10, .border-zinc-800,
+  .border-zinc-800\/80, .border-zinc-700\/40, .border-zinc-700\/50) {
+  border-color: var(--app-border-strong);
+}
+/* Activity heatmap: a white ramp instead of blue, like the user app's monochrome charts. */
+html.app-graphite:not(.light) .admin-app {
+  --heat-0: #262626;
+  --heat-1: #4a4a4a;
+  --heat-2: #7a7a7a;
+  --heat-3: #b0b0b0;
+  --heat-4: #f2f2f2;
 }

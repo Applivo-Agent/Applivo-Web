@@ -5,6 +5,7 @@ import { Shield, Key, Fingerprint, AlertTriangle, Laptop, Monitor, Smartphone, T
 import { motion } from "framer-motion";
 import { api, authApi } from "@/lib/api";
 import { toast } from "sonner";
+import { PageIntro } from "@/components/page-intro";
 
 interface Session {
   id: string;
@@ -125,7 +126,8 @@ export default function SecurityPage() {
   };
 
   return (
-    <div className="w-full min-w-0 space-y-4">
+    <div className="w-full min-w-0 space-y-6">
+      <PageIntro icon={Shield} title="Security" description="Your password and the devices signed in to your account." />
 
       <div className="grid gap-4">
         {/* Password Section */}

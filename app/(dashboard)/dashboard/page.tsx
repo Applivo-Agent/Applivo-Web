@@ -19,8 +19,7 @@ import {
   ChevronDown,
   MoreHorizontal,
   Layers,
-  Building2,
-} from "lucide-react";
+  Building2, LayoutGrid } from "lucide-react";
 import {
   ResponsiveContainer,
   AreaChart,
@@ -41,6 +40,7 @@ import { DeployDialog } from "@/components/deploy-dialog";
 import { RunPanel } from "@/components/run-panel";
 import { CompanyLogo } from "@/components/jobs/company-logo";
 import { cn } from "@/lib/utils";
+import { PageIntroHeading } from "@/components/page-intro";
 
 /* ─── Helpers ─── */
 function formatTokenCount(tokens: number): string {
@@ -191,7 +191,12 @@ function MiniSparkline({
 }
 
 /* ─── Custom Tooltip for Token Usage Line Chart (Teal & White) ─── */
-function TokenChartTooltip({ active, payload, label }: any) {
+type TopJob = {
+  id: string; title: string; company?: string; company_name?: string; company_logo_url?: string | null; source_url?: string; location?: string | null;
+  work_mode?: string | null; job_type?: string | null; match_score?: number | null; analysis?: { match_score?: number | null } | null; posted_at?: string; created_at?: string;
+};
+type TokenPoint = { prompt_tokens?: number; completion_tokens?: number; tokens?: number; display_date?: string };
+function TokenChartTooltip({ active, payload, label }: { active?: boolean; payload?: { payload: TokenPoint }[]; label?: string | number }) {
   if (active && payload && payload.length) {
     const data = payload[0].payload;
     const input = data.prompt_tokens ?? 0;
@@ -570,14 +575,7 @@ export default function DashboardPage() {
     <div className="w-full min-w-0 space-y-4 pb-8">
       {/* ── Section B: System Overview Header ── */}
       <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pt-1">
-        <div className="min-w-0">
-          <h1 className="text-[20px] sm:text-[22px] font-semibold tracking-tight text-[var(--app-text)]">
-            System Overview
-          </h1>
-          <p className="mt-0.5 text-[12.5px] text-[var(--app-text-dim)]">
-            Real-time pipeline monitoring and automated application execution.
-          </p>
-        </div>
+        <PageIntroHeading icon={LayoutGrid} title="System Overview" description="Real-time pipeline monitoring and automated application execution." />
 
         {/* Primary action buttons */}
         <div className="flex flex-wrap items-center gap-2 self-start sm:self-center">
@@ -1050,7 +1048,7 @@ export default function DashboardPage() {
               </button>
             </div>
           ) : (
-            topJobsList.slice(0, 5).map((job: any) => {
+            topJobsList.slice(0, 5).map((job: TopJob) => {
               const matchScore =
                 job.analysis?.match_score != null && job.analysis.match_score > 0
                   ? Math.round(job.analysis.match_score)

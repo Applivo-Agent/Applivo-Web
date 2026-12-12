@@ -4,15 +4,6 @@ import { useMemo, useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { analyticsApi } from "@/lib/api";
 import {
-  CartesianGrid,
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-import {
   Download,
   Loader2,
   Send,
@@ -24,12 +15,13 @@ import {
   Briefcase,
   Building2,
   Globe,
-  Laptop,
-} from "lucide-react";
+  Laptop, BarChart3 } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { useThemePreference } from "@/lib/theme-client";
 import { cn } from "@/lib/utils";
+import { PageIntroHeading } from "@/components/page-intro";
+import { FunnelChart } from "@/components/analytics/funnel-chart";
 
 type DateRange = 7 | 30 | 90;
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -92,65 +84,6 @@ function RankedList({
         </li>
       ))}
     </ol>
-  );
-}
-
-const SERIES_ORDER: Record<string, number> = {
-  applied: 1,
-  responses: 2,
-  interviews: 3,
-};
-
-function ChartTooltipContent({ active, payload, label }: any) {
-  if (!active || !payload?.length) return null;
-  const date = payload[0]?.payload?.date;
-  const title = date
-    ? new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", {
-        weekday: "short",
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-        timeZone: "UTC",
-      })
-    : label;
-
-  const sorted = [...payload].sort(
-    (a: any, b: any) =>
-      (SERIES_ORDER[a.dataKey] ?? 99) - (SERIES_ORDER[b.dataKey] ?? 99)
-  );
-
-  return (
-    <div className="rounded-lg border border-zinc-800 bg-zinc-900/95 backdrop-blur-md px-3.5 py-2.5 text-[12px] shadow-xl space-y-2 min-w-[175px]">
-      <div className="font-medium text-zinc-400 border-b border-zinc-800/80 pb-1.5 text-[11.5px]">
-        {title}
-      </div>
-      <div className="space-y-1.5">
-        {sorted.map((p: any) => {
-          const isApp = p.dataKey === "applied";
-          const isResp = p.dataKey === "responses";
-          const dotStyle = isApp
-            ? "bg-zinc-100 border border-zinc-400"
-            : isResp
-            ? "bg-teal-500 border border-teal-600 dark:border-teal-400"
-            : "bg-indigo-500 border border-indigo-600 dark:border-indigo-400";
-
-          return (
-            <div
-              key={String(p.dataKey)}
-              className="flex items-center justify-between gap-5 text-[12px]"
-            >
-              <span className="flex items-center gap-2 text-zinc-400">
-                <span className={cn("h-2 w-2 rounded-full shrink-0 shadow-2xs", dotStyle)} />
-                <span>{p.name}</span>
-              </span>
-              <span className="tabular-nums font-semibold text-zinc-100">
-                {p.value?.toLocaleString() ?? 0}
-              </span>
-            </div>
-          );
-        })}
-      </div>
-    </div>
   );
 }
 
@@ -227,37 +160,10 @@ export default function AnalyticsPage() {
   const responseTime = perf?.response_time;
   const totalAccountApps = perf?.total_account_applications ?? 0;
 
-  const appliedTotal = useMemo(
-    () => activity.reduce((a, d) => a + (Number(d.applied) || 0), 0),
-    [activity]
-  );
-  const periodTotalResponses = useMemo(
-    () => activity.reduce((a, d) => a + (Number(d.responses) || 0), 0),
-    [activity]
-  );
-  const periodTotalInterviews = useMemo(
-    () => activity.reduce((a, d) => a + (Number(d.interviews) || 0), 0),
-    [activity]
-  );
-  const periodTotalActivity = useMemo(
-    () =>
-      activity.reduce(
-        (a, d) =>
-          a + (Number(d.applied) || 0) + (Number(d.responses) || 0) + (Number(d.interviews) || 0),
-        0
-      ),
-    [activity]
-  );
-
   const { resolved } = useThemePreference();
   const isDark = resolved !== "light";
 
-  // Palette Configuration: Token Usage Aesthetic
-  const appLine = isDark ? "#f4f4f5" : "#18181b";
-  const respLine = isDark ? "#14b8a6" : "#0d9488";
-  const intLine = isDark ? "#818cf8" : "#6366f1";
 
-  const stageMax = Math.max(...stages.map((s) => s.count), 1);
   const queuedTotal = (queue?.queued ?? 0) + (queue?.pending_approval ?? 0);
 
   // ── 4 KPI Cards configuration ──────────────────────────────────────────────
@@ -285,14 +191,7 @@ export default function AnalyticsPage() {
     <div className="dash-page relative w-full min-w-0 space-y-6">
       {/* ── Header & Date Range Controls ────────────────────────────── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-[20px] font-semibold text-[var(--app-text)] tracking-tight">
-            Analytics
-          </h1>
-          <p className="text-[13px] text-[var(--app-text-dim)] mt-0.5">
-            Understand your job search activity and application progress.
-          </p>
-        </div>
+        <PageIntroHeading icon={BarChart3} title="Analytics" description="Understand your job search activity and application progress." />
 
         <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
           {/* Date Range Selector */}
@@ -459,139 +358,9 @@ export default function AnalyticsPage() {
             </div>
           </div>
 
-          {/* ── ROW 2: Application Activity Chart ───────────────────────── */}
-          <div className="rounded-lg border border-[var(--app-border)] bg-[var(--app-card)] p-5 shadow-xs">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-              <div>
-                <h2 className="text-[15px] font-semibold text-[var(--app-text)] tracking-tight">
-                  Application Activity
-                </h2>
-                <p className="text-[12px] text-[var(--app-text-dim)] mt-0.5">
-                  {appliedTotal} applied · {periodTotalResponses} responses · {periodTotalInterviews} interviews across {days} days
-                </p>
-              </div>
-
-              {/* Chart Legend */}
-              <div className="flex items-center gap-4 text-[12px] text-[var(--app-text-dim)] shrink-0">
-                <span className="inline-flex items-center gap-1.5 font-medium">
-                  <span className="h-2 w-2 rounded-full bg-zinc-100 border border-zinc-500 shadow-2xs" />
-                  Applications
-                </span>
-                <span className="inline-flex items-center gap-1.5 font-medium">
-                  <span className="h-2 w-2 rounded-full bg-teal-500 border border-teal-600 dark:border-teal-400 shadow-2xs" />
-                  Responses
-                </span>
-                <span className="inline-flex items-center gap-1.5 font-medium">
-                  <span className="h-2 w-2 rounded-full bg-indigo-500 border border-indigo-600 dark:border-indigo-400 shadow-2xs" />
-                  Interviews
-                </span>
-              </div>
-            </div>
-
-            {periodTotalActivity === 0 ? (
-              <div className="py-12 text-center">
-                <p className="text-[13px] text-[var(--app-label)]">
-                  No activity recorded in the last {days} days.
-                </p>
-                <Link
-                  href="/applications"
-                  className="mt-1 text-[12px] text-[var(--app-text)] hover:underline font-medium inline-block"
-                >
-                  View your application history
-                </Link>
-              </div>
-            ) : (
-              <div className="h-64 w-full" role="img" aria-label="Application activity chart">
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart
-                    data={activity}
-                    margin={{ top: 12, right: 6, left: 10, bottom: 4 }}
-                  >
-                    {/* Minimal dashed horizontal gridlines, zero vertical gridlines */}
-                    <CartesianGrid
-                      stroke="var(--chart-grid)"
-                      vertical={false}
-                      strokeDasharray="4 4"
-                    />
-
-                    {/* XAxis: Compact, evenly spaced date labels without clutter */}
-                    <XAxis
-                      dataKey="name"
-                      tick={{ fill: "var(--chart-axis)", fontSize: 11 }}
-                      axisLine={false}
-                      tickLine={false}
-                      interval="preserveStartEnd"
-                      minTickGap={24}
-                    />
-
-                    {/* YAxis: Right-oriented clean numbers with K formatting if values grow */}
-                    <YAxis
-                      orientation="right"
-                      allowDecimals={false}
-                      tick={{ fill: "var(--chart-axis)", fontSize: 11 }}
-                      axisLine={false}
-                      tickLine={false}
-                      width={36}
-                      tickFormatter={(val: number) =>
-                        val >= 1000
-                          ? `${(val / 1000).toFixed(val % 1000 === 0 ? 0 : 1)}k`
-                          : String(val)
-                      }
-                    />
-
-                    {/* Hover tooltip with subtle dashed vertical guide */}
-                    <Tooltip
-                      content={<ChartTooltipContent />}
-                      cursor={{
-                        stroke: "var(--chart-cursor)",
-                        strokeDasharray: "3 3",
-                        strokeWidth: 1,
-                      }}
-                    />
-
-                    {/* Applications series */}
-                    <Line
-                      isAnimationActive={false}
-                      type="monotone"
-                      dataKey="applied"
-                      name="Applications"
-                      stroke={appLine}
-                      strokeWidth={1.5}
-                      dot={false}
-                      activeDot={{ r: 3 }}
-                    />
-
-                    {/* Responses series */}
-                    <Line
-                      isAnimationActive={false}
-                      type="monotone"
-                      dataKey="responses"
-                      name="Responses"
-                      stroke={respLine}
-                      strokeWidth={1.25}
-                      dot={false}
-                    />
-
-                    {/* Interviews series */}
-                    <Line
-                      isAnimationActive={false}
-                      type="monotone"
-                      dataKey="interviews"
-                      name="Interviews"
-                      stroke={intLine}
-                      strokeWidth={1.25}
-                      strokeDasharray="4 3"
-                      dot={false}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
-            )}
-          </div>
-
           {/* ── ROW 3: Application Funnel ───────────────────────────────── */}
-          <div className="rounded-lg border border-[var(--app-border)] bg-[var(--app-card)] p-5 shadow-xs">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-4 pb-2 border-b border-[var(--app-border)]">
+          <div className="rounded-xl border border-[var(--app-border)] bg-[var(--app-card)] p-6 shadow-xs">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-6">
               <div>
                 <h2 className="text-[15px] font-semibold text-[var(--app-text)] tracking-tight">
                   Application Funnel
@@ -602,49 +371,7 @@ export default function AnalyticsPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {stages.map((stage) => {
-                const count = stage.count ?? 0;
-                const percentageOfTotal =
-                  appliedTotal > 0 ? Math.round((count / appliedTotal) * 100) : 0;
-
-                return (
-                  <div
-                    key={stage.key}
-                    className="p-3.5 rounded-md border border-[var(--app-border)] bg-[var(--app-nested)] flex flex-col justify-between"
-                  >
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-[12px] font-medium text-[var(--app-text)]">
-                        {stage.name}
-                      </span>
-                      <span className="text-[16px] font-semibold text-[var(--app-text)] tabular-nums">
-                        {count}
-                      </span>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <div className="h-1.5 rounded-full bg-[var(--app-card)] border border-[var(--app-border)] overflow-hidden">
-                        <div
-                          className="h-full rounded-full bg-[var(--app-text)] opacity-70 transition-all duration-300"
-                          style={{
-                            width: `${count ? Math.max((count / stageMax) * 100, 3) : 0}%`,
-                          }}
-                        />
-                      </div>
-
-                      <div className="flex items-center justify-between text-[11px] text-[var(--app-label)] pt-0.5">
-                        <span>
-                          {stage.conversion_rate !== null && stage.conversion_rate !== undefined
-                            ? `${stage.conversion_rate}% conversion`
-                            : "Baseline"}
-                        </span>
-                        <span>{percentageOfTotal}% of total</span>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+            <FunnelChart activity={activity} stages={stages} isDark={isDark} />
 
             {queuedTotal > 0 && (
               <p className="mt-3.5 pt-3 border-t border-[var(--app-border)] text-[12px] text-[var(--app-text-dim)]">

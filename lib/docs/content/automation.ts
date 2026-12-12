@@ -505,13 +505,15 @@ async function simulateTyping(element, text) {
     title: "Extension permissions, privacy, and security",
     description: "Exhaustive breakdown of Chrome Manifest V3 permissions, local data storage boundaries, and privacy safeguards.",
     blocks: [
-      p("The Applivo Chrome Extension asks Chrome for two permissions plus access to the job sites it supports and to Applivo."),
+      p("The Applivo Chrome Extension asks Chrome for four permissions plus access to the job sites it supports and to Applivo."),
       img("Chrome extension manifest permissions", "docs-extension-permissions.png"),
       h2("Chrome permissions"),
       table(
         ["Permission", "Why it is needed", "Boundary"],
         ["`storage`", "Keeps your revocable extension token, plan status and short-lived run state in the extension's own storage.", "Not readable by web pages."],
         ["`alarms`", "Schedules the next step and a timeout while a run you started is in progress.", "Holds no user data."],
+        ["`activeTab`", "Lets the toolbar icon show the Applivo card on the page you are looking at.", "Only that tab, and only after you click the icon."],
+        ["`scripting`", "Adds and removes the card's rounded frame on that page.", "Used only for the card. It does not read the page."],
       ),
       h2("Site access"),
       ul(
@@ -522,7 +524,7 @@ async function simulateTyping(element, text) {
       h2("What the extension does not do"),
       ul(
         "It does not read or send your passwords or cookies.",
-        "It does not record browsing history or read tabs outside the supported sites.",
+        "It does not record browsing history or read page content outside the supported sites. When you click the icon it checks the current tab's address on your device, to show whether a supported job page is open.",
         "It does not download or run code from the internet; all code ships inside the extension.",
         "It does not submit an application unless you authorized automatic submission for that run (or turned on Auto-submit yourself on a page). Auto-submit is off by default.",
         "It reads your Internshala inbox only after you press Sync messages in Applivo, and refreshes it while you have the chat page open and stay connected.",

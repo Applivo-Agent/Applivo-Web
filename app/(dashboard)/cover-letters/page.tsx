@@ -3,10 +3,11 @@ import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { coverLettersApi, jobsApi } from "@/lib/api";
 import { useSubscription } from "@/lib/subscription";
-import { PenLine, FileText, Send, Wand2, ArrowRight, Clock, Crown, Download, Eye, Trash2, Plus, X, Loader2 } from "lucide-react";
+import { PenLine, FileText, Send, Wand2, ArrowRight, Clock, Crown, Download, Eye, Trash2, Plus, X, Loader2, BookOpen } from "lucide-react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { PageIntro } from "@/components/page-intro";
 
 interface CoverLetter {
   id: string;
@@ -96,10 +97,8 @@ export default function CoverLettersPage() {
 
   return (
     <div className="dash-page w-full min-w-0">
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div />
-        </div>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <PageIntro icon={BookOpen} title="Cover Letters" description="Tailored cover letters for the jobs you apply to." />
         {canAccess("cover_letters") && (
           <button 
             onClick={() => setShowGenerate(true)}

@@ -74,6 +74,8 @@ interface JobPreferencesForm {
   preferred_industries: string;
 }
 
+type ApiFailure = { response?: { data?: { detail?: string | { msg?: string }[] } } } | null | undefined;
+
 export default function OnboardingPage() {
   const router = useRouter();
   const { user, refreshUser } = useAuth();
@@ -182,7 +184,7 @@ export default function OnboardingPage() {
             }));
           }
           if (s.education && s.education.length > 0) {
-            setEducation(s.education.map((e: any) => ({
+            setEducation(s.education.map((e: Partial<EduEntry> & { year?: string | number }) => ({
               degree: e.degree || "",
               field: e.field || "",
               institution: e.institution || "",
@@ -191,7 +193,7 @@ export default function OnboardingPage() {
             })));
           }
           if (s.work_experience && s.work_experience.length > 0) {
-            setExperience(s.work_experience.map((e: any) => ({
+            setExperience(s.work_experience.map((e: Partial<ExpEntry>) => ({
               title: e.title || "",
               company: e.company || "",
               start_date: e.start_date || "",
@@ -201,7 +203,7 @@ export default function OnboardingPage() {
             })));
           }
           if (s.skills && s.skills.length > 0) {
-            setSkills(s.skills.map((sk: any) => ({
+            setSkills(s.skills.map((sk: Partial<SkillEntry>) => ({
               name: sk.name || "",
               category: sk.category || "General",
               is_primary: Boolean(sk.is_primary),
@@ -411,8 +413,8 @@ export default function OnboardingPage() {
         try {
           await onboardingApi.finish();
           await refreshUser();
-        } catch (finishErr: any) {
-          const detail = finishErr?.response?.data?.detail;
+        } catch (finishErr: unknown) {
+          const detail = (finishErr as ApiFailure)?.response?.data?.detail;
           if (typeof detail === "string" && detail.toLowerCase().includes("verify")) {
             toast.error(detail);
             return;
@@ -435,7 +437,7 @@ export default function OnboardingPage() {
         next();
       }
     } catch (err: unknown) {
-      const errorDetail = (err as any)?.response?.data?.detail;
+      const errorDetail = (err as ApiFailure)?.response?.data?.detail;
       const errorMessage = Array.isArray(errorDetail)
         ? errorDetail[0]?.msg || "Invalid input"
         : typeof errorDetail === "string"

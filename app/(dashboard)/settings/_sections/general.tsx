@@ -55,7 +55,7 @@ export function GeneralSection() {
         </SettingRow>
       </SettingCard>
 
-      <SettingCard anchor="general-reset" title="Reset preferences" description="Put the saved account preferences (time zone, density, notification and automation options) back to their defaults. Your profile, resumes and applications are not touched.">
+      <SettingCard anchor="general-reset" title="Reset preferences" description="Put the saved account preferences (time zone, notification and automation options) back to their defaults. Your profile, resumes and applications are not touched.">
         <button type="button" className={buttonCls} onClick={() => setConfirmReset(true)}>Reset preferences…</button>
       </SettingCard>
 

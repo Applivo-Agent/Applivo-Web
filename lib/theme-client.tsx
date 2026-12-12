@@ -5,6 +5,7 @@ import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Toaster } from "sonner";
 import { settingsV2Api } from "@/lib/api";
+import { tokenKey } from "@/lib/session-keys";
 import { THEME_STORAGE_KEY, isThemeSwitchEnabled, isThemedPath, normalizeTheme, resolveInitialTheme, type ThemePreference } from "@/lib/theme";
 
 /** One provider for the whole app. Outside the authenticated shells (or with the flag off) the theme is forced to dark. */
@@ -52,7 +53,7 @@ export function useThemePreference() {
   const setPreference = useCallback((next: ThemePreference) => {
     setTheme(next);
     let signedIn = false;
-    try { signedIn = !!window.localStorage.getItem("applivo_token"); } catch { /* storage unavailable */ }
+    try { signedIn = !!window.localStorage.getItem(tokenKey()); } catch { /* storage unavailable */ }
     if (!signedIn) return;                                  // visitors keep the choice in this browser only
     settingsV2Api
       .updateGeneral({ theme: next })

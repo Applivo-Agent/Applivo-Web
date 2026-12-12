@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { AlertCircle, RefreshCw, ShieldCheck } from "lucide-react";
+import { AlertCircle, RefreshCw, ShieldCheck, Link2 } from "lucide-react";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/utils";
 
@@ -24,6 +24,7 @@ import {
   integrationsApi,
   type IntegrationItem,
 } from "@/lib/api";
+import { PageIntro } from "@/components/page-intro";
 
 const CALLBACK_ERRORS: Record<string, string> = {
   missing_parameters: "The authorization response was incomplete. Please try again.",
@@ -169,12 +170,7 @@ export default function ConnectPage() {
       />
     ) : (
     <div className="dash-page w-full min-w-0 space-y-6">
-      <div>
-        <h1 className="text-[20px] font-semibold text-[var(--app-text)] tracking-tight">Connections</h1>
-        <p className="text-[13px] text-[var(--app-text-dim)] mt-1">
-          Link the tools you already use so Applivo can import your documents, track recruiter replies and send you alerts.
-        </p>
-      </div>
+      <PageIntro icon={Link2} title="Connections" description="Link the tools you already use so Applivo can import your documents, track recruiter replies and send you alerts." />
       {loading ? (
         <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (

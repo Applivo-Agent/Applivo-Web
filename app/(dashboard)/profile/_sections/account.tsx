@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { Copy, CreditCard, ShieldCheck } from "lucide-react";
+import { Copy, CreditCard } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { buttonCls } from "@/components/settings/controls";
@@ -140,12 +140,6 @@ export function AccountDetailsSection({ user, subscription }: AccountDetailsSect
 
       <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[12px] text-[var(--app-text-dim)]">
         <span className="inline-flex items-center gap-1.5">
-          {user?.is_superuser && (
-            <>
-              <ShieldCheck className="h-3.5 w-3.5" />
-              Admin access ·
-            </>
-          )}
           Support ID: <span className="font-mono">{user?.id ? String(user.id).slice(0, 8) : "—"}</span>
           {user?.id && (
             <button type="button" onClick={copyId} className="rounded p-0.5 hover:text-[var(--app-text)]" aria-label="Copy support ID">

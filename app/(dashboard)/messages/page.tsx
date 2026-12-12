@@ -621,135 +621,137 @@ export default function MessagesPage() {
         <section className={cn(mobileDetailView ? "flex" : "hidden md:flex", "min-w-0 flex-1 flex-col")}>
           {selectedConversation ? (
             <>
-              <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--app-border)] px-5 py-3.5">
-                <div className="flex min-w-0 items-center gap-3">
+              <div className="flex-1 overflow-y-auto">
+                <div className="mx-auto max-w-[720px] px-5 py-7 sm:px-8">
+                  {/* Subject and actions */}
                   <button
                     type="button"
                     onClick={() => setMobileDetailView(false)}
-                    className={cn(ICON_BTN, "md:hidden")}
-                    aria-label="Back to conversations"
+                    className="mb-4 inline-flex items-center gap-1.5 text-[12.5px] text-[var(--app-text-dim)] hover:text-[var(--app-text)] md:hidden"
                   >
-                    <ArrowLeft className="h-4 w-4" />
+                    <ArrowLeft className="h-3.5 w-3.5" /> Conversations
                   </button>
-                  <Avatar name={selectedConversation.sender_name} size="lg" />
-                  <div className="min-w-0">
-                    <h2 className="truncate text-[14px] font-semibold text-[var(--app-text)]">
-                      {selectedConversation.sender_name || "Recruiter"}
+                  <div className="flex items-start justify-between gap-4">
+                    <h2 className="min-w-0 text-[19px] font-semibold leading-7 tracking-tight text-[var(--app-text)]">
+                      {selectedConversation.job_title || selectedConversation.subject || selectedConversation.sender_name || "Conversation"}
                     </h2>
-                    <p className="truncate text-[12px] text-[var(--app-text-dim)]">
-                      {[roleLine(selectedConversation), `via ${sourceLabel}`].filter(Boolean).join(" · ")}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex shrink-0 items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => handleToggleStatus(selectedConversation)}
-                    className={ICON_BTN}
-                    title={selectedConversation.status === "unread" ? "Mark as read" : "Mark as unread"}
-                    aria-label={selectedConversation.status === "unread" ? "Mark as read" : "Mark as unread"}
-                  >
-                    {selectedConversation.status === "unread" ? <CheckCheck className="h-4 w-4" /> : <MailOpen className="h-4 w-4" />}
-                  </button>
-                  {selectedConversation.url && (
-                    <a
-                      href={selectedConversation.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                  <div className="flex shrink-0 items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => handleToggleStatus(selectedConversation)}
                       className={ICON_BTN}
-                      title={`Open in ${sourceLabel}`}
-                      aria-label={`Open in ${sourceLabel}`}
+                      title={selectedConversation.status === "unread" ? "Mark as read" : "Mark as unread"}
+                      aria-label={selectedConversation.status === "unread" ? "Mark as read" : "Mark as unread"}
                     >
-                      <ExternalLink className="h-4 w-4" />
-                    </a>
-                  )}
-                </div>
-              </header>
+                      {selectedConversation.status === "unread" ? <CheckCheck className="h-4 w-4" /> : <MailOpen className="h-4 w-4" />}
+                    </button>
+                    {selectedConversation.url && (
+                      <a
+                        href={selectedConversation.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={ICON_BTN}
+                        title={`Open in ${sourceLabel}`}
+                        aria-label={`Open in ${sourceLabel}`}
+                      >
+                        <ExternalLink className="h-4 w-4" />
+                      </a>
+                    )}
+                  </div>
+                  </div>
+                  <div className="mt-3 flex items-center gap-3">
+                    <Avatar name={selectedConversation.sender_name} />
+                    <div className="min-w-0">
+                      <p className="truncate text-[13px] font-medium text-[var(--app-text)]">
+                        {selectedConversation.sender_name || "Recruiter"}
+                      </p>
+                      <p className="truncate text-[12px] text-[var(--app-text-dim)]">
+                        {[selectedConversation.company && selectedConversation.company !== selectedConversation.sender_name ? selectedConversation.company : "", `via ${sourceLabel}`]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
+                    </div>
+                  </div>
 
-              <div className="flex-1 overflow-y-auto bg-[var(--app-bg)]/40 px-5 py-6 sm:px-8">
-                {selectedConversation.messages && selectedConversation.messages.length > 0 ? (
-                  <div className="mx-auto max-w-2xl space-y-5">
-                    {selectedConversation.messages.map((m, idx) => {
-                      const mine = m.sender === "candidate";
-                      return (
-                        <div key={m.id || idx} className={cn("flex gap-3", mine ? "justify-end" : "justify-start")}>
-                          {!mine && <Avatar name={m.sender_name || selectedConversation.sender_name} />}
-                          <div className={cn("flex max-w-[78%] flex-col", mine ? "items-end" : "items-start")}>
-                            <div className="mb-1 flex items-baseline gap-2 px-0.5 text-[12px] text-[var(--app-text-dim)]">
+                  {/* Details */}
+                  <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 border-y border-[var(--app-border)] py-4 sm:grid-cols-4">
+                    {[
+                      ["Role", selectedConversation.job_title || "—"],
+                      ["Source", sourceLabel],
+                      ["Received", formatRelativeTime(selectedConversation.received_at) || "—"],
+                      ["Status", selectedConversation.status === "unread" ? "Unread" : "Read"],
+                    ].map(([k, v]) => (
+                      <div key={k} className="min-w-0">
+                        <dt className="text-[11.5px] text-[var(--app-text-dim)]">{k}</dt>
+                        <dd className="mt-0.5 truncate text-[13px] text-[var(--app-text)]" title={v}>{v}</dd>
+                      </div>
+                    ))}
+                  </dl>
+
+                  {/* Thread */}
+                  {selectedConversation.messages && selectedConversation.messages.length > 0 ? (
+                    <ol className="divide-y divide-[var(--app-border)]">
+                      {selectedConversation.messages.map((m, idx) => {
+                        const mine = m.sender === "candidate";
+                        return (
+                          <li key={m.id || idx} className="py-5">
+                            <div className="mb-2 flex items-baseline justify-between gap-3 text-[12px]">
                               <span className="font-medium text-[var(--app-text)]">
                                 {mine ? "You" : m.sender_name || selectedConversation.sender_name}
                               </span>
-                              {m.timestamp && <span>{formatRelativeTime(m.timestamp)}</span>}
+                              {m.timestamp && <span className="shrink-0 text-[var(--app-text-dim)]">{formatRelativeTime(m.timestamp)}</span>}
                             </div>
-                            <div
-                              className={cn(
-                                "whitespace-pre-wrap break-words rounded-2xl px-4 py-3 text-[13px] leading-relaxed",
-                                mine
-                                  ? "rounded-tr-md bg-[var(--app-text)] text-[var(--app-bg)]"
-                                  : "rounded-tl-md border border-[var(--app-border)] bg-[var(--app-card)] text-[var(--app-text)]",
-                              )}
-                            >
+                            <div className="whitespace-pre-wrap break-words text-[14px] leading-7 text-[var(--app-text)]">
                               {renderMessageContent(m.text)}
                             </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                ) : selectedConversation.preview ? (
-                  <div className="mx-auto max-w-2xl">
-                    <div className="flex gap-3">
-                      <Avatar name={selectedConversation.sender_name} />
-                      <div className="min-w-0 max-w-[78%]">
-                        <div className="mb-1 flex items-baseline gap-2 px-0.5 text-[12px] text-[var(--app-text-dim)]">
-                          <span className="font-medium text-[var(--app-text)]">{selectedConversation.sender_name}</span>
-                          <span>{formatRelativeTime(selectedConversation.received_at)}</span>
-                        </div>
-                        <div className="whitespace-pre-wrap break-words rounded-2xl rounded-tl-md border border-[var(--app-border)] bg-[var(--app-card)] px-4 py-3 text-[13px] leading-relaxed text-[var(--app-text)]">
-                          {renderMessageContent(selectedConversation.preview)}
-                        </div>
-                      </div>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  ) : selectedConversation.preview ? (
+                    <div className="whitespace-pre-wrap break-words py-5 text-[14px] leading-7 text-[var(--app-text)]">
+                      {renderMessageContent(selectedConversation.preview)}
                     </div>
-                    <p className="mt-6 text-center text-[12px] text-[var(--app-text-dim)]">
-                      Only the latest message was synced.{" "}
-                      {selectedConversation.url ? (
-                        <a
-                          href={selectedConversation.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-medium text-[var(--app-text)] underline underline-offset-2"
-                        >
-                          Open it in {sourceLabel}
-                        </a>
-                      ) : (
-                        <>Open it in {sourceLabel}</>
-                      )}
-                      , then press Sync to bring in the full thread.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="flex h-full flex-col items-center justify-center text-center">
-                    <MessageSquare className="h-5 w-5 text-[var(--app-text-dim)]" />
-                    <p className="mt-2 text-[13px] font-medium text-[var(--app-text)]">No messages synced yet</p>
-                    <p className="mt-1 max-w-sm text-[13px] text-[var(--app-text-dim)]">
-                      Open this conversation in {sourceLabel}, then press Sync to bring in its messages.
-                    </p>
-                  </div>
-                )}
-              </div>
+                  ) : (
+                    <div className="py-10 text-center">
+                      <MessageSquare className="mx-auto h-5 w-5 text-[var(--app-text-dim)]" />
+                      <p className="mt-2 text-[13px] font-medium text-[var(--app-text)]">No messages synced yet</p>
+                      <p className="mx-auto mt-1 max-w-sm text-[13px] text-[var(--app-text-dim)]">
+                        Open this conversation in {sourceLabel}, then press Sync to bring in its messages.
+                      </p>
+                    </div>
+                  )}
 
-              {selectedConversation.url && (
-                <footer className="shrink-0 border-t border-[var(--app-border)] p-3 sm:px-5">
-                  <div className="flex items-center gap-3 rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] py-1.5 pl-4 pr-1.5">
-                    <span className="min-w-0 flex-1 truncate text-[13px] text-[var(--app-text-dim)]">
-                      Replies are sent on {sourceLabel}
-                    </span>
-                    <a href={selectedConversation.url} target="_blank" rel="noopener noreferrer" className={cn(BTN, "h-8 shrink-0")}>
-                      Reply on {sourceLabel} <ExternalLink className="h-3.5 w-3.5" />
-                    </a>
-                  </div>
-                </footer>
-              )}
+                  {/* Partial thread notice */}
+                  {(!selectedConversation.messages || selectedConversation.messages.length === 0) && selectedConversation.preview && (
+                    <div className="flex items-start gap-2.5 rounded-lg bg-[var(--app-nested)] px-3.5 py-3 text-[12.5px] text-[var(--app-text-dim)]">
+                      <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                      <p>
+                        Only the latest message was synced. Open it in {sourceLabel}, then press Sync to bring in the full thread.
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Reply */}
+                  {selectedConversation.url && (
+                    <div className="mt-6 flex flex-wrap items-center gap-2">
+                      <a
+                        href={selectedConversation.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex h-9 items-center gap-2 rounded-lg bg-[var(--app-text)] px-3.5 text-[13px] font-medium text-[var(--app-bg)] transition-opacity hover:opacity-90"
+                      >
+                        Reply on {sourceLabel} <ExternalLink className="h-3.5 w-3.5" />
+                      </a>
+                      <button type="button" onClick={handleSync} disabled={syncing} className={BTN}>
+                        <RefreshCw className={cn("h-3.5 w-3.5", syncing && "animate-spin")} />
+                        {syncing ? "Syncing…" : "Sync thread"}
+                      </button>
+                      <span className="text-[12px] text-[var(--app-text-dim)]">Replies are sent on {sourceLabel}.</span>
+                    </div>
+                  )}
+                </div>
+              </div>
             </>
           ) : (
             <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">

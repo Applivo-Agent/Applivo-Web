@@ -1,106 +1,97 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Check } from "lucide-react";
-import { toast } from "sonner";
-import { SettingCard, SettingRow } from "@/components/settings/card";
-import { Toggle } from "@/components/settings/toggle";
+import { useRef } from "react";
+import { Monitor, Moon, Sun, type LucideIcon } from "lucide-react";
 import { Note } from "@/components/settings/controls";
-import { useSettings } from "@/lib/settings-context";
-import { PREF_MOTION, readBoolPref, writeBoolPref } from "@/lib/prefs";
 import { cn } from "@/lib/utils";
 import { useThemePreference } from "@/lib/theme-client";
 import type { ThemePreference } from "@/lib/theme";
 
 /* Fixed palettes for the previews: a preview shows what that theme looks like, whatever theme is active now. */
-const LIGHT = { canvas: "#F6F6F7", side: "#FFFFFF", card: "#FFFFFF", line: "#E4E4E7", strong: "#18181B", soft: "#A1A1AA", accent: "#18181B" };
-const DARK = { canvas: "#171717", side: "#111111", card: "#212121", line: "#383838", strong: "#F2F2F2", soft: "#909090", accent: "#F2F2F2" };
+const LIGHT = { desk: "#E9E9EC", canvas: "#F6F6F7", side: "#FFFFFF", card: "#FFFFFF", line: "#E4E4E7", strong: "#27272A", soft: "#D4D4D8" };
+const DARK = { desk: "#0C0C0C", canvas: "#1A1A1A", side: "#141414", card: "#242424", line: "#333333", strong: "#EDEDED", soft: "#4A4A4A" };
 
-function Mini({ p }: { p: typeof LIGHT }) {
+/** A small app window that starts inside the frame and runs off its right and bottom edges. */
+function Preview({ p }: { p: typeof LIGHT }) {
   return (
-    <div className="absolute inset-0 flex" style={{ background: p.canvas }} aria-hidden>
-      <div className="w-[26%] space-y-1.5 p-2" style={{ background: p.side, borderRight: `1px solid ${p.line}` }}>
-        <div className="h-1.5 w-3/4 rounded-sm" style={{ background: p.strong }} />
-        {[0, 1, 2, 3].map((i) => <div key={i} className="h-1 rounded-sm" style={{ background: i === 0 ? p.accent : p.soft, width: `${70 - i * 8}%`, opacity: i === 0 ? 1 : 0.55 }} />)}
-      </div>
-      <div className="flex-1 space-y-1.5 p-2">
-        <div className="h-1.5 w-1/3 rounded-sm" style={{ background: p.strong }} />
-        <div className="grid grid-cols-3 gap-1.5">
-          {[0, 1, 2].map((i) => <div key={i} className="h-6 rounded" style={{ background: p.card, border: `1px solid ${p.line}` }} />)}
+    <div className="absolute inset-0" style={{ background: p.desk }}>
+      <div className="absolute -bottom-px -right-px left-[14%] top-[18%] flex overflow-hidden rounded-tl-[10px]" style={{ background: p.canvas, border: `1px solid ${p.line}` }}>
+        <div className="w-[30%] space-y-[7px] px-2.5 pt-3" style={{ background: p.side, borderRight: `1px solid ${p.line}` }}>
+          <div className="mb-3 h-2.5 w-2.5 rounded-[3px]" style={{ background: p.strong }} />
+          {[80, 62, 72, 54].map((w) => <div key={w} className="h-[3px] rounded-full" style={{ background: p.soft, width: `${w}%` }} />)}
         </div>
-        <div className="h-11 rounded" style={{ background: p.card, border: `1px solid ${p.line}` }}>
-          <div className="m-1.5 h-1 w-1/2 rounded-sm" style={{ background: p.soft, opacity: 0.7 }} />
-          <div className="m-1.5 h-1 w-2/3 rounded-sm" style={{ background: p.soft, opacity: 0.4 }} />
+        <div className="flex-1 pl-3 pt-3">
+          <div className="h-[5px] w-2/5 rounded-full" style={{ background: p.strong }} />
+          <div className="mt-2 h-[3px] w-3/5 rounded-full" style={{ background: p.soft }} />
+          <div className="mt-3.5 h-full rounded-tl-md p-2.5" style={{ background: p.card, borderTop: `1px solid ${p.line}`, borderLeft: `1px solid ${p.line}` }}>
+            {[70, 88, 56].map((w) => <div key={w} className="mb-[7px] h-[3px] rounded-full" style={{ background: p.soft, width: `${w}%` }} />)}
+          </div>
         </div>
       </div>
     </div>
   );
 }
 
-const OPTIONS: { value: ThemePreference; label: string; hint: string }[] = [
-  { value: "system", label: "System", hint: "Follows your device" },
-  { value: "light", label: "Light", hint: "Bright surfaces" },
-  { value: "dark", label: "Dark", hint: "Low-glare surfaces" },
+const OPTIONS: { value: ThemePreference; label: string; icon: LucideIcon }[] = [
+  { value: "system", label: "System", icon: Monitor },
+  { value: "light", label: "Light", icon: Sun },
+  { value: "dark", label: "Dark", icon: Moon },
 ];
 
 export function AppearanceSection() {
-  const { settings, saveSection } = useSettings();
   const { mounted, preference, setPreference, enabled } = useThemePreference();
-  const [smooth, setSmooth] = useState(true);
-  useEffect(() => { setSmooth(readBoolPref(PREF_MOTION, true)); }, []);
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const current: ThemePreference | null = !mounted ? null : enabled ? preference : "dark";
+
+  const onKey = (e: React.KeyboardEvent, i: number) => {
+    const move = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+    if (!move) return;
+    e.preventDefault();
+    const next = (i + move + OPTIONS.length) % OPTIONS.length;
+    setPreference(OPTIONS[next].value);
+    refs.current[next]?.focus();
+  };
 
   return (
-    <div>
-      <SettingCard anchor="theme" title="Theme" description="Choose how Applivo looks. The choice applies to the whole app right away, is remembered on this device, and follows you across devices when you're signed in.">
-        {!enabled && <div className="mb-3"><Note tone="warn">Theme switching is turned off in this build, so Applivo always shows the dark theme.</Note></div>}
-        <div role="radiogroup" aria-label="Theme" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {OPTIONS.map((o) => {
-            const selected = mounted && (enabled ? preference === o.value : o.value === "dark");
-            return (
-              <button
-                key={o.value} type="button" role="radio" aria-checked={selected} disabled={!enabled}
-                onClick={() => setPreference(o.value)}
+    <section data-setting-id="theme">
+      <h3 className="text-[13.5px] font-medium text-white">Theme</h3>
+      <p className="mt-0.5 text-[12.5px] text-zinc-500">System matches your device. Your choice is saved to your account.</p>
+      {!enabled && <div className="mt-3"><Note tone="warn">Theme switching is turned off in this build, so Applivo always shows the dark theme.</Note></div>}
+
+      <div role="radiogroup" aria-label="Theme" className="mt-5 grid grid-cols-3 gap-2 sm:gap-5">
+        {OPTIONS.map((o, i) => {
+          const selected = current === o.value;
+          const Icon = o.icon;
+          return (
+            <button
+              key={o.value} ref={(el) => { refs.current[i] = el; }} type="button" role="radio" aria-checked={selected} disabled={!enabled}
+              tabIndex={selected || (current === null && i === 0) ? 0 : -1}
+              onClick={() => setPreference(o.value)} onKeyDown={(e) => onKey(e, i)}
+              className="group rounded-[14px] text-left disabled:cursor-not-allowed"
+            >
+              <span
                 className={cn(
-                  "group rounded-xl border p-2 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] disabled:cursor-not-allowed",
-                  selected ? "border-[var(--app-text)] bg-[var(--app-nested)]" : "border-[var(--app-border-strong)] hover:border-[var(--app-border-emph,#71717a)]"
+                  "block rounded-[14px] border-2 p-[3px] transition-colors",
+                  selected ? "border-[var(--app-text)]" : "border-transparent group-hover:border-[var(--app-border-strong)]"
                 )}
               >
-                <div className="relative aspect-[16/10] overflow-hidden rounded-lg border border-[var(--app-border)]">
+                <span className="relative block aspect-[16/11] overflow-hidden rounded-[9px] ring-1 ring-inset ring-[var(--app-border)]" aria-hidden>
                   {o.value === "system" ? (
                     <>
-                      <Mini p={LIGHT} />
-                      <div className="absolute inset-0" style={{ clipPath: "polygon(58% 0, 100% 0, 100% 100%, 38% 100%)" }}><Mini p={DARK} /></div>
+                      <Preview p={LIGHT} />
+                      <span className="absolute inset-0" style={{ clipPath: "inset(0 0 0 50%)" }}><Preview p={DARK} /></span>
                     </>
-                  ) : <Mini p={o.value === "light" ? LIGHT : DARK} />}
-                </div>
-                <div className="flex items-center justify-between px-1 pb-0.5 pt-2">
-                  <div>
-                    <p className="text-[13px] font-medium text-white">{o.label}</p>
-                    <p className="text-[11.5px] text-zinc-400">{o.hint}</p>
-                  </div>
-                  <span className={cn("flex h-5 w-5 items-center justify-center rounded-full border", selected ? "border-transparent bg-[var(--app-text)] text-[var(--app-bg)]" : "border-[var(--app-border-strong)]")}>
-                    {selected && <Check className="h-3 w-3 stroke-[3]" aria-hidden />}
-                  </span>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </SettingCard>
-
-      <SettingCard anchor="appearance-layout" title="Layout & motion" description="How densely content is laid out, and whether the interface animates.">
-        <SettingRow anchor="density" label="Density" description="Spacing between sections, card padding, table rows and grids. Saved to your account.">
-          <div role="radiogroup" aria-label="Density" className="flex w-full items-center gap-0.5 rounded-lg border border-[var(--app-border-strong)] p-0.5 sm:w-auto">
-            {(["compact", "comfortable", "spacious"] as const).map((d) => (
-              <button key={d} type="button" role="radio" aria-checked={settings.dashboardLayout === d} onClick={() => void saveSection("general", { dashboard_layout: d })}
-                className={cn("h-8 flex-1 rounded-md px-3 text-[13px] capitalize transition-colors sm:flex-initial", settings.dashboardLayout === d ? "bg-[var(--app-active)] text-white" : "text-zinc-400 hover:text-zinc-100")}>{d}</button>
-            ))}
-          </div>
-        </SettingRow>
-        <SettingRow anchor="motion" label="Smooth transitions" description="Turn off to remove animated transitions across the app (reduced motion). Stored in this browser.">
-          <Toggle checked={smooth} onChange={(c) => { setSmooth(c); writeBoolPref(PREF_MOTION, c); toast.success(c ? "Smooth transitions on" : "Reduced motion on"); }} label="Smooth transitions" />
-        </SettingRow>
-      </SettingCard>
-    </div>
+                  ) : <Preview p={o.value === "light" ? LIGHT : DARK} />}
+                </span>
+              </span>
+              <span className={cn("mt-2.5 flex items-center justify-center gap-2 text-[13px] transition-colors", selected ? "font-medium text-white" : "text-zinc-400 group-hover:text-zinc-100")}>
+                <Icon className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden />
+                {o.label}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </section>
   );
 }

@@ -1,7 +1,8 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
 import { analyticsApi } from "@/lib/api";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Target } from "lucide-react";
+import { PageIntro } from "@/components/page-intro";
 
 interface SkillGap {
   id: string;
@@ -21,7 +22,8 @@ export default function SkillGapsPage() {
   const skills = Array.isArray(data) ? data : [];
 
   return (
-    <div className="dash-page w-full min-w-0">
+    <div className="dash-page w-full min-w-0 space-y-6">
+      <PageIntro icon={Target} title="Skill Gaps" description="Skills that come up in jobs you match, ranked by demand." />
       <section className="rounded-xl border border-[var(--app-border-strong)] bg-[var(--app-card)] p-4">
         <header className="flex items-baseline justify-between gap-3 mb-3">
           <h2 className="text-[14px] font-medium text-white">Skills to develop</h2>

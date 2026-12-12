@@ -109,16 +109,14 @@ export function Sidebar() {
   };
 
   const isSuper = user?.is_superuser ?? false;
-  const planLabel = isSuper
-    ? "Admin"
-    : plan === "starter" ? "Starter" : plan === "pro" ? "Pro" : plan === "premium" ? "Premium" : "Free";
+  // The admin console lives apart from the user app (its own sign-in at /admin/login), so nothing here mentions it.
+  const planLabel = plan === "starter" ? "Starter" : plan === "pro" ? "Pro" : plan === "premium" ? "Premium" : "Free";
 
   const q = query.trim().toLowerCase();
   const groups = navGroups
     .map((g) => ({ ...g, items: q ? g.items.filter((i) => i.label.toLowerCase().includes(q)) : g.items }))
     .filter((g) => g.items.length > 0);
-  const showAdmin = isSuper && (!q || "admin panel".includes(q));
-  const firstMatch = q ? groups[0]?.items[0] ?? (showAdmin ? { href: "/admin" } : undefined) : undefined;
+  const firstMatch = q ? groups[0]?.items[0] : undefined;
 
   const hrefFor = (item: (typeof navGroups)[number]["items"][number]) => {
     const need = (item as { plan?: string }).plan;
@@ -216,22 +214,7 @@ export function Sidebar() {
             </div>
           ))}
 
-          {showAdmin && (
-            <div>
-              <p className={cn("app-nav-label", collapsed && "md:hidden")}>Admin</p>
-              <Link
-                href="/admin"
-                aria-current={pathname.startsWith("/admin") ? "page" : undefined}
-                title={collapsed ? "Admin Panel" : undefined}
-                className={cn("app-nav-item", collapsed && "md:justify-center md:px-0")}
-              >
-                <Shield className="h-4 w-4 shrink-0" strokeWidth={1.75} />
-                <span className={cn("truncate", collapsed && "md:hidden")}>Admin Panel</span>
-              </Link>
-            </div>
-          )}
-
-          {q && groups.length === 0 && !showAdmin && (
+          {q && groups.length === 0 && (
             <p className="px-2.5 text-[length:var(--fs-meta)] text-[var(--app-text-dim)]">No matching pages.</p>
           )}
 

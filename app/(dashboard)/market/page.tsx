@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { analyticsApi } from "@/lib/api";
 import { useSubscription } from "@/lib/subscription";
 import { TrendingUp, Briefcase, DollarSign, MapPin, Users, Loader2 } from "lucide-react";
+import { PageIntro } from "@/components/page-intro";
 
 export default function MarketPage() {
   const { isPremium, isLoading: subLoading } = useSubscription();
@@ -45,7 +46,8 @@ export default function MarketPage() {
   }
 
   return (
-    <div className="dash-page w-full min-w-0">
+    <div className="dash-page w-full min-w-0 space-y-6">
+      <PageIntro icon={TrendingUp} title="Market Insights" description="Skills, roles and work modes across the jobs Applivo has analysed." />
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div className="bg-[var(--app-card)] border border-[var(--app-border-strong)] rounded-lg p-5">

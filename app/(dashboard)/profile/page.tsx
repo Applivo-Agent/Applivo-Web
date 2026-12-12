@@ -13,8 +13,7 @@ import {
   FileText,
   UploadCloud,
   Check,
-  Loader2,
-} from "lucide-react";
+  Loader2, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { profileApi, subscriptionsApi } from "@/lib/api";
@@ -31,6 +30,7 @@ import { ProjectsSection } from "./_sections/projects";
 import { CareerPreferencesSection } from "./_sections/preferences";
 import { AccountDetailsSection } from "./_sections/account";
 import { ResumeImportDialog } from "./_components/resume-import-dialog";
+import { PageIntro } from "@/components/page-intro";
 
 export const PROFILE_TABS = [
   { id: "profile", label: "My Profile", icon: UserIcon },
@@ -174,8 +174,9 @@ export default function ProfilePage() {
 
   return (
     <div className="dash-page w-full min-w-0 pb-16">
+      <PageIntro icon={UserRound} title="Profile" description="Your details, experience and skills, used to match and fill applications." className="mb-6" />
       {/* 1. Section tabs, pinned to the top of the page, with the resume import on the right */}
-      <nav aria-label="Profile sections" className="relative mb-8 -mt-2 flex items-end justify-between gap-4 border-b border-[var(--app-border)]">
+      <nav aria-label="Profile sections" className="relative mb-8 flex items-end justify-between gap-4 border-b border-[var(--app-border)]">
         <div
           role="tablist"
           aria-orientation="horizontal"

@@ -3,6 +3,8 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { applicationsApi } from "@/lib/api";
 import { formatDate } from "@/lib/utils";
+import { Bell } from "lucide-react";
+import { PageIntro } from "@/components/page-intro";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const WAIT_DAYS = 7;   // same rule the analytics reminder uses: applied, no response for 7 days
@@ -21,7 +23,8 @@ export default function FollowUpsPage() {
   });
 
   return (
-    <div className="dash-page w-full min-w-0">
+    <div className="dash-page w-full min-w-0 space-y-6">
+      <PageIntro icon={Bell} title="Follow-ups" description="Applications that may need a nudge." />
       <section className="rounded-xl border border-[var(--app-border-strong)] bg-[var(--app-card)] p-4">
         <header className="flex items-baseline justify-between gap-3 mb-3">
           <h2 className="text-[14px] font-medium text-white">Awaiting a response</h2>

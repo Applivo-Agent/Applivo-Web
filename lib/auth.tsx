@@ -7,7 +7,9 @@ import React, {
   useState,
   useCallback,
 } from "react";
+import { usePathname } from "next/navigation";
 import { authApi } from "./api";
+import { areaFor, tokenKey, userKey } from "./session-keys";
 
 export interface User {
   id: string;
@@ -41,16 +43,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  // Admin pages and the user app each have their own session; reload it whenever the area changes.
+  const area = areaFor(usePathname() || "/");
 
   const logout = useCallback(async () => {
     try {
       await authApi.logout();
     } catch {}
-    localStorage.removeItem("applivo_token");
-    localStorage.removeItem("applivo_user");
+    localStorage.removeItem(tokenKey(area));
+    localStorage.removeItem(userKey(area));
     setToken(null);
     setUser(null);
-  }, []);
+  }, [area]);
 
   const refreshUser = useCallback(async (): Promise<User | null> => {
     try {
@@ -65,8 +69,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => {
-    const storedToken = localStorage.getItem("applivo_token");
-    const storedUser = localStorage.getItem("applivo_user");
+    const storedToken = localStorage.getItem(tokenKey(area));
+    const storedUser = localStorage.getItem(userKey(area));
+    setIsLoading(true);
+    setUser(null);
+    setToken(null);
     if (storedToken) {
       setToken(storedToken);
       if (storedUser) {
@@ -78,7 +85,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } else {
       setIsLoading(false);
     }
-  }, [refreshUser]);
+  }, [refreshUser, area]);
 
   const login = async (email: string, password: string) => {
     await authApi.loginInitiate({ email, password });
@@ -87,22 +94,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const verifyLoginOtp = async (email: string, otp: string): Promise<User> => {
     const res = await authApi.loginVerify({ email, otp, purpose: "login" });
     const { access_token } = res.data;
-    localStorage.setItem("applivo_token", access_token);
+    localStorage.setItem(tokenKey(area), access_token);
     setToken(access_token);
     const userRes = await authApi.me();
     setUser(userRes.data);
-    localStorage.setItem("applivo_user", JSON.stringify(userRes.data));
+    localStorage.setItem(userKey(area), JSON.stringify(userRes.data));
     return userRes.data;
   };
 
   const loginWithGoogle = async (idToken: string, referralCode?: string): Promise<User> => {
     const res = await authApi.googleLogin(idToken, referralCode);
     const { access_token } = res.data;
-    localStorage.setItem("applivo_token", access_token);
+    localStorage.setItem(tokenKey(area), access_token);
     setToken(access_token);
     const userRes = await authApi.me();
     setUser(userRes.data);
-    localStorage.setItem("applivo_user", JSON.stringify(userRes.data));
+    localStorage.setItem(userKey(area), JSON.stringify(userRes.data));
     return userRes.data;
   };
 
@@ -120,11 +127,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       userData
     );
     const { access_token } = res.data;
-    localStorage.setItem("applivo_token", access_token);
+    localStorage.setItem(tokenKey(area), access_token);
     setToken(access_token);
     const userRes = await authApi.me();
     setUser(userRes.data);
-    localStorage.setItem("applivo_user", JSON.stringify(userRes.data));
+    localStorage.setItem(userKey(area), JSON.stringify(userRes.data));
     return userRes.data;
   };
 

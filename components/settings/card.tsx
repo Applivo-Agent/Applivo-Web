@@ -12,23 +12,27 @@ interface CardProps {
   className?: string;
   title?: string;
   description?: string;
-  /** Kept for call-site compatibility; the reference layout uses no row icons. */
+  /** Kept for call-site compatibility; groups show no icon. */
   icon?: ReactNode;
   action?: ReactNode;
   /** data-setting-id: lets Settings search scroll to and highlight this group. */
   anchor?: string;
 }
 
-/** One settings section: title and explanation on the left, controls on the right, divider below. */
-export function SettingCard({ children, className, title, description, action, anchor }: CardProps) {
+/** One settings group: title and a short explanation, then its controls in one quiet rounded list. */
+export function SettingCard({ children, className, title, description, icon: _icon, action, anchor }: CardProps) {
   return (
-    <section data-setting-id={anchor} className={cn("grid gap-x-10 gap-y-3 py-6 border-b border-[var(--app-border-strong)] last:border-b-0 lg:grid-cols-[minmax(220px,1fr)_minmax(0,2fr)]", className)}>
-      <div className="min-w-0">
-        {title && <h2 className="text-[14px] font-medium text-white">{title}</h2>}
-        {description && <p className="text-[13px] text-zinc-500 mt-1 leading-relaxed">{description}</p>}
-        {action && <div className="mt-3">{action}</div>}
-      </div>
-      <div className="min-w-0">{children}</div>
+    <section data-setting-id={anchor} className={cn("mb-9 last:mb-0", className)}>
+      {(title || description || action) && (
+        <div className="mb-3 flex items-end justify-between gap-4 px-0.5">
+          <div className="min-w-0">
+            {title && <h3 className="text-[13.5px] font-medium text-white">{title}</h3>}
+            {description && <p className="mt-0.5 text-[12.5px] leading-relaxed text-zinc-500">{description}</p>}
+          </div>
+          {action && <div className="shrink-0">{action}</div>}
+        </div>
+      )}
+      <div className="min-w-0 rounded-xl border border-[var(--app-border)] bg-[var(--app-card,transparent)] px-4 py-3.5">{children}</div>
     </section>
   );
 }
