@@ -287,7 +287,7 @@ interface CreditsOverviewData {
             <Image src="/logo.webp" alt="Applivo" width={28} height={28} className="rounded-md object-contain shrink-0" />
             {!railMode && (
               <div className="flex items-center gap-1.5 min-w-0">
-                <span className="truncate text-[16px] font-medium tracking-tight text-white">Applivo</span>
+                <span className="brand-name truncate text-white">Applivo</span>
                 <span className="rounded px-1 text-[9px] font-medium leading-3 text-zinc-500 bg-white/[0.04] border border-white/[0.05]">
                   ADMIN
                 </span>
@@ -372,7 +372,7 @@ interface CreditsOverviewData {
             <div className="flex items-center justify-between px-4 h-[var(--app-header-h)]">
               <div className="flex items-center gap-2.5">
                 <Image src="/logo.webp" alt="Applivo" width={28} height={28} className="rounded-md object-contain" />
-                <span className="text-[16px] font-medium tracking-tight text-white">Applivo</span>
+                <span className="brand-name text-white">Applivo</span>
                 <span className="rounded px-1 text-[9px] font-mono font-medium leading-3 text-zinc-400 bg-white/[0.06] border border-white/10">
                   ADMIN
                 </span>

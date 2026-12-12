@@ -419,11 +419,11 @@ const steps = [
     id: 1,
     label: "Discover",
     url: "applivo.in/jobs",
-    heading: "Know which listings are worth your time",
-    body: "Applivo collects Internshala listings and compares each one with your resume. You see a match score, the skills you already have and the ones you are missing, so you can pick what to apply to.",
+    heading: "See which internships fit you",
+    body: "Applivo compares Internshala listings with your resume. You see the skills you already have and the ones you are missing, so you spend time on the right ones.",
     bullets: [
       { icon: Compass, text: "Listings collected for your role and location" },
-      { icon: Target, text: "Match score with matching and missing skills" },
+      { icon: Target, text: "Skills you have and skills to learn" },
       { icon: FileText, text: "Requirements and eligibility in one view" },
     ],
     note: "Needs a resume and an Internshala account. The preview shows sample listings.",
@@ -433,22 +433,22 @@ const steps = [
     id: 2,
     label: "Prepare",
     url: "applivo.in/assistant",
-    heading: "Get your answers ready, then choose how to run",
-    body: "Applivo drafts answers to screening questions from your own profile and resume only. If you lack a requirement, the draft says so. The Companion extension then fills the Internshala form in your Chrome. You choose whether each run submits automatically or stops for your review.",
+    heading: "Get every answer written in seconds",
+    body: "“Why should we hire you?” is answered from your own resume and projects. If you lack a skill, the answer says so. Chrome Companion then fills the form in your signed-in Chrome — holding for Review mode or submitting automatically when you authorise auto-submit for the run.",
     bullets: [
-      { icon: FileText, text: "One profile and resume reused everywhere" },
-      { icon: Bot, text: "Answers grounded in your own facts" },
-      { icon: CheckCircle2, text: "Autofill with validation; pauses on CAPTCHAs" },
+      { icon: FileText, text: "Drafts 9 screening answers in ~3.6 seconds in benchmark tests" },
+      { icon: Bot, text: "Only your real experience, nothing invented" },
+      { icon: CheckCircle2, text: "Pauses on CAPTCHAs, logins, or unsupported forms" },
     ],
-    note: "Needs Chrome, the Companion extension and a paid plan. Works on Internshala today. You start each run. Sample data shown.",
+    note: "Requires Google Chrome, the Companion extension, and an active paid plan (Starter for Internshala; Pro/Premium for additional assisted adapters). Sample data shown.",
     mockup: <PrepareScreen />,
   },
   {
     id: 3,
     label: "Track",
     url: "applivo.in/applications",
-    heading: "See where every application stands",
-    body: "Every application you send through Applivo lands on one board with its status. Check what is pending, export your history, and see how your search is going.",
+    heading: "Never lose track of an application",
+    body: "Every application you send with Applivo goes on one board. See what is pending, what needs a follow-up and how your search is going.",
     bullets: [
       { icon: Layers, text: "Board and table of all applications" },
       { icon: Calendar, text: "Follow-ups and interviews (Pro and Premium)" },
@@ -484,14 +484,14 @@ export function HowItWorksSteps() {
           {/* ── LEFT COLUMN ── */}
           <div className="flex flex-col justify-center lg:col-span-5">
             {/* Segmented tabs with numbered circles (Kilo style) */}
-            <div className="mb-7 grid w-full max-w-[400px] grid-cols-3 gap-1 rounded-xl border border-white/[0.06] bg-white/[0.03] p-1">
+            <div className="mb-6 grid w-full max-w-[330px] grid-cols-3 gap-1 rounded-xl border border-white/[0.06] bg-white/[0.03] p-1">
               {steps.map((s, i) => {
                 const on = active === i;
                 return (
                   <button
                     key={s.id}
                     onClick={() => setActive(i)}
-                    className={`relative flex items-center justify-center gap-2 rounded-lg px-2 py-2 text-[13px] font-medium transition-colors duration-200 ${
+                    className={`relative flex items-center justify-center gap-2 rounded-lg px-2 py-1.5 text-[12px] font-medium transition-colors duration-200 ${
                       on ? "text-black" : "text-zinc-500 hover:text-zinc-200"
                     }`}
                   >
@@ -530,22 +530,22 @@ export function HowItWorksSteps() {
                     className={`[grid-area:1/1] ${on ? "" : "pointer-events-none invisible"}`}
                     style={{ visibility: on ? "visible" : "hidden" }}
                   >
-                    <h3 className="mb-3 text-2xl font-semibold leading-[1.25] tracking-[-0.02em] text-white sm:text-[28px] lg:text-[30px]">
+                    <h3 className="mb-2 text-[18px] font-semibold leading-[1.3] tracking-[-0.02em] text-white sm:text-[20px]">
                       {st.heading}
                     </h3>
-                    <p className="mb-6 max-w-[420px] text-[13px] leading-[1.6] text-zinc-400 sm:text-[13.5px]">{st.body}</p>
-                    <div className="flex flex-col gap-3">
+                    <p className="mb-5 max-w-[380px] text-[12.5px] leading-[1.6] text-zinc-400">{st.body}</p>
+                    <div className="flex flex-col gap-2.5">
                       {st.bullets.map((b, i) => {
                         const Icon = b.icon;
                         return (
-                          <div key={i} className="flex items-center gap-3 text-[14px] font-medium text-white sm:text-[14.5px]">
-                            <Icon className="h-4 w-4 shrink-0 text-zinc-400" strokeWidth={1.75} />
+                          <div key={i} className="flex items-center gap-2.5 text-[12.5px] font-medium text-white">
+                            <Icon className="h-3.5 w-3.5 shrink-0 text-zinc-400" strokeWidth={1.75} />
                             <span>{b.text}</span>
                           </div>
                         );
                       })}
                     </div>
-                    <p className="mt-5 max-w-[420px] text-[12.5px] leading-relaxed text-zinc-500">{st.note}</p>
+                    <p className="mt-4 max-w-[380px] text-[11.5px] leading-relaxed text-zinc-500">{st.note}</p>
                   </motion.div>
                 );
               })}

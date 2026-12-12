@@ -1,3 +1,4 @@
+import { DocsAutoplayVideo } from "./docs-autoplay-video";
 import { Camera, Play, Info, AlertTriangle, Construction, Network, Image as ImageIcon } from "lucide-react";
 
 export const KNOWN_DOC_IMAGES = new Set([
@@ -54,7 +55,6 @@ export const KNOWN_DOC_IMAGES = new Set([
   "docs-run-queue-stages.png",
   "docs-ai-form-filling.png",
   "docs-resume-attachment.png",
-  "docs-portal-confirmation.png",
   "docs-captcha-alert.png",
   "docs-unsupported-form.png",
   "docs-starting-run.png",
@@ -75,6 +75,7 @@ export const KNOWN_DOC_IMAGES = new Set([
   "integrations/calendly.png",
   "integrations/github.png",
   "integrations/glassdoor.png",
+  "integrations/greenhouse.png",
   "integrations/gmail.png",
   "integrations/google-calendar.png",
   "integrations/google-drive.png",
@@ -100,13 +101,6 @@ export const KNOWN_DOC_IMAGES = new Set([
   "integrations/extension-supported-sites.png",
   "integrations/lumi.png",
   "integrations/integrations-overview.png",
-  "integrations/app-run-queue.png",
-  "integrations/app-submission-flow.png",
-  "integrations/captcha-attention-flow.png",
-  "integrations/form-validation-flow.png",
-  "integrations/subscription-eligibility.png",
-  "integrations/ai-job-workflow.png",
-  "integrations/app-flow-infographic.png",
 ]);
 
 interface DocsFigureProps {
@@ -233,20 +227,22 @@ export function DocsVideoPlaceholder({
   file,
   duration,
   caption,
-  poster = "/docs/videos/docs-starting-run.webp",
+  poster = "/docs/videos/applivo-auto-apply.webp",
+  autoplay = false,
 }: {
   label: string;
   file: string;
   duration?: string;
   caption?: string;
   poster?: string;
+  autoplay?: boolean;
 }) {
   const videoSrc = file.startsWith("/") ? file : `/docs/videos/${file}`;
 
   return (
     <figure className="docs-figure my-8 w-full max-w-full">
       <div className="docs-media relative overflow-hidden rounded-xl border border-[var(--docs-border)] bg-[var(--docs-media-bg)] shadow-sm">
-        <video
+        {autoplay ? <DocsAutoplayVideo src={videoSrc} poster={poster} label={label} /> : <video
           controls
           poster={poster}
           preload="metadata"
@@ -255,7 +251,7 @@ export function DocsVideoPlaceholder({
         >
           <source src={videoSrc} type="video/mp4" />
           Your browser does not support the video tag.
-        </video>
+        </video>}
       </div>
       {(caption || label) && (
         <figcaption className="mt-2.5 text-center text-[12.5px] text-[var(--docs-muted)]">

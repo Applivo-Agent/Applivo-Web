@@ -31,11 +31,11 @@ export default function PricingPage() {
         {/* ─── 1. PAGE HEADER (RECORD-INSPIRED CENTERED LAYOUT) ─── */}
         <div className="text-center mb-10 sm:mb-12 md:mb-14 relative z-10 max-w-2xl mx-auto px-4">
           <h1 className="text-[32px] sm:text-[36px] md:text-[38px] font-semibold tracking-tight mb-3 leading-[1.2]">
-            <span className="text-[var(--sx-tx-a1a1a1)] block">Pick a plan by how many</span>
-            <span className="text-white font-semibold block">applications you send a day.</span>
+            <span className="text-[var(--sx-tx-a1a1a1)] block">Start for less than</span>
+            <span className="text-white font-semibold block">₹7 a day.</span>
           </h1>
           <p className="text-[12.5px] sm:text-[13px] text-[var(--sx-tx-a1a1aa)] leading-[1.6] max-w-lg mx-auto">
-            Starter includes a 7-day free trial. Higher plans raise your daily limit and add cover letters, interview prep and follow-ups.
+            Try Starter with a 7-day web trial, unlock Internshala Chrome runs at ₹199/month, or move up to Pro and Premium for cover letters, interview prep, and follow-ups.
           </p>
         </div>
 

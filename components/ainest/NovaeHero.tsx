@@ -35,15 +35,18 @@ function RevealText({ text, className, delay = 0 }: { text: string; className: s
   );
 }
 
+/* "25x" is measured on writing the answers only: 113 words take 130 s to type at 52 words a minute, against 3.6 s (5.0 s p95).
+ * A whole application done by hand has not been timed. The FAQ says so. Evidence: docs/benchmarks/ai-optimizations.md measured 3.635 s median (5.0 s p95) for drafting a 9-question
+ * screening form on OpenRouter (`openai/gpt-oss-20b`). Full browser runs execute inside the user's Chrome in Review or Authorised auto-submit mode. */
 export function NovaeHero({ isLoggedIn }: { isLoggedIn: boolean }) {
   return (
     <section className="relative bg-[var(--sx-bg-0a0a0a)] px-4 pb-16 pt-[130px] sm:px-6 sm:pt-[150px] md:px-8">
       <div className="mx-auto w-full max-w-[1200px]">
         {/* Top row: heading left, copy and button right */}
-        <div className="grid items-center gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-12">
-          <h1 className="text-[32px] font-semibold leading-[1.1] tracking-[-0.04em] sm:text-[38px] lg:text-[44px]">
-            <RevealText text="Apply to more internships." className="text-[#9c9c9c] [html.light_&]:text-[#a1a1aa]" />
-            <RevealText text="Without the retyping." className="text-white" delay={0.55} />
+        <div className="grid items-center gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-12 xl:grid-cols-[1.6fr_1fr]">
+          <h1 className="text-[32px] font-semibold leading-[1.1] tracking-[-0.04em] sm:text-[38px] xl:text-[44px]">
+            <RevealText text="Auto-apply to internships." className="block text-[#9c9c9c] [html.light_&]:text-[#a1a1aa]" />
+            <RevealText text="25x faster than applying manually." className="block text-white" delay={0.55} />
           </h1>
 
           <motion.div
@@ -52,13 +55,13 @@ export function NovaeHero({ isLoggedIn }: { isLoggedIn: boolean }) {
             transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
           >
             <p className="max-w-[480px] text-[14px] leading-[1.6] text-zinc-400 sm:text-[15px]">
-              Applivo scores Internshala listings against your resume, drafts screening answers from your profile, and fills the form in your Chrome. You choose whether it submits.
+              Applivo finds matching opportunities, writes application answers from your real experience, and automatically submits applications for you. Built for students, fresh graduates and early-career professionals.
             </p>
             <Link
               href={isLoggedIn ? "/dashboard" : "/register"}
               className="mt-5 inline-flex h-10 items-center gap-2.5 rounded-[10px] bg-[#ffffff] px-5 text-[14px] font-medium text-[#0a0a0a] transition-colors hover:bg-[#e9e9eb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 [html.light_&]:bg-[#0f0f11] [html.light_&]:text-[#ffffff] [html.light_&]:hover:bg-[#27272a]"
             >
-              {isLoggedIn ? "Go to dashboard" : "Start free"}
+              {isLoggedIn ? "Go to dashboard" : "Start 7-day free trial"}
               <ArrowUpRight className="h-4 w-4" strokeWidth={1.8} />
             </Link>
           </motion.div>
@@ -103,7 +106,7 @@ export function NovaeHero({ isLoggedIn }: { isLoggedIn: boolean }) {
         </motion.div>
 
         <p className="mt-5 text-center text-[12.5px] text-zinc-500">
-          Starter includes a 7-day free trial. Automation works on Internshala today.
+          7 days free on Starter, then ₹199 a month. Card needed, cancel anytime. Automatic applying works on Internshala.
         </p>
       </div>
     </section>

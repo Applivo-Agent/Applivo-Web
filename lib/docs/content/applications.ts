@@ -157,13 +157,13 @@ WHERE status != 'withdrawn';`,
       h2("The 10-step application lifecycle"),
       ol(
         "Scraper Ingestion (Backend): Celery workers periodically scrape fresh internship and job listings from Internshala, deduplicate listings against existing database records, and insert new jobs.",
-        "AI Relevance Scoring (Backend): The Celery `scoring` queue triggers a dual-pass evaluation. A fast filter (LLaMA-3.1-8B) calculates semantic similarity, followed by deep extraction (LLaMA-3.3-70B) yielding a 0-100 match score.",
+        "AI Relevance Scoring (Backend): The Celery `scoring` queue invokes OpenRouter (`openai/gpt-oss-20b`) to extract required and preferred skills, then computes the deterministic 0–100 score (60% skill overlap + 40% experience alignment).",
         "Candidate Staging (Backend): If the calculated score meets your configured auto-apply threshold (e.g., >= 75%), an application record is created. If 'Require Manual Approval' is on, it enters 'pending_approval'; otherwise, it enters 'queued'.",
         "Candidate Review & Approval (Website): You review pending applications on the board and click 'Approve'. The application transitions to 'queued'.",
         "Run Initialization (Website): From the Dashboard, you click 'Deploy' to launch an automation run. The server verifies your plan entitlement and daily quota balance (50/100/150), then generates an active run record in `application_runs`.",
         "Run Acquisition (Extension): The Chrome extension polls `/api/ext/runs` using its PKCE-issued bearer token, claims the active run, and retrieves the batch of queued applications.",
         "Single Reusable Tab Navigation (Extension): The extension background service worker opens a single tab in Chrome, navigating to the first Internshala application form URL.",
-        "DOM Field Extraction & Answer Synthesis (Extension + Backend): The content script parses the form, identifies required questions (e.g., 'Why should you be hired?'), and requests synthesized answers from `/api/ext/runs/{id}/answer`. The backend injects your profile and resume context into the prompt and returns compliant text.",
+        "DOM Field Extraction & Answer Synthesis (Extension + Backend): The content script parses the form, identifies required questions (e.g., 'Why should you be hired?'), and requests synthesized answers from `/api/ext/answers`. The backend injects your profile and resume context into the prompt and returns compliant text.",
         "Synthetic Keystroke Injection & Validation (Extension): The content script injects answers with randomized typing cadences (50-150ms per character), selects radio buttons, and verifies that all HTML5 required fields are satisfied.",
         "Portal Submission & Outcome Verification (Extension + Backend): If 'Auto-Submit' was authorized by the candidate, the extension clicks the final submit button. It monitors the page for the portal's DOM success banner (`#internshala_resume_success`). Upon confirmation, it notifies the backend to mark the status as 'applied'.",
       ),
@@ -206,15 +206,15 @@ WHERE status != 'withdrawn';`,
         ["Custom Technical Questions", "'Provide a link to your GitHub repository demonstrating React experience.', 'Describe a challenging bug you fixed.'", "Extracted from Candidate Profile 'Projects' and 'Portfolio URLs' metadata."],
       ),
       h2("The answer synthesis pipeline"),
-      p("When the extension identifies screening questions on an active form, it does not invent generic answers locally. It transmits the question metadata to `/api/ext/runs/{id}/answer`:"),
+      p("When the extension identifies screening questions on an active form, it does not invent generic answers locally. It transmits the question metadata to `/api/ext/answers`:"),
       ol(
         "Prompt Assembly: The backend loads the candidate's verified profile data (education, work experience, technical skills, certifications) and the specific job listing description.",
         "Grounding Constraints: The system prompt strictly constrains the LLM: it must cite real projects from the profile, adhere to character limits (typically 250-1000 characters for Internshala textareas), and NEVER hallucinate degrees, companies, or certifications not present in the candidate profile.",
-        "Synthesis Execution: The managed AI provider (LLaMA-3.3-70B on Groq or Gemini 1.5 Pro) generates the tailored response.",
+        "Synthesis Execution: OpenRouter (`openai/gpt-oss-20b` with data collection denied) generates the tailored response.",
         "Payload Transmission: The answer payload is returned to the extension content script for form injection.",
       ),
       code(
-        `// Example payload returned by /api/ext/runs/{run_id}/answer
+        `// Example payload returned by /api/ext/answers
 {
   "application_id": "app_8f29c1b4e0",
   "answers": [

@@ -6,18 +6,38 @@ import { Providers } from "@/components/providers";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit" });
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://applivo.in";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Applivo | Apply to internships faster, without retyping every form",
+    default: "Applivo | Find opportunities. Let AI apply for you.",
     template: "%s | Applivo",
   },
   description:
-    "Applivo scores Internshala listings against your resume, drafts answers to screening questions from your own profile, fills applications in your Chrome and tracks every one.",
-  keywords: ["internship application tracker","Internshala auto apply","job application tracker","resume job match score","screening question answers","application autofill"],
+    "AI-powered internship and job application automation for students, fresh graduates, and early-career professionals. Discover roles, score match fit, write grounded screening answers, and apply via Chrome in Review or Authorised auto-submit mode.",
+  keywords: [
+    "Applivo",
+    "AI job application automation",
+    "internship application tracker",
+    "Internshala auto apply",
+    "resume job match score",
+    "screening question answers",
+    "Chrome application extension",
+  ],
   openGraph: {
-    title: "Applivo | Apply to internships faster, without retyping every form",
-    description: "Match scores, grounded answers to screening questions, Chrome autofill on Internshala and one tracker for every application.",
+    title: "Applivo | Your job search. On autopilot.",
+    description:
+      "Find internships and entry-level roles that fit your resume, draft honest screening answers from real experience, and run applications in your Chrome.",
+    url: "/",
+    siteName: "Applivo",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Applivo | Your job search. On autopilot.",
+    description:
+      "AI-powered opportunity discovery, resume fit scoring, screening answer drafting, and Chrome application automation.",
   },
   icons: {
     icon: "/applivo-emblem.webp",

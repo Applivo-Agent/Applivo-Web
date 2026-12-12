@@ -20,20 +20,20 @@ export const PRICING_PLANS: PricingPlan[] = [
   {
     id: "starter",
     name: "Starter",
-    description: "For students starting out: Internshala applying and a tracker",
+    description: "For students looking for a first internship",
     monthlyPrice: 199,
     billingPeriod: "/month",
     hasTrial: true,
     trialDays: 7,
     trialNote: "7-day free trial included",
-    billingNote: "Free for 7 days · then ₹199/month",
+    billingNote: "7-day web trial · then ₹199/month for Chrome runs",
     isPopular: false,
     features: [
-      "50 daily automated applications",
-      "Analyze budget: 25k/run · 120k/mo",
-      "AI Chat assistant (50 msgs/month)",
-      "Internshala scraping & apply bot",
-      "Kanban tracker & CSV data export",
+      "Up to 50 applications a day",
+      "AI job matching against your resume",
+      "50 messages a month with Lumi",
+      "Chrome Companion automation on Internshala (paid plan)",
+      "One board for every application",
     ],
     notIncluded: [
       "Priority queue processing",
@@ -43,7 +43,7 @@ export const PRICING_PLANS: PricingPlan[] = [
   {
     id: "pro",
     name: "Pro",
-    description: "For a bigger search: higher limit, cover letters, interview prep, follow-ups",
+    description: "For final-year students and graduates who are applying every week",
     monthlyPrice: 399,
     billingPeriod: "/month",
     hasTrial: false,
@@ -52,9 +52,9 @@ export const PRICING_PLANS: PricingPlan[] = [
     isPopular: true,
     badge: "Most Popular",
     features: [
-      "100 daily automated applications",
-      "Analyze budget: 60k/run · 600k/mo",
-      "AI Chat assistant (100 msgs/month)",
+      "Up to 100 applications a day",
+      "5x more AI job analysis than Starter",
+      "100 messages a month with Lumi",
       "Priority queue processing",
       "AI cover letter generator",
       "Interview prep & round tracking",
@@ -65,7 +65,7 @@ export const PRICING_PLANS: PricingPlan[] = [
   {
     id: "premium",
     name: "Premium",
-    description: "For high-volume searching: the highest daily limit and queue priority",
+    description: "For a full-time search, with the highest limits",
     monthlyPrice: 599,
     billingPeriod: "/month",
     hasTrial: false,
@@ -74,9 +74,9 @@ export const PRICING_PLANS: PricingPlan[] = [
     isPopular: false,
     badge: "Best Value",
     features: [
-      "150 daily automated applications",
-      "Analyze budget: 120k/run · 1.2M/mo",
-      "AI Chat assistant (150 msgs/month)",
+      "Up to 150 applications a day",
+      "10x more AI job analysis than Starter",
+      "150 messages a month with Lumi",
       "Highest priority processing queue",
       "Advanced market & salary benchmarks",
       "Resume performance ranking",
@@ -106,9 +106,9 @@ export const COMPARISON_SECTIONS: ComparisonSection[] = [
     section: "Applications & Automation",
     rows: [
       { label: "Daily application quota (submitted applications, resets 00:00 UTC)", starter: "50 / day", pro: "100 / day", premium: "150 / day" },
-      { label: "Supported job platforms (verified)", starter: "Internshala only", pro: "Internshala + 7 more (autofill; not yet live-verified)", premium: "Internshala + 7 more (autofill; not yet live-verified)" },
-      { label: "Internshala job scraping & sync", starter: true, pro: true, premium: true },
-      { label: "Automated application bot", starter: true, pro: true, premium: true },
+      { label: "Job platforms", starter: "Internshala only", pro: "Internshala, plus autofill on 7 others (in testing)", premium: "Internshala, plus autofill on 7 others (in testing)" },
+      { label: "Internshala listings", starter: true, pro: true, premium: true },
+      { label: "Fills applications for you", starter: true, pro: true, premium: true },
       { label: "Application tracker (Kanban & Table)", starter: true, pro: true, premium: true },
       { label: "CSV export for applications", starter: true, pro: true, premium: true },
       { label: "Priority queue processing", starter: false, pro: true, premium: true },
@@ -116,10 +116,10 @@ export const COMPARISON_SECTIONS: ComparisonSection[] = [
     ],
   },
   {
-    section: "AI & Token Analysis Budgets",
+    section: "AI job analysis",
     rows: [
-      { label: "AI analyze budget / run", starter: "25k tokens", pro: "60k tokens", premium: "120k tokens" },
-      { label: "AI analyze budget / month", starter: "120k tokens", pro: "600k tokens", premium: "1.2M tokens" },
+      { label: "Analysis in one go", starter: "Standard", pro: "2.4x Starter", premium: "4.8x Starter" },
+      { label: "Analysis per month", starter: "Standard", pro: "5x Starter", premium: "10x Starter" },
       { label: "JD match scoring", starter: true, pro: true, premium: true },
       { label: "Deep requirement analysis", starter: false, pro: true, premium: true },
       { label: "Skill gap analysis", starter: false, pro: true, premium: true },
@@ -165,26 +165,26 @@ export const PRICING_FAQS: PricingFaq[] = [
   {
     question: "How does the 7-day free trial work?",
     answer:
-      "The Starter plan includes a full 7-day free trial with automatic extension capabilities and 50 daily applications. You save your payment card via Razorpay, but you will not be charged until day 7. You can cancel at any time from your dashboard without being billed.",
+      "Starter begins with a 7-day web trial so you can upload your resume, score matching internships, draft answers, and test Lumi without being charged upfront. Save a payment method via Razorpay to start; your ₹199/month paid Starter billing begins on day 7 and unlocks live Chrome Companion application runs (up to 50/day). You can cancel anytime from Subscription before day 7.",
   },
   {
     question: "Can I upgrade or downgrade my plan at any time?",
     answer:
-      "Yes. You can switch between Starter, Pro, and Premium directly from your dashboard under Settings → Subscription. Upgrades take effect immediately so your daily application quotas and AI analysis budgets increase right away.",
+      "Yes. You can switch between Starter, Pro, and Premium from your dashboard on the Subscription page. Upgrades unlock Pro/Premium features (including cover letters, interviews, follow-ups, and higher daily/token limits) right away.",
   },
   {
-    question: "What is the difference between daily application limits and AI token budgets?",
+    question: "What do the daily limit and AI job analysis mean?",
     answer:
-      "Daily application limits govern how many jobs the automated bot can apply to per day (50 for Starter, 100 for Pro, 150 for Premium). AI token budgets allocate monthly LLM capacity for automated JD analysis, resume scoring, and cover letter generation (120k tokens/mo for Starter, 600k for Pro, 1.2M for Premium).",
+      "The daily limit caps applications submitted per day (resets 00:00 UTC): 50 on Starter, 100 on Pro, and 150 on Premium. AI job analysis reflects your monthly and per-run token allowance for deep matching: 120k tokens/month on Starter, 600k on Pro (5x Starter), and 1.2M on Premium (10x Starter).",
   },
   {
     question: "What payment methods are supported?",
     answer:
-      "Applivo processes payments securely through Razorpay. We support UPI (Google Pay, PhonePe, Paytm), all major credit and debit cards (Visa, Mastercard, RuPay), and Net Banking across all major Indian banks.",
+      "Applivo processes recurring subscriptions securely via Razorpay using supported UPI autopay, major credit/debit cards (Visa, Mastercard, RuPay), and Net Banking options available inside Razorpay Checkout.",
   },
   {
     question: "How do I cancel my subscription?",
     answer:
-      "You can cancel your subscription at any time with a single click in your dashboard under Settings → Subscription. There are no cancellation fees or lock-ins. You will continue to have access until the end of your billing cycle.",
+      "Cancel autopay anytime with one click on the Subscription page in your dashboard. Cancellation stops the next renewal immediately while preserving your access through the end of the current billing period.",
   },
 ];

@@ -53,10 +53,10 @@ const Platforms = [
     ),
   },
   {
-    name: "Glassdoor",
+    name: "Wellfound",
     icon: (
       <svg viewBox="0 0 24 24" className="w-[27px] h-[27px] sm:w-[30px] sm:h-[30px] shrink-0" fill="rgb(var(--tw-white))" aria-hidden="true">
-        <path d="M14.1093.0006c-.0749-.0074-.1348.0522-.1348.127v3.451c0 .0673.0537.1194.121.127 2.619.172 4.6092.9501 4.6092 3.6814H13.086a.1343.1343 0 0 0-.1348.1347v8.9644c0 .0748.06.1347.1348.1347h10.0034c.0748 0 .1347-.0599.1347-.1347V7.342c0-2.2374-.7996-4.0558-2.4159-5.3279C19.3191.8469 17.0874.1428 14.1093.0006ZM.9107 7.387a.1342.1342 0 0 0-.1347.1347v8.9566c0 .0748.06.1347.1347.1347h5.6189c0 2.7313-1.9902 3.5094-4.6091 3.6815-.0674.0075-.1192.0596-.1192.127v3.451c0 .0747.06.1343.1348.1269 2.9781-.1422 5.2078-.8463 6.6969-2.0136 1.6163-1.272 2.4159-3.0905 2.4159-5.3278V7.5217a.1343.1343 0 0 0-.1348-.1347z" />
+        <path d="M23.998 8.128c.063-1.379-1.612-2.376-2.795-1.664-1.23.598-1.322 2.52-.156 3.234 1.2.862 2.995-.09 2.951-1.57zm0 7.748c.063-1.38-1.612-2.377-2.795-1.665-1.23.598-1.322 2.52-.156 3.234 1.2.863 2.995-.09 2.951-1.57zm-20.5 1.762L0 6.364h3.257l2.066 8.106 2.245-8.106h3.267l2.244 8.106 2.065-8.106h3.257l-3.54 11.274H11.39c-.73-2.713-1.46-5.426-2.188-8.14l-2.233 8.14H3.5z" />
       </svg>
     ),
   },
@@ -93,6 +93,44 @@ const Platforms = [
   },
 ];
 
+/* Shown only when a company they funded has had an open role in our listings. */
+const INVESTORS: { name: string; file: string; ratio: number; height: number; text?: string }[] = [
+  { name: "Y Combinator", file: "y-combinator", ratio: 1, height: 24, text: "Combinator" },
+  { name: "Sequoia Capital", file: "sequoia", ratio: 180 / 24.043, height: 17 },
+  { name: "General Catalyst", file: "general-catalyst", ratio: 312 / 40, height: 20 },
+  { name: "Accel", file: "accel", ratio: 1288 / 413, height: 30 },
+  { name: "Lightspeed", file: "lightspeed", ratio: 2905 / 525, height: 25 },
+  { name: "NEA", file: "nea", ratio: 126 / 48, height: 28 },
+];
+
+function InvestorStrip() {
+  return (
+    <div className="z-20 mx-auto mt-12 w-full max-w-[820px] px-6 text-center sm:mt-14">
+      <p className="text-[13.5px] text-zinc-400 sm:text-[14.5px]">Discover jobs at companies backed by</p>
+      <ul className="mt-6 grid grid-cols-2 items-center justify-items-center gap-x-6 gap-y-8 sm:grid-cols-3 sm:gap-y-9">
+        {INVESTORS.map((v) => {
+          const mask = `url(/logos/investors/${v.file}.svg) center / contain no-repeat`;
+          return (
+            <li key={v.name} className="flex items-center gap-2 text-zinc-300 [html.light_&]:text-[#3f3f46]">
+              <span
+                role="img"
+                aria-label={v.name}
+                className="block shrink-0 bg-current"
+                style={{ height: v.height, width: v.height * v.ratio, mask, WebkitMask: mask }}
+              />
+              {v.text && <span aria-hidden="true" className="text-[18px] font-medium leading-none tracking-tight">{v.text}</span>}
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mx-auto mt-8 max-w-[560px] text-[11px] leading-[1.6] text-zinc-500">
+        Based on companies seen in our listings, such as Stripe, Figma, Affirm, Spotify, Plaid and Robinhood. Openings change. These investors are not
+        partners of Applivo and do not endorse it.
+      </p>
+    </div>
+  );
+}
+
 export function MiddleHero() {
   return (
     <section className="bg-[var(--sx-bg-0a0a0a)] pt-12 sm:pt-16 pb-16 sm:pb-20 md:pb-24 relative overflow-hidden flex flex-col items-center z-10 border-t border-white/[0.04]">
@@ -105,10 +143,10 @@ export function MiddleHero() {
         className="text-center mb-8 sm:mb-10 z-20 px-6 max-w-2xl"
       >
         <p className="text-white text-[17px] sm:text-[18px] md:text-[19px] font-semibold tracking-tight mb-1.5">
-          Built for Internshala. Helpful on every board.
+          Built for Internshala. Helpful across your job search.
         </p>
         <p className="text-zinc-400 text-[13.5px] sm:text-[14.5px] leading-relaxed">
-          Applies for you on Internshala. Elsewhere it prepares everything and you submit.
+          Full Review or Authorised auto-submit on Internshala. On additional boards, Applivo scores fit and drafts tailored answers for you.
         </p>
       </motion.div>
 
@@ -152,6 +190,8 @@ export function MiddleHero() {
           </div>
         </div>
       </div>
+
+      <InvestorStrip />
     </section>
   );
 }

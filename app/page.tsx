@@ -44,6 +44,40 @@ import { FAQ } from "@/components/ainest/FAQ";
 import { Insights } from "@/components/ainest/Insights";
 import { Footer } from "@/components/Footer";
 import { MiniDashboardPreview } from "@/components/landing/MiniDashboardPreview";
+import { JsonLd } from "@/components/seo/JsonLd";
+
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://applivo.in").replace(/\/$/, "");
+
+const HOME_SCHEMA = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      name: "Applivo",
+      url: SITE_URL,
+      sameAs: [
+        "https://x.com/applivo_in",
+        "https://www.linkedin.com/company/applivo-agent/",
+        "https://www.instagram.com/applivo.in/",
+        "https://github.com/Applivo-Agent",
+      ],
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Applivo",
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Web, Google Chrome",
+      url: SITE_URL,
+      description:
+        "AI-powered internship and job application automation platform for college students, fresh graduates, and early-career professionals.",
+      offers: [
+        { "@type": "Offer", name: "Starter", price: "199", priceCurrency: "INR" },
+        { "@type": "Offer", name: "Pro", price: "399", priceCurrency: "INR" },
+        { "@type": "Offer", name: "Premium", price: "599", priceCurrency: "INR" },
+      ],
+    },
+  ],
+};
 
 
 
@@ -202,6 +236,7 @@ export default function LandingPage() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="landing-typography min-h-screen bg-[var(--sx-bg-0a0a0a)] text-white selection:bg-white/20">
+        <JsonLd data={HOME_SCHEMA} />
         <NavBar />
 
         {/* ── HERO ─────────────────────────────────────────── */}
@@ -212,10 +247,10 @@ export default function LandingPage() {
         <div id="workflow" className="relative z-10 pt-20 md:pt-28 pb-16 md:pb-24">
           <div className="max-w-4xl mx-auto text-center px-4 sm:px-6 relative z-10">
             <h2 className="k-h2 mb-3.5 text-[26px] sm:text-[28px] md:text-[32px] font-semibold tracking-tight leading-[1.2] max-w-2xl mx-auto">
-              <span className="text-white">From listing to submitted application,</span> <span className="text-[#77777d] [html.light_&]:text-[#a1a1aa]">in three steps you control.</span>
+              <span className="text-white">From finding it to applying,</span> <span className="text-[#77777d] [html.light_&]:text-[#a1a1aa]">in three steps.</span>
             </h2>
             <p className="k-body max-w-xl mx-auto mb-8 md:mb-10 text-[13px] sm:text-[14px] text-zinc-400 leading-relaxed">
-              Applivo finds and scores listings, prepares your answers, and fills the form in your own browser. You choose what to apply to and whether each run may submit. Your progress lands on one board.
+              Find internships that fit, get grounded answers ready from your resume, and let Applivo fill forms in your own Chrome — holding for Review mode or running Authorised auto-submit.
             </p>
           </div>
           <WorkflowBento />
@@ -229,10 +264,10 @@ export default function LandingPage() {
         <div id="features" className="py-16 md:py-24 relative">
           <div className="max-w-4xl mx-auto text-center px-4 sm:px-6 mb-12 md:mb-14 relative z-10">
             <h2 className="k-h2 mb-3.5 text-[26px] sm:text-[28px] md:text-[32px] font-semibold tracking-tight leading-[1.2] max-w-2xl mx-auto">
-              <span className="text-white">What it does,</span> <span className="text-[#77777d] [html.light_&]:text-[#a1a1aa]">and what it needs.</span>
+              <span className="text-white">Everything for your search,</span> <span className="text-[#77777d] [html.light_&]:text-[#a1a1aa]">in one place.</span>
             </h2>
             <p className="k-body max-w-2xl mx-auto text-[13px] sm:text-[14px] text-zinc-400 leading-relaxed">
-              Each tool below solves one part of a high-volume application search, with the requirement stated up front.
+              Less copying and pasting, fewer lost tabs, and better answers from the resume you already have.
             </p>
           </div>
           <SecondaryBento />

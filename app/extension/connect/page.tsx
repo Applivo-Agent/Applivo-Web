@@ -86,6 +86,9 @@ export default function ExtensionConnectPage() {
           <Puzzle className="w-5 h-5 text-white" aria-hidden />
         </div>
         <h1 className="text-xl font-bold text-white">Connect the Applivo extension</h1>
+        <p className="text-xs text-[var(--sx-tx-a1a1aa)]">
+          Requires an active paid subscription (Starter, Pro, or Premium). Your signed-in Chrome handles Review mode and Authorised auto-submit runs.
+        </p>
 
         {(phase === "checking" || phase === "redirecting") && (
           <p role="status" className="flex items-center justify-center gap-2 text-sm text-[var(--sx-tx-a1a1aa)]">

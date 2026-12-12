@@ -27,7 +27,7 @@ export function OnboardingHeader({ currentStep, steps }: OnboardingHeaderProps) 
             priority
           />
         </div>
-        <span className="text-[17px] font-semibold tracking-tight text-zinc-100">
+        <span className="brand-name text-zinc-100">
           Applivo
         </span>
       </Link>

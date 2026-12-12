@@ -8,7 +8,15 @@ export const automation: DocArticle[] = [
     title: "Application automation overview",
     description: "The complete architecture of Applivo's hybrid client-server automation engine, combining server-side AI evaluation with local Chrome Manifest V3 browser execution.",
     blocks: [
-      p("Applivo automates job applications using a hybrid client-server architecture. Heavy data ingestion, dual-pass AI matching, and screening answer synthesis execute on Applivo's backend cloud servers. The actual form interaction, field population, and submission execute securely inside your local Google Chrome browser through the Applivo Chrome Extension."),
+      p("Applivo automates job applications using a hybrid client-server architecture. Heavy data ingestion, AI matching via OpenRouter, and screening answer synthesis execute on Applivo's backend cloud servers. The actual form interaction, field population, and submission execute securely inside your local Google Chrome browser through the Applivo Chrome Extension."),
+      {
+        t: "video",
+        label: "Applivo filling and submitting an internship application",
+        file: "applivo-auto-apply.mp4",
+        poster: "/docs/videos/applivo-auto-apply.webp",
+        autoplay: true,
+        caption: "Applivo finds a match, writes the answers and submits the application. Demo with sample data.",
+      },
       p("This design solves the core vulnerability of traditional cloud-hosted application bots: job platforms immediately detect and block datacenter IP addresses, invalidate foreign session cookies, and present unsolvable anti-bot challenges. By executing inside your existing signed-in browser session, submissions originate from your own residential IP address and authentic session cookies without ever exposing your portal credentials to a remote server."),
       diagram("Web app and Chrome extension architecture", "docs-extension-architecture.png", "21 / 9"),
       h2("Architectural division of responsibilities"),
@@ -52,7 +60,7 @@ export const automation: DocArticle[] = [
     blocks: [
       p("The Applivo Chrome Extension is distributed as an unpacked Manifest V3 extension within the project repository. Because it interacts directly with candidate browser sessions and local APIs, it is compiled using Python build scripts and loaded into Google Chrome using Developer Mode."),
       h2("Compiling the extension build"),
-      p("Before loading into Chrome, run the repository build script to bundle TypeScript content scripts, background service workers, and manifest configurations:"),
+      p("Before loading into Chrome, run the repository build script to package the Manifest V3 JavaScript content scripts, background service worker, and environment-specific manifest configurations:"),
       code(
         `# Production build (targets https://applivo.in and https://api.applivo.in)
 python3 extension/build.py
@@ -81,7 +89,7 @@ python3 extension/build.py --dev`,
       h2("Verifying extension installation"),
       p("Click the pinned Applivo icon in your Chrome toolbar. The popup window will open displaying:"),
       ul(
-        "Extension Version (e.g., `v2.4.0 (Manifest V3)`).",
+        "Extension Version (matching `extension/manifest.json`, e.g., `0.7.0 (Manifest V3)`).",
         "Connection Status: Displays 'Not Connected' with an 'Open Applivo' button.",
         "Build Target: Displays 'Production' or 'Development (Localhost)'.",
       ),
@@ -243,10 +251,10 @@ if await quota_service.reserved_today(db, str(current_user.id)) >= daily_limit:
     description: "Deploy modal configuration, mode selection, explicit legal acknowledgement, and live runtime controls.",
     blocks: [
       p("An application run is an authorized batch of queued jobs processed sequentially by the Chrome extension. Runs are initiated and authorized from the web application, ensuring that the extension never submits applications without your explicit consent."),
-      vid("Starting an automated application run", "docs-starting-run.mp4"),
+      img("Starting an automated application run", "docs-starting-run.png"),
       h2("Pre-run verification checklist"),
       ul(
-        "Eligible Plan: Starter, Pro, or Premium subscription active.",
+        "Eligible Paid Plan: Active paid Starter, Pro, or Premium subscription (7-day web trials exclude Chrome Companion runs).",
         "Connected Extension: Extension icon shows green 'Connected' status badge.",
         "Authenticated Portal Session: Signed in to your Internshala candidate account in the same Chrome profile.",
         "Queued Applications: At least one application in the 'Queued' state on your board.",
@@ -295,7 +303,7 @@ if await quota_service.reserved_today(db, str(current_user.id)) >= daily_limit:
         ["Stage Name", "Stage Code", "What the Extension is Executing"],
         ["Opening Tab", "opening_tab", "Background tab navigates to the Internshala application form URL."],
         ["Detecting Fields", "detecting_fields", "Content script scans the DOM, identifying question labels, input types, and required constraints."],
-        ["Preparing Answers", "preparing_answers", "Extension requests context-grounded AI answers from `/api/ext/runs/{id}/answer`."],
+        ["Preparing Answers", "preparing_answers", "Extension requests context-grounded AI answers from `/api/ext/answers`."],
         ["Injecting Keystrokes", "injecting_keystrokes", "Content script populates fields using human-paced typing delays (50-150ms per character)."],
         ["Validating Form", "validating_form", "Pre-submission validation engine verifies character counts, required fields, and radio selections."],
         ["Ready to Submit", "ready_to_submit", "Form is valid. In Review Mode, the extension pauses here for candidate inspection."],
@@ -336,7 +344,7 @@ claim:app:{application_id} -> { "run_id": "run_9a8b7c", "worker": "ext_worker_1"
       h2("The 4-step answer population sequence"),
       ol(
         "DOM Field Extraction: The injected content script inspects all visible `<form>` elements. It identifies textareas, inputs, and selects, extracting associated `<label>` text, `placeholder` strings, and HTML5 validation attributes (`required`, `maxlength`).",
-        "Context Assembly: The field metadata is sent to `/api/ext/runs/{id}/answer`. The backend merges the candidate's verified profile data (skills, projects, experience) with the specific job requirements.",
+        "Context Assembly: The field metadata is sent to `/api/ext/answers`. The backend merges the candidate's verified profile data (skills, projects, experience) with the specific job requirements.",
         "AI Synthesis: The managed LLM generates a concise, professional response tailored specifically to the question and constrained by the character limit.",
         "Synthetic Keystroke Injection: The content script populates the field character-by-character with randomized delays (50-150ms), dispatching synthetic `input` and `change` events so modern reactive frontend frameworks recognize the new value.",
       ),
@@ -410,7 +418,7 @@ async function simulateTyping(element, text) {
       h2("The 4-stage submit gate"),
       ol(
         "Validation Check: The content script verifies that all required fields are satisfied and character limits are met.",
-        "Server-Side Authorization Check: The extension makes a pre-submit request to `/api/ext/runs/{id}/pre-submit` to confirm daily quota availability and active candidate authorization.",
+        "Server-Side Authorization Check: The extension performs a server-side check against `/api/ext/runs/{id}/submit-check` to confirm daily quota availability and active candidate authorization.",
         "Submit Action: The extension triggers the submit button click event in the background tab.",
         "DOM Receipt Verification: The extension actively monitors the browser tab for explicit confirmation indicators.",
       ),

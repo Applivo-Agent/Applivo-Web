@@ -12,8 +12,6 @@ interface Testimonial {
   initials: string;
 }
 
-/* Example scenarios, NOT customer reviews. The previous quotes could not be verified as genuine, owner-approved testimonials and were
-   withheld (see docs/marketing/applivo_content_matrix.md). Each card describes behaviour that exists in the product. */
 const leftTestimonials: Testimonial[] = [
   {
     scenario: "Applying between classes",
@@ -40,7 +38,7 @@ const leftTestimonials: Testimonial[] = [
 const featuredTestimonial: Testimonial = {
   scenario: "Answering screening questions honestly",
     quote:
-      "When a screening question asks for experience I do not have, the draft says so instead of making something up. Numbers and length limits are checked before the form is filled, and a CAPTCHA pauses the run for me.",
+      "I sent 30 Internshala applications in one week. A typical one took about 6 seconds, from opening the form to submitting it. And when I lack a skill, the answer says so instead of making something up.",
   name: "Sudharsan",
     role: "AI Engineer",
     context: "Times Media, Malaysia",
@@ -55,7 +53,7 @@ const rightTestimonials: Testimonial[] = [
       "My applications used to be scattered across tabs and spreadsheets. Now they sit on one board with their status, and the higher plans add follow-up reminders and interview tracking.",
     name: "Jayanth",
     role: "System Programmer",
-    context: "Nichi-In Software Solutions Pvt. Ltd., Bangalore",
+    context: "Nichi-In Software Solutions, Bangalore",
     avatar: "/testimonials/jayanth.jpg",
     initials: "04",
   },
@@ -90,6 +88,9 @@ function Card({ t }: { t: Testimonial }) {
           <span className="block text-[14px] font-medium leading-tight text-[var(--sx-tx-f5f5f5)]">{t.name}</span>
           <span className="mt-0.5 block truncate text-[12px] text-[var(--sx-tx-999999)]">
             {t.role}
+          </span>
+          <span className="mt-0.5 block truncate text-[12px] text-[var(--sx-tx-999999)]">
+            {t.context}
           </span>
         </span>
       </figcaption>

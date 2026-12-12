@@ -20,7 +20,7 @@ export const jobs: DocArticle[] = [
       h2("The 5-stage discovery pipeline"),
       ol(
         "1. Scrape: Worker fetches newly posted opportunities and writes them to the `jobs` database table with status `discovered`.",
-        "2. Analyze: The dual-pass AI engine evaluates listing requirements against your baseline resume, generating structured skill breakdowns and match scores.",
+        "2. Analyze: The OpenRouter AI extraction and deterministic matching engine evaluates listing requirements against your baseline resume, generating structured skill breakdowns and match scores.",
         "3. Review: You explore the feed, filtering by match score, stipend, and location.",
         "4. Queue: High-matching opportunities are staged into the application pipeline (moving to 'Pending Approval' or 'Queued').",
         "5. Deploy: The Chrome extension executes the staged applications in your authentic browser tab.",
@@ -141,7 +141,7 @@ export const jobs: DocArticle[] = [
       ul(
         "The job must have completed match score analysis.",
         "The application must not already be in the active pipeline (prevents duplicate applications).",
-        "Candidate account must hold an active Pro or Premium subscription to execute through the extension.",
+        "Candidate account must hold an active paid subscription (Starter for Internshala; Pro or Premium for additional assisted adapters) to execute through the extension.",
       ),
     ],
     related: ["jobs-overview", "applications-overview", "application-workflow"],

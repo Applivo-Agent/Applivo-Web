@@ -221,7 +221,7 @@ export default function ContactPage() {
               <span className="text-[#77777d] [html.light_&]:text-[#a1a1aa]">We reply by email.</span>
             </h1>
             <p className="mt-4 max-w-[380px] text-[13.5px] leading-[1.65] text-zinc-400">
-              Questions about your account, billing or an application that needs attention. Tell us the page you were on and what you expected to happen.
+              Questions about your account, Razorpay billing, privacy/data requests, integrations, or an application run? Include your account email and the page URL so we can help quickly.
             </p>
 
             <div className="mt-8 flex items-center gap-4">

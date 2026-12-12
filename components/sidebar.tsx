@@ -137,7 +137,7 @@ export function Sidebar() {
       <div className={cn("flex h-[var(--app-header-h)] shrink-0 items-center justify-between px-4", collapsed && "md:justify-center md:px-0")}>
         <Link href="/dashboard" className="flex min-w-0 items-center gap-2.5 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/40" title="Applivo">
           <Image src="/logo.webp" alt="" width={28} height={28} className="rounded-md object-contain" />
-          <span className={cn("truncate text-[16px] font-medium tracking-tight text-white", collapsed && "md:hidden")}>Applivo</span>
+          <span className={cn("brand-name truncate text-white", collapsed && "md:hidden")}>Applivo</span>
         </Link>
         <button
           type="button"

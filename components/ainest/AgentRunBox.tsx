@@ -18,12 +18,12 @@ const BOARDS = [
   { src: "/logos/internshala-icon.png", alt: "Internshala", raster: true },
   { src: "/logos/linkedin.svg", alt: "LinkedIn" },
   { src: "/logos/indeed.svg", alt: "Indeed" },
-  { src: "/logos/glassdoor.svg", alt: "Glassdoor" },
+  { src: "/logos/wellfound.svg", alt: "Wellfound" },
 ];
 
 const STEPS = [
   { label: "Scanning job boards", meta: "403 found" },
-  { label: "Scoring against your resume", meta: "12 above 75%" },
+  { label: "Scoring against your resume", meta: "12 good matches" },
   { label: "Drafting screening answers", meta: "from your profile" },
   { label: "Filling forms in your Chrome", meta: "3 of 3" },
 ];
@@ -117,7 +117,7 @@ export function AgentRunBox({ href }: { href: string }) {
               className="flex items-center gap-2 text-[#e4e4e7] [html.light_&]:text-[#18181b]"
             >
               <Check className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} />
-              <span className="truncate">3 applications ready for your review</span>
+              <span className="truncate">3 applications filled · review or auto-submit</span>
             </motion.div>
           )}
         </AnimatePresence>
@@ -126,7 +126,7 @@ export function AgentRunBox({ href }: { href: string }) {
       {/* Footer */}
       <div className="mt-4 flex items-center gap-3">
         <span className="inline-flex shrink-0 items-center gap-2 rounded-[8px] bg-[#ffffff]/[0.06] px-2.5 py-1.5 text-[11.5px] text-[#a1a1aa] [html.light_&]:bg-[#0f0f11]/[0.05] [html.light_&]:text-[#52525b]">
-          Review before submit
+          Review or Auto-Submit
           <span className="relative inline-flex h-3.5 w-6 items-center rounded-full bg-[#d4d4d8] [html.light_&]:bg-[#18181b]">
             <span className="absolute right-[2px] h-2.5 w-2.5 rounded-full bg-[#18181b] [html.light_&]:bg-[#ffffff]" />
           </span>

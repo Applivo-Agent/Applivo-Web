@@ -1,11 +1,25 @@
 import type { CoverArtKind } from "@/components/blog/CoverArt";
+import type { IeeeDiagramKind } from "@/components/blog/IeeeArchitectureFigure";
+
+export interface BlogTable {
+  caption?: string;
+  head: string[];
+  rows: string[][];
+}
 
 export interface BlogSection {
   heading: string;
   body: string[];
   list?: string[];
+  figure?: { kind: IeeeDiagramKind; caption: string };
+  table?: BlogTable;
   /** Optional pull-quote or tip shown after the section text. */
   callout?: string;
+}
+
+export interface BlogCtaLink {
+  label: string;
+  href: string;
 }
 
 export interface BlogArticle {
@@ -26,8 +40,16 @@ export interface BlogArticle {
   art?: CoverArtKind;
   altText: string;
   summary: string;
+  cta?: BlogCtaLink;
   content: BlogSection[];
 }
+
+/** The person shown as the author on every post. */
+export const BLOG_AUTHOR = {
+  name: "Sudharsan",
+  role: "Creator of Applivo",
+  photo: "/testimonials/sudharsan.jpg",
+} as const;
 
 export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
   {
@@ -35,53 +57,75 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
     category: "Product",
     title: "Meet the Applivo agent: from search to submitted, with you in the loop",
     description:
-      "The agent scans job boards, scores each listing against your resume, drafts screening answers and fills forms in your own browser. You approve before anything is sent.",
+      "The agent scans listings, scores each match against your resume, drafts grounded screening answers, and fills forms in your own Chrome — in Review mode or Authorised auto-submit.",
     readingTime: "6 min read",
     publishedAt: "Dec 8, 2026",
     date: "2026-12-08",
-    author: "Applivo Team",
+    author: BLOG_AUTHOR.name,
     featured: true,
     coverImage: "/blog/covers/c-silk-1.jpg",
     altText: "Soft silk-like particle folds lit from above",
     summary:
-      "One request, four steps, and a review screen at the end. Here is what happens between typing what you want and pressing submit.",
+      "One run, four clear stages, and your choice of Review mode or Authorised auto-submit. Here is what happens from discovery to submission.",
+    cta: { label: "Read automation overview", href: "/docs/automation-overview" },
     content: [
       {
         heading: "One request instead of forty tabs",
         body: [
-          "Applying for internships usually means the same loop dozens of times: open a listing, check whether it fits, retype your details, answer the same screening questions with slightly different wording, then try to remember where you applied.",
-          "The Applivo agent turns that loop into a single request. You tell it what you are looking for, and it works through the repetitive parts while you keep the decisions.",
+          "Applying for internships and entry-level roles usually means repeating the same loop dozens of times: open a listing, scan requirements, retype your CGPA or city, answer the same screening questions with slightly different phrasing, and remember where you applied.",
+          "Across a typical placement week, that manual busywork takes far longer than choosing roles or preparing for interviews. Applivo replaces the repetitive browser loop with a deterministic, candidate-controlled pipeline built for college students, fresh graduates, and early-career professionals.",
+          "You upload your PDF or DOCX resume once, set constraints (target titles, locations, work mode, minimum stipend), and choose how much autonomy each batch gets—Review mode for individual sign-off or Authorised auto-submit for pre-approved runs.",
         ],
+      },
+      {
+        heading: "System architecture and execution boundary",
+        body: [
+          "Applivo splits responsibilities cleanly between cloud orchestration and local browser execution. Ingestion, skill extraction, deterministic scoring math, quota metering, and answer synthesis happen on the FastAPI/Celery backend powered by OpenRouter (openai/gpt-oss-20b with data_collection: deny), while every DOM interaction runs locally inside your signed-in Chrome browser via the Manifest V3 Companion extension.",
+        ],
+        figure: {
+          kind: "agent-pipeline",
+          caption: "Two-plane hybrid architecture separating server-side AI extraction and quota control from client-side Chrome MV3 form execution.",
+        },
       },
       {
         heading: "What the agent does, step by step",
-        body: ["Every run follows the same four steps, and you can watch each one as it happens:"],
+        body: ["Every run advances through four observable lifecycle stages synced between the dashboard and the extension:"],
         list: [
-          "Scan: it reads new listings from the boards you have connected and drops the ones that clearly do not match your preferences.",
-          "Score: each remaining listing is compared with your resume and profile, so the strongest matches rise to the top.",
-          "Draft: screening answers are written from what is already in your profile, not invented from nothing.",
-          "Fill: forms are completed in your own Chrome, using the extension, so the application comes from your browser and your account.",
+          "Scan & Filter: Worker ingestion collects Internshala listings and removes roles that fail your stipend, remote/on-site, or exclusion filters before scoring.",
+          "Deterministic Score: Each remaining listing is scored 0–100% using 60% skill overlap (70% required, 30% preferred) plus 40% experience alignment; listings at >= 75% become High Matches.",
+          "Grounded Drafting: Screening questions extracted from the form DOM are answered at /api/ext/answers strictly from facts in your parsed resume and project entries.",
+          "In-Browser Execution: Forms open one tab at a time inside your signed-in Chrome session, holding for inspection or submitting automatically under run-level authorization.",
         ],
       },
       {
-        heading: "You approve before anything is sent",
+        heading: "Review mode vs Authorised auto-submit",
         body: [
-          "With Review before submit turned on, the agent stops at the final step and shows you every application it has prepared. You can edit an answer, skip a listing or send the batch.",
-          "We think this matters more than speed. An application carries your name, so you should see it before a recruiter does.",
+          "In Review mode, the agent completes fields and holds each application as Ready for review so you can edit screening drafts, switch resume templates, or skip the role before clicking submit.",
+          "In Authorised auto-submit mode, you explicitly authorise automated submission for that batch (up to 30 queued applications per run, bounded by your plan's daily UTC quota). Whenever Chrome Companion encounters a CAPTCHA, expired login session, missing required field, or unrecognized DOM widget, it halts cleanly instead of guessing.",
         ],
-        callout: "The agent prepares. You decide. Nothing is submitted without the review step unless you turn it off yourself.",
+        table: {
+          caption: "Table 1 — Operational comparison of Applivo execution modes",
+          head: ["Parameter", "Review Mode", "Authorised Auto-Submit"],
+          rows: [
+            ["Default Posture", "Wait at final submit button (Ready for review)", "Submit after DOM pre-check passes"],
+            ["Candidate Consent", "Manual click per application", "Explicit run-level authorization checkbox"],
+            ["CAPTCHA / OTP Encounter", "Paused; user solves directly in tab", "Halted immediately; alerts user"],
+            ["Daily Quota Impact", "Bounded by 50 / 100 / 150 plan cap", "Same UTC daily limit across all runs"],
+          ],
+        },
+        callout: "Your job search on autopilot, bounded by explicit control: pick Review mode for per-form sign-off or Authorised auto-submit for pre-approved runs.",
       },
       {
-        heading: "Internshala first, helpful everywhere",
+        heading: "Internshala automation, assisted workflows beyond",
         body: [
-          "On Internshala the agent can complete the full flow. On other boards such as LinkedIn, Indeed and Glassdoor it prepares everything, including tailored answers and a matched resume, and you submit with a click.",
-          "Every application lands in your tracker either way, so you always know what was sent, when, and what to follow up on.",
+          "On Internshala, active paid Starter (₹199/mo), Pro (₹399/mo), and Premium (₹599/mo) subscribers execute the complete discovery-to-submission pipeline in Chrome. On additional boards such as LinkedIn, Indeed, Naukri, and Wellfound (Pro and Premium), Applivo runs job description audits, prepares tailored resumes and answers, and keeps every record tracked while you complete portal submission.",
+          "Every application state—from PENDING_APPROVAL and QUEUED to APPLIED, SKIPPED, FAILED, or REJECTED—lands cleanly on one Kanban and Data Table view.",
         ],
       },
       {
-        heading: "Getting started",
+        heading: "Getting started cleanly",
         body: [
-          "Upload your resume, check the profile that Applivo builds from it, connect your boards and install the Chrome extension. Your first run takes a few minutes to set up and then works from the same profile every time.",
+          "Register at /register, upload your base resume during onboarding, inspect the extracted profile fields (especially projects, graduation dates, and notice period), connect Chrome Companion via PKCE pairing at /extension/connect, and start with 3 to 5 listings in Review mode before running larger batches.",
         ],
       },
     ],
@@ -95,48 +139,65 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
     readingTime: "8 min read",
     publishedAt: "Dec 2, 2026",
     date: "2026-12-02",
-    author: "Applivo Engineering",
+    author: BLOG_AUTHOR.name,
     coverImage: "/blog/covers/c-ridges-3.jpg",
     altText: "Rolling landscape of fine particle contour lines",
     summary:
-      "A match score is only useful if you can trust it. We break listings and resumes into comparable parts, weigh them, and keep the explanation next to the number.",
+      "A match score is only useful if you can trust it. We break listings and resumes into comparable parts, weigh them transparently (60% skills, 40% experience), and keep the explanation next to the number.",
+    cta: { label: "Explore match scoring guide", href: "/docs/job-match-scores" },
     content: [
       {
-        heading: "Why a score at all",
+        heading: "Why a deterministic score beats black-box numbers",
         body: [
-          "When a board returns hundreds of listings, the hard part is not finding jobs. It is deciding which ten deserve your attention today. A score gives you a starting order, so the agent spends its effort, and you spend your review time, on the listings most likely to be worth it.",
+          "When a portal returns three hundred open internships in a single evening, the core challenge is triage—deciding which ten roles justify your daily quota and review attention.",
+          "Many tools ask an LLM to output an opaque compatibility percentage in a single unconstrained prompt. That approach drifts across runs and hides why a listing was ranked high or low. Applivo separates extraction from arithmetic so every score is reproducible, inspectable, and tied to concrete skill evidence.",
         ],
       },
       {
-        heading: "Breaking both documents into parts",
+        heading: "Breaking both documents into normalized entities",
         body: [
-          "A job description and a resume are written very differently, so comparing them as raw text gives poor results. We first extract structured parts from each:",
+          "A job description and a student resume use inconsistent naming for identical technologies. Before scoring begins, Applivo extracts normalized components across both documents:",
         ],
         list: [
-          "Skills, normalised against a shared skills catalogue so that 'ReactJS', 'React.js' and 'React' count as the same thing.",
-          "Role and level, so an internship listing is not matched as if it were a senior role.",
-          "Practical constraints such as location, remote or in-office, duration and stated stipend.",
-          "Evidence from your projects and experience, not only the skills section.",
+          "Catalogue normalization: Aliases like ReactJS, React.js, and react collapse into a canonical identifier so exact wording differences never penalize valid skills.",
+          "Required vs preferred separation: OpenRouter extraction (openai/gpt-oss-20b) partitions skills into mandatory prerequisites and nice-to-have bonuses.",
+          "Seniority classification: Role level is parsed from title and descriptions so student internships are scored appropriately relative to full-time senior roles.",
+          "Hard pre-filters: Location, remote/hybrid eligibility, duration, and minimum stipend run outside the ranking math so disqualifying mismatches do not burn queue slots.",
+        ],
+        figure: {
+          kind: "match-scoring",
+          caption: "Hybrid extraction and deterministic weighted scoring pipeline separating LLM parsing from repeatable 60/40 math.",
+        },
+      },
+      {
+        heading: "The exact 60 / 40 mathematical formulation",
+        body: [
+          "Once extraction finishes, the backend runs pure deterministic math: Final Score = (0.60 * Skill Overlap) + (0.40 * Experience Alignment). Inside the 60% skill term, required skills carry a 70% weight and preferred skills carry 30% (if a posting lists no required skills, preferred skills drive the full 60%).",
+          "Inside the 40% experience term, aligned level scores baseline 70, rising to 80 when a stronger candidate targets an entry/mid role and stepping down to 40 when an entry-level profile targets senior/lead roles. Listings hitting >= 75% are classified as High Match.",
+        ],
+        table: {
+          caption: "Table 1 — Compatibility score component weights and match bands",
+          head: ["Component / Band", "Weight / Range", "Operational Rule in Scorer"],
+          rows: [
+            ["Skill Overlap (Primary)", "60% of total score", "70% Required Skill hits + 30% Preferred Skill hits"],
+            ["Experience Alignment", "40% of total score", "70 baseline; 80 senior->junior; 40 junior->senior"],
+            ["High Match Band", "75% – 100%", "Badged High Match on Dashboard KPI & Auto-Queue threshold"],
+            ["Moderate / Low Band", "0% – 74%", "Visible in Jobs feed; review missing skills before applying"],
+          ],
+        },
+        callout: "60% skills overlap plus 40% experience alignment — transparent math, never a black-box guess.",
+      },
+      {
+        heading: "Showing matched and missing skills side by side",
+        body: [
+          "Every job card and detail drawer exposes the matched skill tags and missing requirement list right next to the badge. Instead of wondering why a score landed at 68%, you immediately see whether one unrecorded framework in your Profile or a real technical gap lowered the percentage.",
+          "That same evidence dictionary feeds Applivo's screening-answer generator so answers highlight real coursework, repositories, and internships rather than repeating boilerplate keywords.",
         ],
       },
       {
-        heading: "Weighing what matters",
+        heading: "How to raise low match scores honestly",
         body: [
-          "Required skills count for more than nice-to-haves, and a skill you have used in a project counts for more than one you have only listed. Hard constraints such as location act as filters rather than small penalties, because a perfect skills match in a city you cannot work in is still not a match.",
-        ],
-        callout: "A high score with the wrong location is a wasted application. Constraints filter; skills rank.",
-      },
-      {
-        heading: "Showing the reasons",
-        body: [
-          "Every score comes with a short explanation: the skills that matched, the ones that were missing and any constraint that lowered it. If the reasoning looks wrong, you can see why and adjust your profile instead of guessing.",
-          "This also keeps the agent honest. When it drafts an answer or tailors a resume, it works from the same matched evidence, so it highlights things you have actually done.",
-        ],
-      },
-      {
-        heading: "What we are still improving",
-        body: [
-          "Listings are often vague, and some boards hide key details until you open the form. We keep refining how we read incomplete listings and how we treat transferable experience, especially for students whose strongest evidence is coursework and personal projects.",
+          "Never pad your resume with skills you cannot defend in an interview. Instead, audit whether real projects already use tools listed differently in job postings (for example, listing SQL/PostgreSQL explicitly rather than only writing databases), verify graduation year and availability fields, and re-run Analyze after updating your baseline PDF or profile skills.",
         ],
       },
     ],
@@ -150,41 +211,57 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
     readingTime: "7 min read",
     publishedAt: "Nov 24, 2026",
     date: "2026-11-24",
-    author: "Applivo Engineering",
+    author: BLOG_AUTHOR.name,
     coverImage: "/blog/covers/c-ribbon-3.jpg",
     altText: "Twisting ribbon of light particles",
     summary:
-      "Applications are filled in the browser you already use, signed in as you. Here is why we chose that design and the trade-offs that come with it.",
+      "Applications are filled in the Chrome window you already use, signed in as you. Here is why we chose local Chrome execution over remote server logins.",
+    cta: { label: "Install Chrome Companion", href: "/docs/install-extension" },
     content: [
       {
-        heading: "The easy way and the right way",
+        heading: "The cloud bot shortcut vs local browser security",
         body: [
-          "The easy way to automate applications is to log in to your accounts from a remote server and click through forms there. It is also the way most likely to trip security checks, break a board's terms and put your account at risk.",
-          "We took the other route. The Applivo extension runs in your own Chrome, in the session you are already signed in to, and fills forms the way you would.",
+          "Most bulk-apply automation services run headless Chrome instances inside AWS or DigitalOcean datacenters. To submit a form on your behalf, those services force you to hand over your plaintext account passwords or long-lived session cookies to remote infrastructure.",
+          "From a security and reliability standpoint, cloud browsers create two immediate failures: datacenter IP ranges trigger instant CAPTCHA and Cloudflare walls, and sharing credentials breaks account custody. Applivo took the harder engineering path: executing form fills inside your own signed-in Chrome browser via the Chrome Companion Manifest V3 extension.",
         ],
+        figure: {
+          kind: "chrome-extension",
+          caption: "Trust-boundary architecture isolating user credentials locally in Google Chrome while exchanging PKCE-paired API payloads over HTTPS.",
+        },
       },
       {
-        heading: "How a fill works",
-        body: ["When the agent reaches the fill step, the extension:"],
+        heading: "How the Manifest V3 companion executes a run",
+        body: ["Once an active paid plan is verified, Chrome Companion coordinates four strict stages locally:"],
         list: [
-          "Opens the application page in a normal tab in your browser.",
-          "Reads the form fields and matches them to your profile and the answers drafted for this listing.",
-          "Fills the fields and attaches the right resume version.",
-          "Stops at the final step for your review when Review before submit is on.",
+          "PKCE Pairing Handshake: /extension/connect establishes a scoped ext_token saved in chrome.storage.local; no raw password ever enters extension code.",
+          "Sequential Single-Tab Control: When a run starts, the extension navigates one active tab per listing rather than spawning dozens of parallel background tabs.",
+          "DOM Label Extraction & /api/ext/answers: Content scripts read visible form questions, textareas, and radio choices, requesting profile-grounded drafts over HTTPS.",
+          "Human-Paced Input & Verification Gate: Answers are typed with realistic event dispatch; forms either hold in Review mode or submit and verify the portal receipt (#internshala_resume_success).",
         ],
       },
       {
-        heading: "Your passwords never leave your browser",
+        heading: "Bounded permissions and zero credential custody",
         body: [
-          "Because the extension works inside your existing session, Applivo never asks for or stores your job board passwords. If a board asks you to sign in again or complete a check, the run pauses and you handle it yourself.",
+          "Applivo Companion requests only four core Chrome permissions (storage, alarms, activeTab, and scripting) scoped to declared hosts. It holds zero permission to read bookmarks, banking sessions, unrelated tabs, or saved Chrome passwords.",
+          "When a portal challenges your identity—through a CAPTCHA, one-time email OTP, or session expiry—Applivo refuses to brute-force or bypass it. The run pauses automatically so you solve the prompt directly in your own browser before resuming.",
         ],
-        callout: "No stored board passwords, no remote logins. If a site asks who you are, you answer, not us.",
+        table: {
+          caption: "Table 1 — Cloud headless automation vs Applivo local Chrome architecture",
+          head: ["Security Property", "Cloud Datacenter Bots", "Applivo Chrome Companion"],
+          rows: [
+            ["Network Origin", "Shared cloud / proxy IP addresses", "Candidate's own residential connection"],
+            ["Credential Custody", "Requires password or full cookie upload", "PKCE ext_token; zero stored passwords"],
+            ["Anti-Bot Inspection", "Invisible headless DOM execution", "Standard Chrome tab inspectable anytime"],
+            ["Challenge Handling", "Often fails or attempts risky bypasses", "Pauses run for candidate intervention"],
+          ],
+        },
+        callout: "No stored board passwords, no remote logins. If a site asks who you are, you answer—never an external server.",
       },
       {
-        heading: "The trade-offs",
+        heading: "Operational trade-offs you should understand",
         body: [
-          "Running locally means your computer needs to be on and Chrome needs to be open for the fill step. We think that is a fair price for keeping your accounts safe, and scanning and scoring still happen in the background.",
-          "Forms also change without warning. When a field cannot be matched confidently, the extension leaves it for you rather than guessing.",
+          "Because Chrome Companion acts in your live browser session, Google Chrome needs to stay open while a run executes (typically taking a few seconds per application). Job discovery scraping and match scoring continue independently on the backend.",
+          "Employer forms can also change markup without notice or embed unrecognized custom file widgets. When required answers cannot be filled confidently, Chrome Companion halts that item as needs_attention or failed rather than submitting broken data under your name.",
         ],
       },
     ],
@@ -192,45 +269,72 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
   {
     slug: "review-before-submit",
     category: "Product",
-    title: "Review before submit: why the agent waits for you",
+    title: "Review mode vs Authorised auto-submit: choosing your level of control",
     description:
-      "Automation should save time without taking away control. A look at the review step and how to get the most out of it.",
+      "Automation should save hours without sacrificing judgment. Here is how Review mode and Authorised auto-submit work together in Applivo.",
     readingTime: "5 min read",
     publishedAt: "Nov 18, 2026",
     date: "2026-11-18",
-    author: "Applivo Team",
+    author: BLOG_AUTHOR.name,
     coverImage: "/blog/covers/c-dots-3.webp",
     altText: "Sphere made of glowing particle dots",
     summary:
-      "The review step is the one place where you see every prepared application side by side. Five minutes here protects every application you send.",
+      "Choose Review mode when you want to inspect every answer before sending, or enable Authorised auto-submit to process eligible high-match runs automatically.",
+    cta: { label: "Compare plans and limits", href: "/pricing" },
     content: [
       {
-        heading: "Why it is on by default",
+        heading: "Why Review mode exists alongside automation",
         body: [
-          "An application is a first impression, and you only make it once per listing. We would rather the agent pause and wait than send something you would have changed.",
+          "Every internship or graduate application represents your real academic record and name. Sending fifty poorly tailored applications damages your credibility faster than applying manually to ten great roles.",
+          "That is why Applivo treats speed and judgment as two separate controls. Review mode removes manual typing busywork while preserving a clean inspection checkpoint (Ready for review) before submission.",
         ],
       },
       {
-        heading: "What you see in review",
-        body: ["For each prepared application, the review screen shows:"],
+        heading: "State machine: Review hold vs Authorised auto-submit",
+        body: [
+          "Both modes share identical AI screening synthesis, pre-submit field validation, and Chrome Companion keystroke dispatch. They diverge strictly at the final submission trigger based on your explicit run policy:",
+        ],
+        figure: {
+          kind: "review-vs-autosubmit",
+          caption: "Deterministic submission decision flow separating manual Review holds from run-level Authorised auto-submit.",
+        },
         list: [
-          "The listing, its match score and the reasons behind it.",
-          "Every screening answer the agent drafted, ready to edit inline.",
-          "The resume version that will be attached.",
-          "A one-click option to skip the listing entirely.",
+          "Match Context: Displays compatibility score, required skills matched, and missing competencies before you spend a daily slot.",
+          "Inline Screening Drafts: Every question prompt and generated answer sits side by side so you can swap generic phrasing for specific project metrics.",
+          "Pre-Submit Integrity Check: /api/ext/runs/{id}/submit-check validates remaining UTC quota, required checkboxes, and character counts.",
+          "Uncertain Outcome Guard: If confirmation does not appear cleanly within timeout, the application enters uncertain_outcome rather than retrying blindly.",
         ],
       },
       {
-        heading: "A quick review routine",
+        heading: "A five-minute Review mode routine",
         body: [
-          "Read the first sentence of each answer. If it sounds generic, rewrite it with one specific detail about the company or the role. Check that the resume version suits the listing. Then send the batch.",
+          "Start by reading only the opening sentence of each drafted answer. If it reads generically, replace it with one concrete artifact—a benchmark number, library choice, or live project URL.",
+          "Confirm availability dates align with university exams, check whether the selected Internshala resume fits the stack, and click Submit on the approved batch.",
         ],
-        callout: "A good review takes about a minute per application. That minute is where most of the quality comes from.",
+        table: {
+          caption: "Table 1 — Choosing between Review Mode and Authorised Auto-Submit",
+          head: ["Scenario", "Recommended Mode", "Operational Behavior"],
+          rows: [
+            ["First 5–10 runs / new profile", "Review Mode", "Inspect tone, availability, and project citations"],
+            ["Tier-1 dream internships", "Review Mode", "Customize personal sentences before submission"],
+            ["High-match batches (>= 80%)", "Authorised Auto-Submit", "Run consent signed; auto-submits verified forms"],
+            ["CAPTCHA / Missing answer", "Automatic Pause", "Applies in both modes; halts for candidate action"],
+          ],
+        },
+        callout: "Review mode for selective high-priority roles; Authorised auto-submit when your profile and threshold filters are dialled in.",
       },
       {
-        heading: "When to turn it off",
+        heading: "When to enable Authorised auto-submit",
         body: [
-          "Some people prefer the agent to submit straight away for listings above a high match score on boards they trust. That is your choice, and you can switch it back at any time from the agent's settings.",
+          "Once you have audited ten applications and verified that your base summary, education history, and project descriptions produce consistently accurate answers, you can check the authorization acknowledgement in the Deploy modal and run High Match Internshala queues automatically.",
+          "Even in Authorised auto-submit, daily quota limits (50/100/150) and pause gates for unknown fields keep every batch disciplined.",
+        ],
+      },
+      {
+        heading: "Handling pauses, CAPTCHAs, and uncertain outcomes",
+        body: [
+          "Automated runs prioritize safety over blind throughput. Whenever Chrome Companion encounters a CAPTCHA challenge, an expired login cookie redirect, or a custom required form control outside known templates, the stage immediately transitions to needs_attention instead of submitting broken data.",
+          "Similarly, if a submit click triggers a slow portal spinner without a verifiable receipt banner within timeout, Applivo marks the record as uncertain_outcome and blocks automatic retries so you never submit a duplicate application accidentally.",
         ],
       },
     ],
@@ -244,39 +348,63 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
     readingTime: "7 min read",
     publishedAt: "Nov 12, 2026",
     date: "2026-11-12",
-    author: "Applivo Team",
+    author: BLOG_AUTHOR.name,
     coverImage: "/blog/covers/c-ridges-1.jpg",
     altText: "Layered particle ridges fading into the dark",
+    cta: { label: "Explore AI features", href: "/docs/ai-overview" },
     summary:
       "Recruiters read a lot of identical answers. A short, specific answer that could only have come from you stands out more than a long, polished one.",
     content: [
       {
-        heading: "What recruiters are actually checking",
+        heading: "What hiring managers actually check in 15 seconds",
         body: [
-          "Screening questions are usually a quick filter. The reader wants to know three things: can you do the work, will you show up for the dates and hours, and did you read the listing.",
+          "Short screening questions are not miniature essays—they are high-speed risk filters. Hiring teams reading fifty student submissions per internship are checking three concrete signals:",
+          "First, can you back up at least one core requirement from the listing with real proof? Second, do your college schedule, exam calendar, and duration match what they need? Third, did you actually read the role or paste a generic paragraph?",
         ],
       },
       {
-        heading: "The most common questions",
-        body: ["Most internship forms ask a version of these:"],
+        heading: "Grounded answer synthesis architecture",
+        body: [
+          "Applivo never invents fake internships, inflated durations, or unverified tools to score points. When Chrome Companion detects questions in a form, /api/ext/answers combines strictly verified fields from your profile and parsed resume before calling OpenRouter (openai/gpt-oss-20b with data collection disabled).",
+        ],
+        figure: {
+          kind: "screening-grounding",
+          caption: "Context-constrained answer synthesis pipeline binding profile facts, GitHub repositories, and portal field constraints.",
+        },
         list: [
-          "Why should we hire you for this role? Name one skill the listing asks for and one place you have used it.",
-          "Are you available for the full duration? Answer plainly, and mention any exam dates up front.",
-          "Describe a project you are proud of. Say what you built, what tools you used and what changed because of it.",
-          "Why this company? Mention one specific thing from their product, website or listing.",
+          "Why should we hire you?: Pairs one stated job requirement directly with a built feature, library, or measurable project metric from your profile.",
+          "Availability & Notice: Reads your configured earliest start date and semester duration rather than guessing blindly.",
+          "Portfolio & GitHub links: Pulls verified project URLs from Profile so interviewers get working proof links.",
+          "Unfamiliar skills: States honest transferable familiarity rather than hallucinating production expertise.",
         ],
       },
       {
-        heading: "A simple structure",
+        heading: "A four-sentence template that beats long essays",
         body: [
-          "Keep answers to three or four sentences: a direct answer, one piece of evidence and one link back to the role. Short answers are easier to read and harder to get wrong.",
+          "Across technical internships, concise four-sentence responses outperform multi-paragraph speeches. Follow this deterministic sequence: Sentence 1 answers availability/direct fit cleanly; Sentence 2 gives concrete project evidence (tools + scope + measured outcome); Sentence 3 connects that experience back to the team's stack; Sentence 4 confirms readiness cleanly.",
         ],
-        callout: "Direct answer, one piece of evidence, one link to the role. Then stop.",
+        table: {
+          caption: "Table 1 — Generic filler vs evidence-grounded screening responses",
+          head: ["Question Type", "Weak / Cliche Draft", "Grounded Specific Response"],
+          rows: [
+            ["Why hire you?", "\"I am a passionate quick learner eager to contribute.\"", "\"I built a FastAPI + PostgreSQL job tracker handling async queues cleanly, matching your backend stack.\""],
+            ["Availability", "\"Yes I will manage everything somehow.\"", "\"Available 6 months full-time starting May 15 after my 6th-semester finals end.\""],
+            ["Missing skill", "\"I am an expert in Kubernetes deployments.\"", "\"No production Kubernetes yet; deployed containerized services with Docker Compose.\""],
+          ],
+        },
+        callout: "Direct answer, one verified piece of evidence, one link back to the role—then stop.",
       },
       {
-        heading: "Editing an AI draft",
+        heading: "Final editing pass before submitting",
         body: [
-          "Applivo drafts answers from your profile, so the facts are yours, but the wording can still feel generic. When you review a draft, replace any phrase you would never say out loud, add one concrete number or name, and cut the last sentence if it only repeats the first.",
+          "Before approving any Review mode batch—or before trusting your profile for Authorised auto-submit—read your drafted 'Why hire you?' text out loud. Strip generic filler adjectives (synergistic, cutting-edge, passionate), tighten numbers (3 API endpoints, 40% faster query), and make sure every tool mentioned is one you can explain confidently on a live call.",
+        ],
+      },
+      {
+        heading: "Connecting GitHub and projects for stronger proof",
+        body: [
+          "Candidates with two or three cleanly documented GitHub repositories consistently produce sharper screening answers than candidates relying purely on coursework titles. Inside Applivo Profile and Connections, keep your public project descriptions concise with explicit libraries, problem scope, and live links so synthesis always draws from real technical artifacts.",
+          "If a listing asks about a specialty you have not shipped yet, edit the first line to pair honest acknowledgement with the closest system you have built—interviewers value transparent self-awareness far more than inflated claims.",
         ],
       },
     ],
@@ -290,44 +418,74 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
     readingTime: "8 min read",
     publishedAt: "Nov 5, 2026",
     date: "2026-11-05",
-    author: "Applivo Team",
+    author: BLOG_AUTHOR.name,
     coverImage: "/blog/covers/c-ribbon-1.jpg",
     altText: "Ribbon of light particles curving across the frame",
     summary:
       "One page, a clear order and evidence over adjectives. A resume that a recruiter can scan in under a minute.",
+    cta: { label: "Manage your resumes", href: "/docs/resume-management" },
     content: [
       {
-        heading: "Start with the order",
+        heading: "Start with a clean single-column hierarchy",
         body: [
-          "For most students the order is: name and contact details, education, projects, experience, skills, then achievements. If you have relevant internship experience, move it above projects.",
+          "Both human reviewers and automated applicant tracking parsers scan a student resume in strict top-down order. When you lack multi-year corporate titles, hierarchy matters even more than aesthetics.",
+          "Use this repeatable sequence on one A4 or US Letter page: contact strip with GitHub/LinkedIn links, Education (college, degree, CGPA, expected graduation year), Experience (if any internships exist) or Featured Technical Projects, grouped Technical Skills, and concise Achievements/Certifications.",
         ],
+        figure: {
+          kind: "resume-ats-pipeline",
+          caption: "Document ingestion, structured AST normalization, and single-column LaTeX compilation flow inside Applivo.",
+        },
       },
       {
-        heading: "Projects do the heavy lifting",
-        body: ["Without much work history, projects are your proof. For each one, write:"],
+        heading: "Projects do the heavy lifting for students",
+        body: [
+          "When applying for your first or second internship, engineering projects act as your real work history. Generic three-word labels like 'E-commerce Website' give scorers nothing to latch onto. For every project, include three tight bullets:",
+        ],
         list: [
-          "What you built, in one line.",
-          "The tools and languages you used.",
-          "One result: users, performance, a grade, a prize or a link to the live project.",
+          "Architecture scope: What system you built and who or what problem it solved in one concrete sentence.",
+          "Exact technical stack: Explicit names of frameworks, runtimes, databases, and deployment tools (for instance React, FastAPI, PostgreSQL, Docker).",
+          "Quantifiable proof: Benchmarks, latency numbers, active test metrics, hackathon placement, or a working repository link.",
         ],
       },
       {
-        heading: "Skills that match the listings",
+        heading: "Skills that parse cleanly and survive interviews",
         body: [
-          "List the skills you can discuss in an interview, grouped by type. Use the same names that appear in listings, because that is also what matching systems, including ours, look for.",
+          "Group technical skills cleanly by layer (Languages, Frameworks, Databases, DevOps/Tools) and use exact naming conventions recruiters search for—rather than hiding Python/SQL inside dense paragraphs.",
         ],
-        callout: "If you cannot talk about a skill for two minutes, it does not belong on the resume yet.",
+        table: {
+          caption: "Table 1 — Student resume parser pitfalls vs ATS-safe structure",
+          head: ["Resume Element", "Common Parsing Risk", "Recommended Single-Column Format"],
+          rows: [
+            ["Layout Grid", "2-column tables scramble reading order", "Strict vertical single-column LaTeX or clean PDF"],
+            ["File Extraction", "Image exports need OCR; slow parse", "Digital text PDF or DOCX via PyMuPDF parser"],
+            ["Skill Bars / Ratings", "Graphic stars drop to zero text", "Plain grouped skill tags matching job listings"],
+            ["Template Choice", "Handmade spacing breaks in Word", "Any of Applivo's 7 verified LaTeX templates"],
+          ],
+        },
+        callout: "If you cannot defend a listed tool for two minutes in a technical call, remove it from your baseline resume.",
       },
       {
-        heading: "What to leave out",
+        heading: "What to leave out of a one-page student CV",
         body: [
-          "Skip photos, full addresses, objective statements and long lists of soft skills. Keep fonts plain and avoid tables or columns that some application systems cannot read.",
+          "Skip profile photos, full postal street addresses, vague career objective paragraphs, high-school essays, and padded lists of untestable soft skills ('team player, hardworking'). Plain monochrome typography always outperforms decorative sidebar infographics.",
         ],
       },
       {
-        heading: "Keep one master copy",
+        heading: "Master profile + role-tailored LaTeX variants",
         body: [
-          "Keep a longer master resume with everything, and create shorter versions from it for different roles. Applivo can suggest which version suits each listing and tracks which one you sent.",
+          "Maintain up to three baseline resumes in Applivo (for example, Backend/Systems, Full-Stack/Frontend, or Data/ML) or compile one of the seven built-in LaTeX templates (academic, harshibar, iiit, mteck, professional, puneet, clean) with one-click Overleaf source export.",
+        ],
+      },
+      {
+        heading: "Pre-upload verification checklist",
+        body: [
+          "Before uploading your PDF to Applivo or an employer portal, open it in a standard browser PDF viewer and verify four technical details:",
+        ],
+        list: [
+          "Clean text selection: Highlight and copy the entire page; if pasted text scrambles reading order across columns, rebuild in single-column LaTeX.",
+          "Verified active links: Test clickable GitHub, portfolio, and live demo URLs to confirm zero broken redirects.",
+          "Consistent timeline math: Ensure internship durations and graduation year match your Applivo Profile so eligibility screening stays synchronized.",
+          "Size under limit: Export without embedded un-compressed 4K graphics so file size stays well below Applivo's 10 MB limit.",
         ],
       },
     ],
@@ -341,36 +499,69 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
     readingTime: "4 min read",
     publishedAt: "Oct 30, 2026",
     date: "2026-10-30",
-    author: "Applivo Team",
+    author: BLOG_AUTHOR.name,
     coverImage: "/blog/covers/c-dots-2.jpg",
     altText: "Field of glowing particle dots",
     summary:
-      "We built the tool we wanted while applying ourselves: one that does the repetitive work and leaves the decisions with the student.",
+      "Your job search. On autopilot. We built Applivo to remove repetitive application busywork while keeping candidates in command of facts and risk.",
+    cta: { label: "Read quick-start guide", href: "/docs/quick-start" },
     content: [
       {
-        heading: "The problem we kept running into",
+        heading: "The repetitive loop students face every semester",
         body: [
-          "Finding an internship in India often means applying to dozens or even hundreds of listings. Most of that time goes into retyping the same details and answering the same questions, not into choosing the right roles or preparing for interviews.",
+          "Securing a strong software engineering, data, or product internship in India frequently requires sorting through hundreds of openings while juggling classes, exams, and assignments.",
+          "Most candidate energy gets drained by shallow mechanical repetition—retyping the exact same availability sentence, copy-pasting project summaries across fifty portal tabs, and losing track of which resume went where—instead of sharpening core technical skills or preparing for interviews.",
         ],
       },
       {
-        heading: "What we set out to build",
+        heading: "Three-plane system architecture",
         body: [
-          "We wanted something that would take care of the repetitive work without sending low-quality applications in your name. That led to a few principles we still follow:",
+          "From day one, we designed Applivo as an engineering system rather than a flimsy script wrapper. Responsibilities sit cleanly across three decoupled architectural planes:",
+        ],
+        figure: {
+          kind: "applivo-architecture",
+          caption: "Three-plane architecture decoupling candidate Chrome interaction from quota orchestration and stateless AI/billing services.",
+        },
+        list: [
+          "Control over Blind Volume: Candidates pick Review mode for manual inspection or enable Authorised auto-submit for pre-approved runs.",
+          "Custody over Convenience: Forms fill locally inside your own Chrome window; portal credentials stay inside your browser.",
+          "Signal over Noise: Deterministic 60/40 matching separates strong fits from poor-match postings before a run launches.",
+          "Evidence over Fabrication: Drafts come strictly from your real resume, education history, and connected repositories.",
+        ],
+      },
+      {
+        heading: "Built-in discipline via transparent daily limits",
+        body: [
+          "Unlimited blast bots destroy response rates for everyone. That is why every paid tier sets a purposeful daily submission cap resetting at 00:00 UTC alongside dedicated token budgets for job analysis and Lumi chat.",
+        ],
+        table: {
+          caption: "Table 1 — Verified Applivo subscription plan specifications (INR)",
+          head: ["Tier", "Daily App Cap", "Analyze Token Cap", "Key Capabilities"],
+          rows: [
+            ["Starter (₹199/mo)", "50 / day", "25k/run · 120k/mo", "Internshala Chrome automation (post-trial) + Tracker"],
+            ["Pro (₹399/mo)", "100 / day", "60k/run · 600k/mo", "Cover letters, Interviews, Follow-ups & 7 assisted boards"],
+            ["Premium (₹599/mo)", "150 / day", "120k/run · 1.2M/mo", "Advanced analytics, Market insights & priority queue"],
+          ],
+        },
+      },
+      {
+        heading: "What we refuse to build (and why)",
+        body: [
+          "Building software for students comes with a responsibility to protect both their accounts and their long-term credibility. That is why several common shortcuts will never ship inside Applivo:",
         ],
         list: [
-          "You stay in control. The agent prepares and you approve.",
-          "Your accounts stay yours. We fill forms in your browser and never store board passwords.",
-          "Quality over volume. Scoring decides what is worth applying to before anything is drafted.",
-          "Honest answers. Drafts are built from your real profile, not invented experience.",
+          "No credential harvesting: We never ask you to store third-party portal passwords on cloud servers to run headless farm bots.",
+          "No CAPTCHA bypassing: Security checks exist to verify humans are present; Applivo pauses cleanly whenever one triggers.",
+          "No resume hallucination: We prohibit prompts from fabricating college degrees, fake companies, or unverified tools just to game a match score.",
         ],
       },
       {
-        heading: "Where we are going",
+        heading: "Where Applivo is headed next",
         body: [
-          "We started with Internshala because it is where most students look for internships. We are adding more boards, better matching for students with little work experience and clearer tracking, so you always know what to do next.",
+          "Internshala comes first because it is where most Indian college students start looking for internships. Alongside deeper resume evaluation for project-heavy students, we continue hardening assisted workflows and interview preparation tools so every application counts.",
+          "Whether you inspect each application in Review mode or authorize eligible batches through Authorised auto-submit, the objective stays identical: eliminate copy-paste fatigue while preserving student agency.",
         ],
-        callout: "The goal is not more applications. It is the right applications, sent with less effort.",
+        callout: "The goal is not more reckless applications—it is high-fit applications prepared in seconds instead of hours.",
       },
     ],
   },
@@ -383,43 +574,71 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
     readingTime: "6 min read",
     publishedAt: "Oct 27, 2026",
     date: "2026-10-27",
-    author: "Applivo Team",
+    author: BLOG_AUTHOR.name,
     coverImage: "/blog/covers/c-ridges-2.webp",
     altText: "Particle ridges stacked like a landscape",
     summary:
       "Not every listing deserves an application. A quick checklist to spot the good ones and avoid the ones that waste your time.",
+    cta: { label: "Finding jobs in Applivo", href: "/docs/finding-jobs" },
     content: [
       {
-        heading: "Read these four details first",
-        body: ["Before the description, check the basics:"],
-        list: [
-          "Stipend: is it stated clearly, fixed or performance-based?",
-          "Duration and start date: do they fit your semester and exams?",
-          "Location: in-office, hybrid or remote, and whether relocation is expected.",
-          "Responsibilities: are they specific, or a long list of everything?",
-        ],
-      },
-      {
-        heading: "Signs of a good listing",
+        heading: "Multi-gate triage before reading the fine print",
         body: [
-          "Good listings describe the actual work, name the tools you will use, mention who you will report to and say what you will learn. They usually ask for a few specific skills rather than a wish list.",
+          "When hundreds of internship listings appear every week, opening every posting to read three paragraphs of marketing copy burns hours. Treat listing screening as a fast three-gate elimination funnel before evaluating skill fit.",
+          "First eliminate suspicious or predatory postings, next verify academic duration and stipend constraints, and finally audit whether concrete technical stack expectations align with your projects.",
         ],
+        figure: {
+          kind: "listing-filter-funnel",
+          caption: "Three-gate screening funnel filtering low-quality or logistically incompatible listings prior to queue staging.",
+        },
       },
       {
-        heading: "Red flags worth skipping",
-        body: ["Be careful with listings that:"],
+        heading: "Read these four engineering and logistic details first",
+        body: ["Before reading company descriptions, scan these four hard parameters:"],
         list: [
-          "Ask you to pay a fee for training, registration or a certificate.",
-          "Offer a stipend only after you reach sales targets.",
-          "Have no company details, website or verifiable contact.",
-          "Ask for personal documents such as ID numbers before any interview.",
+          "Stipend clarity: Confirm whether monthly pay is fixed INR (for instance ₹15,000–₹25,000/mo), unpaid, or commission-only performance-based.",
+          "Duration & start date: Verify whether a 3-month or 6-month commitment overlaps with college end-semester exams or compulsory attendance.",
+          "Work mode & relocation: Distinguish remote from hybrid or strict in-office cities so relocation cost does not catch you off guard.",
+          "Scoped responsibilities: Well-written listings name clear modules you will touch (REST APIs, Playwright tests, ETL jobs) rather than 'everything tech-related.'",
         ],
-        callout: "A genuine internship never asks you to pay to join.",
       },
       {
-        heading: "Let the filters do the first pass",
+        heading: "Signals of an authentic hiring team",
         body: [
-          "Set your minimum stipend, preferred locations and duration in your Applivo preferences, and the agent will skip listings that do not meet them before scoring anything.",
+          "Strong internship listings specify the engineering tools you will ship with, clarify mentorship or reporting structure, describe deliverables for your first month, and ask targeted technical screening questions aligned with those tools.",
+        ],
+      },
+      {
+        heading: "Red flags worth skipping immediately",
+        body: ["Never waste a daily quota application on postings exhibiting any of these warning signs:"],
+        list: [
+          "Upfront fees: Charging money for training, certificates, software licenses, or registration deposits.",
+          "Unbounded sales targets: Advertising an engineering internship whose stipend triggers only after personal revenue quotas.",
+          "Unverifiable identity: Missing company website, generic anonymous Gmail domain, or zero verifiable team footprint.",
+          "Premature ID requests: Asking for PAN, Aadhaar, or bank details prior to a formal offer letter.",
+        ],
+        table: {
+          caption: "Table 1 — Quick legitimacy and quality triage rubric",
+          head: ["Signal", "Accept / Prioritize", "Skip Immediately"],
+          rows: [
+            ["Compensation", "Transparent fixed INR range", "Pay-to-join or vague commission"],
+            ["Role Scope", "2–5 concrete stack deliverables", "Unrelated 15-skill wish list"],
+            ["Company Record", "Active product site & team", "Unverifiable entity or upfront fee"],
+            ["Exam Compatibility", "Matches your semester window", "Mandatory conflicting full-time hours"],
+          ],
+        },
+        callout: "A genuine technical internship pays you to build—it never charges students a fee to apply or onboard.",
+      },
+      {
+        heading: "Let automated filters enforce these boundaries",
+        body: [
+          "Configure minimum monthly stipend, preferred work modes, cities, and company exclusions once inside Applivo Preferences. Matching jobs below threshold get pruned automatically so your daily application queue contains only realistic, verified opportunities.",
+        ],
+      },
+      {
+        heading: "How to evaluate vague startup descriptions",
+        body: [
+          "Early-stage teams sometimes write short, conversational descriptions without listing every library formally. Before skipping a promising startup purely on missing polish, check two quick signals: inspect whether their engineering team or founders maintain an active public product/GitHub footprint, and use Applivo's Lumi chat to summarize the concrete day-one deliverables hidden inside the listing text.",
         ],
       },
     ],
@@ -433,38 +652,66 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
     readingTime: "5 min read",
     publishedAt: "Nov 28, 2026",
     date: "2026-11-28",
-    author: "Applivo Team",
+    author: BLOG_AUTHOR.name,
     coverImage: "/blog/covers/c-dots-1.jpg",
     altText: "Sphere of particle dots on a dark background",
     summary:
       "A short, well-timed follow-up shows interest without pressure. Here are the timings and templates we recommend.",
+    cta: { label: "Set up follow-up reminders", href: "/docs/follow-ups" },
     content: [
       {
-        heading: "When to follow up",
-        body: ["A simple schedule works for most applications:"],
+        heading: "Timing rules that respect hiring bandwidth",
+        body: [
+          "Most students skip follow-ups entirely out of fear of sounding pushy—or swing the opposite direction and message three times in 48 hours. Treating follow-ups as a clean deterministic state machine removes the guesswork.",
+        ],
+        figure: {
+          kind: "followup-cadence",
+          caption: "Deterministic 7-day post-application and 24-hour post-interview follow-up cadence without repeated nudges.",
+        },
         list: [
-          "After applying: wait about a week if you have a recruiter's contact.",
-          "After an interview: send a thank-you note within 24 hours.",
-          "After a promised deadline passes: wait two or three working days, then check in once.",
+          "After applying (T0 + 7 days): Check in once only if you have a genuine hiring email or recruiter contact and the role remains open.",
+          "After an interview (+24 hours): Send a short thank-you note referencing one technical topic discussed during the round.",
+          "After a promised feedback date (+2–3 business days): Send a single courteous status inquiry asking for updated timeline clarity.",
         ],
       },
       {
-        heading: "Keep it to three sentences",
+        heading: "The three-sentence follow-up formula",
         body: [
-          "Thank them, restate your interest in one line with one specific detail and ask a single clear question, such as whether there is an update on the timeline.",
+          "Engineering managers and talent coordinators read hundreds of messages on mobile screens. Keep follow-ups crisp: Sentence 1 identifies role and submission date; Sentence 2 adds one relevant link or metric (without re-attaching files unsolicited); Sentence 3 asks a direct timeline question.",
         ],
-        callout: "Thank you, one specific detail, one question. Anything longer rarely gets read.",
+        table: {
+          caption: "Table 1 — Timing and structure by hiring milestone",
+          head: ["Milestone", "Wait Window", "Recommended Message Length"],
+          rows: [
+            ["Initial Application", "7 calendar days", "3 sentences referencing role + 1 project link"],
+            ["Technical Interview", "Within 24 hours", "2–3 sentences mentioning specific round topic"],
+            ["Recruiter Timeline Lapsed", "2–3 business days", "2 sentences requesting updated decision date"],
+            ["No Reply After Follow-Up", "Close / Archive", "Zero second nudge; reallocate to new roles"],
+          ],
+        },
+        callout: "Thank them cleanly, cite one concrete proof point, ask one clear timeline question—then move forward.",
       },
       {
-        heading: "What to avoid",
+        heading: "What makes follow-ups backfire",
         body: [
-          "Do not send several follow-ups in a week, attach your resume again unless asked, or ask why you have not heard back. One polite message is enough; if there is no reply, move on.",
+          "Avoid asking why they have not replied yet, sending repeated nudges inside a single week, re-attaching PDFs unless requested, or messaging five engineers on the same team simultaneously. One composed note proves professionalism; multiple pings guarantee a pass.",
         ],
       },
       {
-        heading: "Use your tracker",
+        heading: "Copy-ready templates for students and graduates",
         body: [
-          "Applivo records when each application was sent and its current status, so you can see which ones are due for a follow-up instead of trying to remember.",
+          "Adapt either structure to fit your exact application rather than starting from a blank compose window:",
+        ],
+        list: [
+          "Post-Application (+7 days): Hi [Name], I applied for the [Role] internship on [Date]. Since applying I shipped [concrete project update / link], and wanted to share it cleanly in case the team is reviewing candidates this week.",
+          "Post-Interview (+24 hours): Thank you for speaking with me about [Topic discussed]. Building [specific takeaway] reaffirmed why this role fits my background cleanly—happy to share any extra code samples.",
+        ],
+      },
+      {
+        heading: "Automating reminders inside Applivo",
+        body: [
+          "Applivo timestamps every APPLIED transition automatically so you never maintain spreadsheet formulas manually. On Pro and Premium plans, the Follow-ups view tracks scheduled 7-day reminders alongside AI-drafted outreach grounded in your matched resume points.",
+          "Paired with optional interview round tracking and Gmail status monitoring (for connected Google Workspace accounts), you see both sent applications and follow-up windows on one calm timeline.",
         ],
       },
     ],
@@ -478,11 +725,12 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
     readingTime: "7 min read",
     publishedAt: "Oct 6, 2026",
     date: "2026-10-06",
-    author: "Applivo Team",
+    author: BLOG_AUTHOR.name,
     coverImage: "/blog/covers/c-silk-4.jpg",
     altText: "Silk-like particle sheet folding in soft light",
     summary:
       "Replace panic-applying with a process: fewer target roles, ranked opportunities and a weekly funnel you can measure.",
+    cta: { label: "Explore supported integrations", href: "/integrations" },
     content: [
       {
         heading: "1. Defining Target Roles and Prioritizing Opportunities",
@@ -528,13 +776,27 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
       {
         heading: "5. A Sustainable Weekly Job-Search Routine",
         body: [
-          "Treat job searching like a structured part-time project with defined operating hours, rather than letting it bleed into every waking hour of your day. A repeatable weekly cadence might look like:",
+          "Treat job searching like a structured part-time engineering project with defined weekly phases rather than letting it spill unpredictably into every waking hour. Closing the loop each Friday feeds real response data back into Monday's targeting filters.",
         ],
+        figure: {
+          kind: "weekly-workflow",
+          caption: "Closed-loop weekly execution cycle connecting discovery, Review/Authorised auto-submit sprints, follow-ups, and profile calibration.",
+        },
+        table: {
+          caption: "Table 1 — Recommended weekly execution cadence for students & graduates",
+          head: ["Day Block", "Operational Focus", "Applivo Tools Used"],
+          rows: [
+            ["Monday", "Scrape, filter & triage Tier 1/2/3 roles", "Jobs Feed + 60/40 Match Score >= 75%"],
+            ["Tue – Wed", "Tailor resumes & run application queues", "LaTeX Templates + Chrome Companion Runs"],
+            ["Thursday", "Send 7-day follow-ups & prep calls", "Follow-ups Tracker + Interview Prep (Pro)"],
+            ["Friday", "Review conversion funnel & fix gaps", "Analytics + Skill Gaps Roadmap"],
+          ],
+        },
         list: [
           "Monday (Discovery & Curation): Scan verified sources (Internshala, LinkedIn, ATS boards). Filter and queue 15–20 high-fit opportunities into your backlog.",
-          "Tuesday & Wednesday (Tailoring & Sprints): Focus exclusively on tailoring resumes, drafting portal responses, and completing 8–10 high-quality submissions per day.",
-          "Thursday (Outreach & Follow-ups): Send follow-up messages for applications submitted the prior week. Engage with engineering leaders and alumni at target firms.",
-          "Friday (Review & Retrospective): Log all outcomes, calculate weekly response rates, update resume templates based on recruiter feedback, and prep for upcoming technical screens.",
+          "Tuesday & Wednesday (Tailoring & Sprints): Focus exclusively on tailoring resumes, drafting portal responses, and running batches in Review or Authorised auto-submit mode.",
+          "Thursday (Outreach & Follow-ups): Send follow-up messages for applications submitted seven days earlier and prepare for scheduled screening calls.",
+          "Friday (Review & Retrospective): Inspect submission outcomes, calculate weekly response rates, and update resume skill keywords from recurring gaps.",
         ],
       },
       {
@@ -561,11 +823,12 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
     readingTime: "8 min read",
     publishedAt: "Oct 14, 2026",
     date: "2026-10-14",
-    author: "Applivo Team",
+    author: BLOG_AUTHOR.name,
     coverImage: "/blog/covers/c-ribbon-2.jpg",
     altText: "Ribbon of light arching across the frame",
     summary:
-      "How to use language models to analyse listings, spot missing keywords and draft answers responsibly, with you checking every line.",
+      "How to use language models to analyse listings, spot missing keywords and draft answers responsibly, grounded in your verified profile.",
+    cta: { label: "Compare plans & AI budgets", href: "/pricing" },
     content: [
       {
         heading: "1. How AI Analyzes Job Descriptions and Extracts Skills",
@@ -578,9 +841,23 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
       {
         heading: "2. Resume-to-Job Matching and Skill-Gap Analysis",
         body: [
-          "Applicant Tracking Systems (ATS) use keyword parsing and vector embeddings to score candidate fit before a recruiter reviews the profile. If you have extensive experience building REST APIs in FastAPI, but your resume only states 'backend development,' semantic matching filters may score you lower than a candidate whose bullet points mirror the listing.",
-          "An AI-powered skill-gap audit compares your full resume against the target role requirements. It highlights two critical buckets:",
+          "Applicant Tracking Systems and deterministic resume scorers parse explicit skills and project context before a hiring team reads your file. When your profile states 'backend development' instead of naming FastAPI, PostgreSQL, or Redis directly, matching scores understate your real suitability.",
+          "Combining AI term extraction via OpenRouter (openai/gpt-oss-20b) with a strict human verification gate resolves vocabulary mismatches without letting models hallucinate unverified credentials:",
         ],
+        figure: {
+          kind: "responsible-ai-loop",
+          caption: "Human-in-the-loop grounding architecture preventing hallucinated skills while aligning authentic resume evidence.",
+        },
+        table: {
+          caption: "Table 1 — Grounded AI assistance vs unsafe fabrication",
+          head: ["Task", "Safe Evidence-Grounded Use", "Unsafe Hallucination Trap"],
+          rows: [
+            ["Skill Normalization", "Clarify React -> React.js from real code", "Add unlearned frameworks to boost score"],
+            ["Bullet Rewriting", "Structure built project latency metrics", "Invent enterprise user numbers"],
+            ["Screening Drafts", "Cite verified college/GitHub repos", "Claim fake internship duration"],
+            ["Submission Control", "Audit drafts & Review mode / Authorised runs", "Unchecked mass spam across poor matches"],
+          ],
+        },
         list: [
           "Vocabulary Mismatches: Technologies or skills you know well, but phrased differently than the posting (e.g., 'CI/CD pipeline configuration' versus 'automated GitHub Actions deploy scripts').",
           "Genuine Skill Gaps: Hard technical requirements you genuinely lack. Identifying these prevents you from wasting interview rounds and highlights exact topics for your weekend study roadmap.",
@@ -605,9 +882,9 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
       {
         heading: "5. Limitations of AI and the Importance of Human Review",
         body: [
-          "AI is a powerful copilot, but a terrible autopilot. Complete reliance on unedited AI output produces distinct, easily recognized patterns: flowery adjectives ('passionate, synergistic, cutting-edge'), overly formal phrasing, and a loss of personal candidate voice.",
-          "Furthermore, unedited AI output can misinterpret subtle technical nuances—such as confusing client-side state management with backend caching, or conflating synchronous queuing with streaming architectures.",
-          "Every single sentence generated by an AI assistant must be reviewed, read aloud, and personally validated by you before clicking submit. If a bullet point does not sound like something you would say in a live technical interview, edit it until it does.",
+          "AI saves hours when grounded in structured profile facts, but blind unreviewed generation quickly produces generic buzzwords ('passionate, synergistic, cutting-edge') and technical inaccuracies.",
+          "For example, models can easily confuse client-side state management with server caching or overstate your familiarity with a tool you only read about once.",
+          "Even when using Authorised auto-submit on high-match Internshala runs, keep your master profile accurate and review drafts regularly so every submitted response sounds genuinely like you.",
         ],
       },
       {
@@ -633,11 +910,12 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
     readingTime: "7 min read",
     publishedAt: "Oct 22, 2026",
     date: "2026-10-22",
-    author: "Applivo Team",
+    author: BLOG_AUTHOR.name,
     coverImage: "/blog/covers/c-silk-3.jpg",
     altText: "Silk-like particle waves in soft light",
     summary:
       "Use a lightweight pipeline, an interview log and a few numbers to decide where to spend your time next.",
+    cta: { label: "Applications tracker docs", href: "/docs/applications-overview" },
     content: [
       {
         heading: "1. Designing a Useful Application-Tracking Workflow",
@@ -650,8 +928,22 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
       {
         heading: "2. Which Application Statuses and Details to Record",
         body: [
-          "To gain actionable insights without creating administrative burden, record only the data points that directly impact your decisions:",
+          "To gain actionable insights without creating administrative clutter, track deterministic lifecycle transitions rather than vague notes. Applivo records each application across clean terminal and active states so bottlenecks stand out immediately.",
         ],
+        figure: {
+          kind: "tracking-state-machine",
+          caption: "End-to-end application lifecycle state transitions from queue staging through verified DOM submission and outcomes.",
+        },
+        table: {
+          caption: "Table 1 — Core application states and next actions",
+          head: ["Status State", "Trigger Condition", "Recommended Action"],
+          rows: [
+            ["PENDING_APPROVAL", "Waiting for your approval before it is queued", "Check the role, then approve or skip it"],
+            ["QUEUED", "Staged cleanly for Chrome Companion run", "Launch Review or Authorised auto-submit batch"],
+            ["APPLIED", "DOM submission confirmation verified", "Set 7-day follow-up reminder & save JD snapshot"],
+            ["SKIPPED / FAILED", "Closed posting, duplicate, or DOM error", "Skip gracefully or fix missing profile detail"],
+          ],
+        },
         list: [
           "Core Identifiers: Company name, exact role title, platform source (Internshala, LinkedIn, referral), and submission date.",
           "Essential Context: Salary or stipend expectations, hiring location (remote, hybrid, on-site), and a copy of the original job description.",
@@ -728,7 +1020,7 @@ export interface BlogUpdate {
 /** Short product changelog shown on the blog index. */
 export const BLOG_UPDATES: BlogUpdate[] = [
   { title: "Agent run demo on the homepage", date: "Dec 9, 2026" },
-  { title: "Review before submit toggle", date: "Dec 4, 2026" },
+  { title: "Review mode & Authorised auto-submit", date: "Dec 4, 2026" },
   { title: "Light theme", date: "Nov 27, 2026" },
   { title: "Resume match reasons", date: "Nov 20, 2026" },
   { title: "Skills catalogue sync", date: "Nov 14, 2026" },

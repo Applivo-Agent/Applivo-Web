@@ -89,7 +89,7 @@ export function PlanCard({ plan, isLoggedIn }: { plan: PricingPlan; isLoggedIn: 
         <div className="px-1.5 pb-1.5 pt-3.5">
           <p className="min-h-[36px] text-[12.5px] leading-[1.5] text-[#d4d4d8] [html.light_&]:text-[#3f3f46]">{plan.description}</p>
           <p className="mt-1 text-[11px] text-[#71717a]">
-            {plan.hasTrial ? "Free for 7 days, then ₹199/month" : "Billed monthly · Cancel anytime"}
+            {plan.hasTrial ? "7-day web trial · then ₹199/month for Chrome runs." : "Billed monthly · Cancel anytime"}
           </p>
           <Link
             href={href}
@@ -137,10 +137,10 @@ export function SimplePricing() {
         className="relative z-10 mx-auto mb-10 flex max-w-2xl flex-col items-center px-4 text-center sm:mb-12"
       >
         <h2 className="mb-3 text-[30px] font-semibold leading-[1.2] tracking-tight sm:text-[34px] md:text-[36px]">
-          <span className="text-white">Pick a plan by how many</span> <span className="text-[#77777d] [html.light_&]:text-[#a1a1aa]">applications you send a day</span>
+          <span className="text-white">Start for less than</span> <span className="text-[#77777d] [html.light_&]:text-[#a1a1aa]">₹7 a day</span>
         </h2>
         <p className="mx-auto max-w-lg text-[12.5px] leading-[1.6] text-[var(--sx-tx-a1a1aa)] sm:text-[13px]">
-          Starter includes a 7-day free trial. Higher plans raise your daily limit and add cover letters, interview prep and follow-ups.
+          Try Starter free for 7 days. Move up when you want cover letters, interview prep and follow-ups.
         </p>
       </motion.div>
 

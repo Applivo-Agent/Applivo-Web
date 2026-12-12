@@ -20,8 +20,8 @@ import {
 const workflowCodeBg = `{ "workflow_id": "wf_internshala_stream",
   "status": "active", "created_at": "2026-10-18T14:32:00Z",
   "source": { "platform": "internshala", "type": "job_feed" },
-  "filters": { "auto_apply": true, "min_fit_score": 85 },
-  "models": { "parser": "gpt-4o-mini", "ats_tailor": "active" },
+  "filters": { "review_first": true },
+  "answers": { "source": "your_resume" },
   "metrics": { "scanned": 1420, "queued": 55, "applied": 21 } }
 { "agent_id": "agent_matcher_01", "role": "ats_evaluator",
   "resume_profile": "Applivo_Resume.pdf", "screening_ai": "active",
@@ -107,11 +107,10 @@ function ApplicationEditorCard() {
         {/* Prompt Editor Text with Styled Inline Emphasis & Blinking Cursor */}
         <div className="text-[14px] sm:text-[15px] md:text-[15.5px] leading-[1.65] font-normal text-zinc-300 relative z-10 max-w-[450px] text-left">
           <p>
-            Find matching internships from <span className="text-white font-medium">Internshala</span>. Score
-            them based on profile potential, and automatically
-            route{" "}
+            Find internships for me on <span className="text-white font-medium">Internshala</span>. Compare
+            them with my resume, then add the{" "}
             <span className="relative inline-block text-white bg-[var(--sx-bg-1e3a5f)] border border-sky-400/50 [html.light_&]:bg-[#e0f2fe] [html.light_&]:border-[#7dd3fc] rounded px-1.5 py-0.5 mx-0.5 font-medium shadow-sm">
-              high-match opportunities
+              best matches
               <motion.span
                 animate={{ opacity: [1, 0, 1] }}
                 transition={{ duration: 0.9, repeat: Infinity, ease: "linear" }}
@@ -122,7 +121,7 @@ function ApplicationEditorCard() {
             <span className="text-sky-300 bg-sky-500/10 border border-sky-400/20 [html.light_&]:text-sky-700 px-1.5 py-0.5 rounded font-medium text-[13.5px]">
               @dashboard
             </span>{" "}
-            while auto-applying for remote roles.
+            and fill the forms for the ones I choose.
           </p>
         </div>
       </div>
@@ -151,7 +150,7 @@ function WorkflowVisualCard() {
             fill="none"
             preserveAspectRatio="xMidYMid meet"
           >
-            {/* Curve 1: Node 1 (Internshala) -> Node 2 (AI Matcher) */}
+            {/* Curve 1: Node 1 (Internshala) -> Node 2 (Resume match) */}
             <path
               d="M 240 78 C 240 120, 135 110, 135 155"
               stroke="var(--wf-line)"
@@ -171,7 +170,7 @@ function WorkflowVisualCard() {
             <circle cx="330" cy="142" r="8" fill="var(--wf-port)" stroke="var(--wf-port-ring)" strokeWidth="1.5" />
             <path d="M 326 142 h 8 M 330 138 v 8" stroke="var(--wf-port-plus)" strokeWidth="1.2" strokeLinecap="round" />
 
-            {/* Line 3: Vertical connector between Node 2 (AI Matcher) and Node 3 (Agent Action) */}
+            {/* Line 3: Vertical connector between Node 2 (Resume match) and Node 3 (Form filling) */}
             <path
               d="M 135 205 L 135 295"
               stroke="var(--wf-line)"
@@ -190,7 +189,7 @@ function WorkflowVisualCard() {
             />
           </svg>
 
-          {/* ── Node 1: Internshala Sync (Top Center) ── */}
+          {/* ── Node 1: Internshala (Top Center) ── */}
           <motion.div
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
@@ -208,12 +207,12 @@ function WorkflowVisualCard() {
             </div>
 
             <div className="flex-1 min-w-0">
-              <p className="text-white text-xs sm:text-[12.5px] font-semibold truncate leading-tight">Internshala Sync</p>
-              <p className="text-zinc-400 text-[10.5px] truncate leading-tight mt-0.5">New jobs indexed</p>
+              <p className="text-white text-xs sm:text-[12.5px] font-semibold truncate leading-tight">Internshala</p>
+              <p className="text-zinc-400 text-[10.5px] truncate leading-tight mt-0.5">New internships found</p>
             </div>
           </motion.div>
 
-          {/* ── Node 2: AI Matcher (Mid Left) ── */}
+          {/* ── Node 2: Resume match (Mid Left) ── */}
           <motion.div
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
@@ -231,12 +230,12 @@ function WorkflowVisualCard() {
             </div>
 
             <div className="flex-1 min-w-0">
-              <p className="text-white text-xs sm:text-[12.5px] font-semibold truncate leading-tight">AI Matcher</p>
-              <p className="text-zinc-400 text-[10.5px] truncate leading-tight mt-0.5">Fit score &gt; 85%</p>
+              <p className="text-white text-xs sm:text-[12.5px] font-semibold truncate leading-tight">Resume match</p>
+              <p className="text-zinc-400 text-[10.5px] truncate leading-tight mt-0.5">Best fits first</p>
             </div>
           </motion.div>
 
-          {/* ── Node 3: Agent Action (Bottom Left) ── */}
+          {/* ── Node 3: Form filling (Bottom Left) ── */}
           <motion.div
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
@@ -259,8 +258,8 @@ function WorkflowVisualCard() {
             </div>
 
             <div className="flex-1 min-w-0">
-              <p className="text-white text-xs sm:text-[12.5px] font-semibold truncate leading-tight">Agent Action</p>
-              <p className="text-zinc-400 text-[10.5px] truncate leading-tight mt-0.5">Single background tab submit</p>
+              <p className="text-white text-xs sm:text-[12.5px] font-semibold truncate leading-tight">Form filling</p>
+              <p className="text-zinc-400 text-[10.5px] truncate leading-tight mt-0.5">In your own Chrome</p>
             </div>
           </motion.div>
 
@@ -286,7 +285,7 @@ function WorkflowVisualCard() {
 
             <div className="flex-1 min-w-0">
               <p className="text-white text-xs sm:text-[12.5px] font-semibold truncate leading-tight">Application Answers</p>
-              <p className="text-zinc-400 text-[10.5px] truncate leading-tight mt-0.5">Screening Q&amp;A prepared</p>
+              <p className="text-zinc-400 text-[10.5px] truncate leading-tight mt-0.5">Written from your resume</p>
             </div>
 
             {/* Simulated Hand Dragging Cursor */}
@@ -346,7 +345,7 @@ export function WorkflowBento() {
           <div className="flex items-center gap-2.5 px-5 py-3 sm:px-6 sm:py-3.5 border-b border-white/[0.08]">
             <Network className="w-4 h-4 text-zinc-400" strokeWidth={1.8} />
             <span className="text-[var(--sx-tx-e5e5e5)] font-semibold text-[14px] sm:text-[14.5px] tracking-tight">
-              What a run does, step by step
+              What happens when you press start
             </span>
           </div>
 

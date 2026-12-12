@@ -158,7 +158,7 @@ export function NavBar({ sidebarOffset = false }: NavBarProps) {
         {/* Logo — left */}
         <Link href="/" className="flex items-center gap-3 shrink-0">
           <Image src="/logo.webp" alt="Applivo" width={32} height={32} className="rounded-lg object-contain" priority />
-          <span className="text-white font-semibold text-[length:var(--fs-heading)] tracking-tight">Applivo</span>
+          <span className="brand-name text-white">Applivo</span>
         </Link>
 
         {/* Nav links — center */}

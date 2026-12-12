@@ -1,6 +1,7 @@
 import { Block, slugify, Heading } from "@/lib/docs/types";
 import { DocsCallout, DocsFigure, DocsVideoPlaceholder, DocsDiagramPlaceholder, KNOWN_DOC_IMAGES } from "./docs-media";
 import { DocsCodeBlock } from "./docs-code";
+import { DocsIntroVideo } from "./docs-intro-video";
 import Link from "next/link";
 import { getArticle } from "@/lib/docs/registry";
 
@@ -91,6 +92,8 @@ export function DocsBlocks({ blocks }: { blocks: Block[] }) {
               />
             );
           }
+          case "logo":
+            return <DocsIntroVideo key={i} white={b.white} />;
           case "video":
             return (
               <DocsVideoPlaceholder
@@ -99,6 +102,8 @@ export function DocsBlocks({ blocks }: { blocks: Block[] }) {
                 file={b.file}
                 duration={b.duration}
                 caption={b.caption}
+                poster={b.poster}
+                autoplay={b.autoplay}
               />
             );
           case "table":

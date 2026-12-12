@@ -9,12 +9,35 @@ import { BlogExplorer } from "@/components/blog/BlogExplorer";
 import { BlogCta } from "@/components/blog/BlogCta";
 import { CategoryTag } from "@/components/blog/PostCard";
 import { ArticleCover } from "@/components/blog/ArticleCover";
+import { JsonLd } from "@/components/seo/JsonLd";
+
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://applivo.in").replace(/\/$/, "");
 
 export const metadata: Metadata = {
   title: "Blog",
   description:
-    "Product news, engineering notes and practical guides for internship and job applications from the Applivo team.",
+    "Product engineering notes and practical internship & job-search guides for students and recent graduates from Applivo.",
   alternates: { canonical: "/blog" },
+};
+
+const BLOG_INDEX_SCHEMA = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+        { "@type": "ListItem", position: 2, name: "Blog", item: `${SITE_URL}/blog` },
+      ],
+    },
+    {
+      "@type": "Blog",
+      name: "Applivo Blog",
+      url: `${SITE_URL}/blog`,
+      description:
+        "Product news, engineering notes, and practical application guides for students and early-career job seekers.",
+    },
+  ],
 };
 
 export default function BlogIndexPage() {
@@ -23,6 +46,7 @@ export default function BlogIndexPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--sx-bg-0a0a0a)] text-white selection:bg-white/20">
+      <JsonLd data={BLOG_INDEX_SCHEMA} />
       <NavBar />
 
       <main className="flex-1">
@@ -36,7 +60,7 @@ export default function BlogIndexPage() {
               </h1>
               <FadeUp delay={0.35} className="max-w-[380px]">
                 <p className="text-[13.5px] leading-[1.6] text-zinc-400">
-                  Product news, engineering notes and practical guides for getting more internships with less retyping.
+                  Product news and practical guides for students and recent graduates looking for internships.
                 </p>
               </FadeUp>
             </div>

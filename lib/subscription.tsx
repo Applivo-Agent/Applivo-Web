@@ -78,10 +78,9 @@ export const PLAN_FEATURES: Record<PlanTier, string[]> = {
   none: [],
   starter: [
     "50 daily applications",
-    "Analyze budget: 25k tokens/run",
-    "Analyze budget: 120k tokens/month",
-    "Internshala scraping",
-    "Auto-apply bot",
+    "AI job matching against your resume",
+    "Internshala listings",
+    "Fills Internshala applications for you",
     "Resume upload & management",
     "AI match scoring",
     "Basic analytics",
@@ -91,8 +90,7 @@ export const PLAN_FEATURES: Record<PlanTier, string[]> = {
   ],
   pro: [
     "100 daily applications",
-    "Analyze budget: 60k tokens/run",
-    "Analyze budget: 600k tokens/month",
+    "5x more AI job analysis than Starter",
     "Everything in Starter",
     "Advanced AI analysis",
     "Cover letter generator",
@@ -106,8 +104,7 @@ export const PLAN_FEATURES: Record<PlanTier, string[]> = {
   ],
   premium: [
     "150 daily applications",
-    "Analyze budget: 120k tokens/run",
-    "Analyze budget: 1.2M tokens/month",
+    "10x more AI job analysis than Starter",
     "AI Chat assistant (150 messages/month)",
     "Everything in Pro",
     "Highest priority queue",

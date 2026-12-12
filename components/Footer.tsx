@@ -109,10 +109,10 @@ export function Footer({ showCta = false, className = "" }: FooterProps) {
             <div className="col-span-2 lg:col-span-1">
               <Link href="/" className="inline-flex items-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/40 rounded">
                 <Image src="/logo.webp" alt="" loading="eager" width={24} height={24} className="h-6 w-6 object-contain" />
-                <span className="text-[16px] font-semibold tracking-[-0.02em] text-white">Applivo</span>
+                <span className="brand-name text-white">Applivo</span>
               </Link>
               <p className="mt-4 max-w-[290px] text-[13px] leading-[1.6] text-zinc-400">
-                Apply to more internships without the retyping. You review, Applivo fills the form.
+                Internship applications for students and recent graduates. Applivo fills the form, you decide what gets sent.
               </p>
             </div>
             {FOOTER_COLUMNS.map((col) => (

@@ -28,7 +28,7 @@ export function Insights() {
           <span className="text-white">Guides for a more</span> <span className="text-[#77777d] [html.light_&]:text-[#a1a1aa]">organised job search</span>
         </h2>
         <p className="text-[14px] sm:text-[14.5px] text-[var(--sx-tx-a1a1aa)] leading-[1.6] max-w-[600px] mx-auto">
-          Practical guides on organising a high-volume application search, using AI responsibly on applications and keeping track of where you stand.
+          Short guides on finding internships, answering common questions and keeping track of where you stand.
         </p>
       </div>
 

@@ -436,28 +436,28 @@ export function SecondaryBento() {
         <Cell
           visual={<LumiVisual />}
           title="Lumi, your search assistant"
-          text="Ask how well a role fits your resume, what a job description is really asking for, or how to prepare. Answers use your profile."
+          text="Ask if a role fits you, what the job description really wants, or how to prepare for the interview. Lumi knows your resume."
           href="/docs/lumi"
           link="Meet Lumi"
         />
         <Cell
           visual={<ProfileVisual />}
-          title="Your resume becomes a profile"
-          text="Upload a PDF once. Applivo turns it into a profile that drives match scores and screening answers, and pulls projects in from GitHub."
+          title="Upload your resume once"
+          text="Your PDF becomes a profile used for every match and every answer. Add your GitHub projects too. No typing your CGPA again."
           href="/docs/resume-management"
           link="Read guide"
         />
         <Cell
           visual={<AutomationVisual />}
-          title="Applications filled for you"
-          text="On Internshala, the Companion extension fills forms in your own Chrome once you start a run. It waits for your review unless you let it submit."
+          title="Forms filled in your own Chrome"
+          text="Run Internshala applications inside your signed-in Chrome session: hold each form in Review mode or turn on Authorised auto-submit for eligible runs."
           href="/docs/automation-overview"
           link="Read guide"
         />
         <Cell
           visual={<TrackingVisual />}
-          title="Every application in one place"
-          text="A board and table of your applications with statuses, analytics and CSV export. Pro and Premium add follow-ups and interview tracking."
+          title="One board for every application"
+          text="See what you applied to and what happened next. Pro and Premium add follow-up reminders and interview tracking."
           href="/docs/applications-overview"
           link="Read guide"
         />

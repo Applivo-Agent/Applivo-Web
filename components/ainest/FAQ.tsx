@@ -11,34 +11,54 @@ interface FAQItem {
 
 const FAQ_ITEMS: FAQItem[] = [
   {
+    question: "How fast does Applivo prepare applications?",
+    answer:
+      "In our benchmark on a 9-question application form, Applivo drafted all screening answers in 3.6 seconds (median of 10 runs). Typing the same words by hand takes about 2 minutes 10 seconds at an average speed, which is where our 25x comes from. Total form submission time still includes page loading and any review step you choose to keep.",
+  },
+  {
+    question: "Can Internshala close my account for using this?",
+    answer:
+      "Any third-party automation carries platform policy risk. Internshala sets its own rules and can restrict accounts at its discretion. Applivo runs inside your own signed-in Chrome session with conservative pacing, and supports Review mode so you can inspect applications before submitting.",
+  },
+  {
+    question: "Does it make things up about me?",
+    answer:
+      "No. Screening answers are grounded in your uploaded resume, education, projects, and profile. If a role requires a skill not present in your profile, Applivo will not fabricate fake work history—always double-check outputs before sending.",
+  },
+  {
+    question: "Will this get me an interview or a job?",
+    answer:
+      "No platform can guarantee interviews or job offers. Applivo removes repetitive manual form filling, scores your resume compatibility objectively, and helps you focus on roles where you are a strong fit.",
+  },
+  {
     question: "Who is Applivo for, and what do I need to start?",
     answer:
-      "Applivo is built for students and freshers applying for internships and entry-level jobs on Internshala, and works as a tracker and application assistant for other job searches. You need an account, a PDF resume and, for automated applying, an Internshala account, Google Chrome and the Applivo Companion extension.",
+      "College students, fresh graduates, and early-career professionals with 1–3 years of experience. You need an Applivo account, a PDF or DOCX resume, and—for Chrome form filling on Internshala—Google Chrome, the Applivo Companion extension, and an active paid subscription.",
   },
   {
     question: "Which job platforms does it support?",
     answer:
-      "Automated applying works on Internshala only. For LinkedIn and Indeed, Applivo helps with job analysis, draft answers and tracking, and you submit the application yourself. Other sources listed in the integrations section are assisted or still being set up; each card shows its status.",
+      "Full Chrome Companion automation (discovery, matching, form filling, Review mode, and Authorised auto-submit) runs on Internshala. On Pro and Premium plans, additional boards including LinkedIn, Indeed, Naukri, and Wellfound support assisted preparation and tracking.",
   },
   {
-    question: "Does it apply without asking me?",
+    question: "Does it submit automatically or wait for review?",
     answer:
-      "Only if you allow it. You start each run from the Applivo website and choose whether it may submit automatically; otherwise it fills the form and leaves it ready for your review. It works in an inactive tab of your own Chrome window. If a portal asks for a CAPTCHA, an assessment or a form Applivo cannot read, that application stops and is flagged for you.",
+      "Both modes are supported. In Review mode, Chrome Companion fills the form and holds it for your approval. In Authorised auto-submit mode, you explicitly authorise the run and eligible forms submit automatically—halting whenever a CAPTCHA, login prompt, unsupported field, or missing required detail appears.",
   },
   {
     question: "What happens to my resume and personal details?",
     answer:
-      "Your resume is parsed into a profile that is used to score listings and draft answers for your applications. The extension runs in your browser and pairs with your account through a one-time code; you can disconnect it at any time. Read the Privacy Policy for how data is stored and handled.",
+      "Your resume is parsed into a structured profile to calculate compatibility scores and draft answers. AI inference runs with OpenRouter data-collection disabled. Read our Privacy Policy and Extension Permissions guide for full details.",
   },
   {
-    question: "How does the free trial and cancellation work?",
+    question: "How do the 7-day free trial and Chrome Companion access work?",
     answer:
-      "Starter includes a 7-day free trial, then ₹199 per month. You can cancel from the Subscription page and keep access until the end of the period you have paid for. Check the Terms of Use or contact us before paying if you need refund details.",
+      "Starter starts with a 7-day web trial so you can set up your profile, parse resumes, match jobs, and explore Lumi before billing (₹199/month) begins on day 7. Live Chrome Companion automation runs activate on an active paid plan (or immediately when upgrading), and you can cancel autopay anytime from Subscription before day 7.",
   },
   {
     question: "What if something goes wrong or I need help?",
     answer:
-      "Open the Docs for step-by-step guides and troubleshooting, or send a message from the Contact page with the page you were on and what you expected to happen.",
+      "Open the Docs for step-by-step setup and troubleshooting guides, or send a message from the Contact page with the page URL and what happened.",
   },
 ];
 

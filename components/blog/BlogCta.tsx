@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { ArrowUp } from "lucide-react";
 import { FadeUp } from "./BlogMotion";
+import type { BlogCtaLink } from "@/lib/blog-data";
 
 const CHIPS = ["Find internships", "Tailor my resume", "Draft screening answers", "Track applications"];
 
-/** Framer-style closing CTA: a big heading and a prompt box that leads to sign-up. */
-export function BlogCta() {
+/** Framer-style closing CTA: a big heading and a prompt box that leads to sign-up or contextual docs. */
+export function BlogCta({ contextualLink }: { contextualLink?: BlogCtaLink }) {
   return (
     <section className="px-4 py-20 sm:px-6 sm:py-24 md:px-8">
       <FadeUp className="mx-auto flex max-w-[640px] flex-col items-center text-center">
@@ -35,9 +36,16 @@ export function BlogCta() {
             </Link>
           ))}
         </div>
-        <Link href="/#workflow" className="mt-7 text-[12.5px] text-zinc-400 transition-colors hover:text-white">
-          See how it works →
-        </Link>
+        <div className="mt-7 flex flex-wrap items-center justify-center gap-5 text-[12.5px]">
+          {contextualLink && (
+            <Link href={contextualLink.href} className="text-zinc-200 transition-colors hover:text-white">
+              {contextualLink.label} →
+            </Link>
+          )}
+          <Link href="/#workflow" className="text-zinc-400 transition-colors hover:text-white">
+            See how it works →
+          </Link>
+        </div>
       </FadeUp>
     </section>
   );

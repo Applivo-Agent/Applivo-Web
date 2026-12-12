@@ -11,7 +11,8 @@ export type Block =
   | { t: "code"; lang?: string; code: string; label?: string }
   | { t: "table"; head: string[]; rows: string[][] }
   | { t: "img"; label: string; file: string; alt?: string; ratio?: string; src?: string; caption?: string }
-  | { t: "video"; label: string; file: string; duration?: string; caption?: string }
+  | { t: "video"; label: string; file: string; duration?: string; caption?: string; poster?: string; autoplay?: boolean }
+  | { t: "logo"; white?: boolean }
   | { t: "diagram"; label: string; file: string; ratio?: string; caption?: string; src?: string };
 
 export const KNOWN_DOC_IMAGES = new Set([
@@ -27,7 +28,6 @@ export const KNOWN_DOC_IMAGES = new Set([
   "docs-run-queue-stages.png",
   "docs-ai-form-filling.png",
   "docs-resume-attachment.png",
-  "docs-portal-confirmation.png",
   "docs-captcha-alert.png",
   "docs-unsupported-form.png",
   "docs-starting-run.png",
@@ -73,13 +73,6 @@ export const KNOWN_DOC_IMAGES = new Set([
   "integrations/extension-supported-sites.png",
   "integrations/lumi.png",
   "integrations/integrations-overview.png",
-  "integrations/app-run-queue.png",
-  "integrations/app-submission-flow.png",
-  "integrations/captcha-attention-flow.png",
-  "integrations/form-validation-flow.png",
-  "integrations/subscription-eligibility.png",
-  "integrations/ai-job-workflow.png",
-  "integrations/app-flow-infographic.png",
 ]);
 
 export interface DocArticle {
