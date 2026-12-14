@@ -63,8 +63,8 @@ function GitHubIcon({ className = "h-4 w-4" }: { className?: string }) {
 const OFFICIAL_CHANNELS = [
   {
     name: "X",
-    href: "https://x.com/applivo_in",
-    tooltip: "Follow @applivo_in on X",
+    href: "https://x.com/applivo_agent",
+    tooltip: "Follow @applivo_agent on X",
     icon: XIcon,
   },
   {

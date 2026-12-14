@@ -35,6 +35,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
+    site: "@applivo_agent",
+    creator: "@applivo_agent",
     title: "Applivo | Your job search. On autopilot.",
     description:
       "AI-powered opportunity discovery, resume fit scoring, screening answer drafting, and Chrome application automation.",

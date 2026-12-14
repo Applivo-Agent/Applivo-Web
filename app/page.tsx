@@ -56,7 +56,7 @@ const HOME_SCHEMA = {
       name: "Applivo",
       url: SITE_URL,
       sameAs: [
-        "https://x.com/applivo_in",
+        "https://x.com/applivo_agent",
         "https://www.linkedin.com/company/applivo-agent/",
         "https://www.instagram.com/applivo.in/",
         "https://github.com/Applivo-Agent",
