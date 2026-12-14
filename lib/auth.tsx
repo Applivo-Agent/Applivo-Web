@@ -92,7 +92,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const verifyLoginOtp = async (email: string, otp: string): Promise<User> => {
-    const res = await authApi.loginVerify({ email, otp, purpose: "login" });
+    const res = await authApi.loginVerify({ email, otp, purpose: "login", area: area === "admin" ? "admin" : "user" });
     const { access_token } = res.data;
     localStorage.setItem(tokenKey(area), access_token);
     setToken(access_token);

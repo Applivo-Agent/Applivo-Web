@@ -64,7 +64,7 @@ const STATUS_META: Record<string, StatusTone> = {
 
 export const STATUS_LOOKUP = STATUS_META;
 
-const MANAGEABLE_PROVIDERS = new Set(["google_drive", "gmail", "github", "google_calendar", "slack", "telegram", "notion", "calendly", "zapier", "make", "n8n"]);
+const MANAGEABLE_PROVIDERS = new Set(["google_drive", "gmail", "github", "google_calendar", "slack", "telegram", "notion", "calendly"]);
 
 const primaryBtn =
   "h-8 px-3 inline-flex items-center justify-center gap-1.5 rounded-lg bg-white text-[12px] font-semibold text-black hover:bg-zinc-200 transition-colors disabled:opacity-60";
@@ -111,14 +111,13 @@ export function IntegrationActions({ item, connecting, onConnect, onManage, onSh
   const isConnected = item.status === "connected";
   const isManageable = MANAGEABLE_PROVIDERS.has(item.id);
   const canConnect = item.status === "not_connected" || item.status === "needs_reauth" || item.status === "error";
-  const isWebhook = !!item.is_webhook;
   const wide = cn(primaryBtn, "w-full h-10 text-[13px]");
   return (
     <div className="flex flex-col gap-2">
       {canConnect && (
-        <button type="button" onClick={() => (isWebhook ? onManage(item) : onConnect(item))} disabled={connecting} className={wide}>
+        <button type="button" onClick={() => onConnect(item)} disabled={connecting} className={wide}>
           {connecting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-          {isWebhook ? "Configure" : item.status === "not_connected" ? `Connect ${item.name}` : item.status === "error" ? "Retry" : "Reconnect"}
+          {item.status === "not_connected" ? `Connect ${item.name}` : item.status === "error" ? "Retry" : "Reconnect"}
         </button>
       )}
       {isConnected && isManageable && (

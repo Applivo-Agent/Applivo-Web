@@ -21,6 +21,8 @@ import { CopyId } from "./ui/copy-id";
 import { Drawer, DrawerStatTile } from "./ui/drawer";
 import { SegmentedControl } from "./ui/segmented-control";
 import { formatAdaptiveUsd } from "./ui/chart-theme";
+import { SearchInput } from "./ui/search-input";
+import { UserPicker } from "./ui/user-picker";
 
 interface Attempt {
   id: string;
@@ -77,8 +79,8 @@ export function AiLogs() {
   const urlDays = Number(url.get("days"));
   const [days, setDays] = useState([1, 7, 30, 90].includes(urlDays) ? urlDays : initial ? 90 : 7);
   const [page, setPage] = useState(1);
-  const [search, setSearch] = useState(initial);
   const [applied, setApplied] = useState(initial);
+  const [pickedEmail, setPickedEmail] = useState<Record<string, string>>({});
   const [outcome, setOutcome] = useState(url.get("outcome") === "success" ? "ok" : url.get("outcome") === "failed" ? "fail" : "");
   const [fallback, setFallback] = useState(url.get("routing") === "fallback" ? "yes" : url.get("routing") === "primary" ? "no" : "");
   const traffic = url.get("traffic");
@@ -117,6 +119,10 @@ export function AiLogs() {
   };
 
   const pages = q.data ? Math.max(1, Math.ceil(q.data.total / q.data.page_size)) : 1;
+  const chipText = (k: string, v: string) => {
+    const text = (k === "user_id" && (pickedEmail[v] ?? q.data?.items.find((i) => i.user_id === v)?.user_email)) || v;
+    return text.length > 28 ? text.slice(0, 28) + "…" : text;
+  };
 
   return (
     <div className="space-y-4 animate-in fade-in duration-150">
@@ -149,21 +155,25 @@ export function AiLogs() {
 
       {/* Filter toolbar */}
       <div className="flex flex-wrap items-center gap-2">
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            setApplied(search);
+        <SearchInput
+          value={applied}
+          onSearch={(v) => {
+            setApplied(v);
             setPage(1);
           }}
+          placeholder="Search request ID, user email, model, error..."
           className="flex-1 min-w-[220px] max-w-sm"
-        >
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search request ID, user email, model, error..."
-            className="w-full h-8 px-3 rounded-md bg-[var(--app-nested,#18181b)] border border-[var(--app-border-strong,rgba(255,255,255,0.08))] text-[13px] text-white placeholder:text-zinc-500 outline-none focus:border-zinc-500 transition-colors"
-          />
-        </form>
+        />
+
+        <UserPicker
+          className="w-[230px]"
+          placeholder="Filter by user…"
+          onPick={(u) => {
+            setPickedEmail((m) => ({ ...m, [u.id]: u.email }));
+            setDrill((d) => ({ ...d, user_id: u.id }));
+            setPage(1);
+          }}
+        />
 
         {Object.entries(drill).map(([k, v]) => (
           <button
@@ -172,7 +182,7 @@ export function AiLogs() {
             title="Remove filter"
             className="h-8 px-2.5 rounded-md bg-white/[0.04] border border-[var(--app-border-strong)] text-[11.5px] text-zinc-200 hover:bg-white/[0.08] flex items-center gap-1"
           >
-            {k.replace("_", " ")}: {v.length > 24 ? v.slice(0, 24) + "…" : v} ×
+            {k === "user_id" ? "user" : k.replace("_", " ")}: {chipText(k, v)} ×
           </button>
         ))}
 

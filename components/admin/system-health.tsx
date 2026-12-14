@@ -3,12 +3,12 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
-  Loader2, RefreshCw, HeartPulse,
+  Loader2, RefreshCw, HeartPulse, Clock,
   Database, Zap, Cpu, KeyRound, DollarSign
 } from "lucide-react";
-import { api } from "@/lib/api";
 import { cn, getErrorMessage } from "@/lib/utils";
 import { StatusChip } from "./ui/status-chip";
+import { healthQuery } from "./queries";
 
 interface Component {
   name: string;
@@ -28,9 +28,11 @@ interface Health {
 }
 
 const COMPONENT_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
-  database: Database,
+  postgresql: Database,
   redis: Zap,
-  celery: Cpu,
+  celery_workers: Cpu,
+  celery_beat_scheduler: Clock,
+  application_queue: HeartPulse,
   ai_router: KeyRound,
   razorpay: DollarSign,
 };
@@ -39,11 +41,7 @@ const when = (v?: string | null) => (v ? new Date(v).toLocaleString() : "never")
 
 export function SystemHealth() {
   const [auto, setAuto] = useState(true);
-  const q = useQuery({
-    queryKey: ["admin-health"],
-    queryFn: () => api.get<Health>("/admin/health/details").then((r) => r.data),
-    refetchInterval: auto ? 30_000 : false,
-  });
+  const q = useQuery({ ...healthQuery<Health>(), refetchInterval: auto ? 30_000 : false });
 
   const overallStatus = q.data?.overall;
   const isHealthy = overallStatus === "healthy";

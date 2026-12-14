@@ -4,6 +4,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { AgentRunBox } from "./AgentRunBox";
+import { ChromeStoreBadge } from "./ChromeStoreBadge";
 
 const SUGGESTIONS = ["Find internships", "Tailor my resume", "Track applications"];
 
@@ -108,6 +109,7 @@ export function NovaeHero({ isLoggedIn }: { isLoggedIn: boolean }) {
         <p className="mt-5 text-center text-[12.5px] text-zinc-500">
           7 days free on Starter, then ₹199 a month. Card needed, cancel anytime. Automatic applying works on Internshala.
         </p>
+        <ChromeStoreBadge />
       </div>
     </section>
   );

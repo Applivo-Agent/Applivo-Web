@@ -42,9 +42,9 @@ export const resources: DocArticle[] = [
   {
     slug: "privacy-policy", group: "resources",
     title: "Privacy Policy",
-    description: "What Applivo and the Applivo Companion Chrome extension collect, why, who processes it, and your rights. Last updated: December 12, 2026.",
+    description: "What Applivo and the Applivo Companion Chrome extension collect, why, who processes it, and your rights. Last updated: December 13, 2026.",
     blocks: [
-      note("This policy reflects Applivo's active codebase architecture (`app/` and `extension/`). Items requiring formal corporate/legal completion before broad commercial launch (such as registered legal entity, Grievance Officer contact, and fixed retention periods) are listed transparently under 'Pending operator legal items' below.", "Drafting & accuracy note"),
+      note("This policy reflects Applivo's active codebase architecture (`app/` and `extension/`). Items requiring formal corporate/legal completion before broad commercial launch (such as registered legal entity, Grievance Officer contact, and fixed retention periods) are listed transparently under 'Open items' below.", "Drafting & accuracy note"),
       h2("Who we are"),
       p("Applivo (applivo.in) provides a web application and the Applivo Companion Chrome extension that help candidates discover internships and jobs, score fit, and prepare or submit applications from their own Google Chrome browser. For support or privacy requests, reach out via the Contact page."),
       h2("What we collect"),
@@ -52,7 +52,7 @@ export const resources: DocArticle[] = [
         "Account data: your name, email address, and authentication records (including Google Sign-In identity details if chosen).",
         "Profile and resume data: phone, city/country, education, skills, work/project history, target preferences, and uploaded PDF/DOCX resumes.",
         "Application and run data: saved or discovered listings, compatibility scores, status lifecycle records (`QUEUED`, `PENDING_APPROVAL`, `APPLIED`, `SKIPPED`, `FAILED`, `REJECTED`), and AI-drafted screening answers.",
-        "Optional recruiter messages: on Internshala, only if you enable and trigger message sync from the Applivo Messages workflow.",
+        "Optional recruiter messages (Pro and Premium): on Internshala, the extension reads your inbox when you press 'Sync messages' on the Applivo Messages page, and saves those conversations to your account. They can include other people's names and message text. After that first sync, while the extension stays connected, it also sends updates when you have the Internshala chat page open. Disconnecting the extension turns this off until you press 'Sync messages' again.",
         "Billing metadata: subscription tier, Razorpay customer/subscription/payment IDs, and webhook lifecycle status. Card/UPI credentials are handled directly by Razorpay.",
         "Operational telemetry: security/audit logs and AI request token counts and model metadata (`openai/gpt-oss-20b` via OpenRouter).",
       ),
@@ -61,11 +61,11 @@ export const resources: DocArticle[] = [
       ul(
         "Pairing: you authenticate in the Applivo web app and approve PKCE pairing before a revocable local extension token (`ext_token`) is stored in Chrome extension storage.",
         "Form filling: during an authorised run on a supported page, the extension reads visible form questions, fetches grounded drafts from Applivo, and fills fields in your active browser session.",
-        "Review vs Authorised auto-submit: by default or in Review mode, forms hold for your manual review before submit. Eligible forms submit automatically only when you explicitly authorise auto-submit for that run, and runs pause for CAPTCHAs, sign-ins, or unsupported fields.",
+        "Review vs Authorised auto-submit: by default or in Review mode, forms hold for your manual review before submit. Auto-submit is off by default: eligible forms submit automatically only when you explicitly authorise auto-submit for that run, and runs pause for CAPTCHAs, sign-ins, or unsupported fields.",
         "Subscription enforcement: extension requests are verified server-side against an active paid Starter, Pro, or Premium subscription.",
       ),
       h2("AI processing & sub-processors"),
-      p("To extract skills from job descriptions, generate screening answers, draft cover letters, and run Lumi chat, Applivo sends necessary profile, resume, and job context to OpenRouter (`openai/gpt-oss-20b`) with `data_collection: deny` enabled so upstream model providers are instructed not to retain or train on payloads. Infrastructure sub-processors include hosting/database services, email OTP delivery, Razorpay (billing), and third-party OAuth integrations only when you connect them (Google Drive, Google Calendar, Gmail read-only, GitHub, Notion, Slack, Telegram, Calendly). We never sell personal data or use it for third-party advertising."),
+      p("To extract skills from job descriptions, generate screening answers, draft cover letters, and run Lumi chat, Applivo sends necessary profile, resume, and job context to OpenRouter (`openai/gpt-oss-20b`) with `data_collection: deny` enabled so upstream model providers are instructed not to retain or train on payloads. Infrastructure sub-processors include hosting/database services, email OTP delivery, Razorpay (billing), and third-party OAuth integrations only when you connect them (Google Drive, Google Calendar, Gmail read-only, GitHub, Notion, Slack, Telegram, Calendly). We do not sell personal data or use it for third-party advertising."),
       h2("Google API Services User Data Policy (Limited Use)"),
       p("If you connect Google services (such as Drive, Calendar, or read-only Gmail tracking), Applivo's use and transfer of information received from Google APIs strictly adhere to the Google API Services User Data Policy, including the Limited Use requirements: data is used solely to provide candidate-facing job tracking, calendar scheduling, or resume import/export features; is not sold to third parties or used for advertisements; and is not used to train generalized AI/ML models."),
       h2("Security"),
@@ -74,11 +74,11 @@ export const resources: DocArticle[] = [
       ul(
         "Access, Correction & Portability: review and edit your profile and resumes inside your account. Submitting a Data Export request in Settings logs an audit request for fulfillment; contact us via the Contact page if you need direct export assistance.",
         "Withdrawal of Consent & Disconnection: disconnect Chrome Companion or third-party OAuth integrations anytime in Connections / Settings.",
-        "Account Deletion / Erasure: clicking Data Deletion in Settings currently records an audit request rather than instant automated purge; contact us via the Contact page for verified manual account deletion.",
+        "Account Deletion / Erasure: there is no self-service account deletion yet. Clicking Data Deletion in Settings currently records an audit request rather than instant automated purge; contact us via the Contact page for verified manual account deletion.",
       ),
       h2("Retention"),
       p("Account, profile, resume, and application records remain stored while your account is active or until processed through a deletion request."),
-      h2("Pending operator legal items"),
+      h2("Open items"),
       ul(
         "Formal legal entity name, corporate registration details, and registered office address.",
         "Named DPDP Grievance Officer, dedicated `privacy@` mailbox, and formal export/erasure SLA timelines.",
@@ -91,16 +91,16 @@ export const resources: DocArticle[] = [
   {
     slug: "terms-of-use", group: "resources",
     title: "Terms of Use",
-    description: "Rules governing the Applivo web application, Chrome Companion extension, plans, and automation. Last updated: December 12, 2026.",
+    description: "Rules governing the Applivo web application, Chrome Companion extension, plans, and automation. Last updated: December 13, 2026.",
     blocks: [
-      note("These terms match Applivo's current product behavior (`app/` and `extension/`). Formal corporate legal clauses (operator entity, governing dispute city, and GST/refund rules) are tracked under 'Pending operator legal items' below pending final legal counsel sign-off.", "Drafting & accuracy note"),
+      note("These terms match Applivo's current product behavior (`app/` and `extension/`). Formal corporate legal clauses (operator entity, governing dispute city, and GST/refund rules) are tracked under 'Open items' below pending final legal counsel sign-off.", "Drafting & accuracy note"),
       h2("Acceptance & Eligibility"),
       p("By registering or using Applivo (applivo.in) or the Applivo Companion extension, you agree to these Terms. You must provide truthful profile information and be legally capable of forming a binding agreement in your jurisdiction."),
       h2("Plans, 7-Day Web Trial, Billing & Cancellation"),
       p("Applivo offers Free, Starter (₹199/month), Pro (₹399/month), and Premium (₹599/month) plans processed via Razorpay."),
       ul(
-        "Paid Extension Requirement: Active Chrome Companion automation runs require an active paid Starter, Pro, or Premium subscription. A 7-day web trial (`is_trial`), where offered, allows web dashboard exploration before billing starts and does not unlock live Chrome Companion runs.",
-        "Platform Scope: Starter unlocks Internshala Chrome automation only. Pro and Premium unlock Pro workflow modules and additional assisted platform adapters (platforms beyond Internshala remain assisted/unverified live).",
+        "Paid Extension Requirement: Chrome Companion automation runs require an active paid plan (Starter, Pro, or Premium). A 7-day web trial (`is_trial`), where offered, allows web dashboard exploration before billing starts and does not unlock live Chrome Companion runs.",
+        "Platform Scope: Starter supports Internshala only for Chrome automation. Pro and Premium unlock Pro workflow modules and additional assisted platform adapters (platforms beyond Internshala remain assisted/unverified live).",
         "Cancellation: Cancel Razorpay auto-renewal anytime on the Subscription page. Autopay stops immediately while access continues until the end of your already-paid billing cycle.",
         "Daily Quotas: Daily application quotas (50 / 100 / 150) reset at 00:00 UTC and do not roll over.",
       ),
@@ -119,7 +119,7 @@ export const resources: DocArticle[] = [
       ),
       h2("Disclaimers & Limitation of Liability"),
       p("Applivo and its AI outputs (OpenRouter `openai/gpt-oss-20b` match analysis, screening drafts, cover letters) are provided 'as is' and 'as available'. Applivo does not guarantee interviews, recruiter responses, or job offers, and is not responsible for employer decisions or third-party portal changes."),
-      h2("Pending operator legal items"),
+      h2("Open items"),
       ul(
         "Published discretionary refund policy & GST breakdown alongside Razorpay mandates.",
         "Registered legal entity name, governing law, and exclusive dispute-resolution jurisdiction.",

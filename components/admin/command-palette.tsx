@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -93,6 +93,12 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
     setPrevFilter({ text, activeTab });
     setActiveIndex(0);
   }
+
+  // Arrow keys must not walk the highlight out of sight.
+  const results = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    results.current?.querySelector('[aria-selected="true"]')?.scrollIntoView?.({ block: "nearest" });
+  }, [activeIndex]);
 
   const go = useCallback(
     (row: Row | undefined) => {
@@ -201,7 +207,7 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
         </div>
 
         {/* Results List */}
-        <div id="admin-search-results" role="listbox" className="flex-1 overflow-y-auto p-1.5 space-y-0.5 min-h-[160px]">
+        <div ref={results} id="admin-search-results" role="listbox" className="flex-1 overflow-y-auto p-1.5 space-y-0.5 min-h-[160px]">
           {filteredRows.map((row, idx) => {
             const isSelected = idx === activeIndex;
             const Icon = GROUP_ICONS[row.group] || Command;

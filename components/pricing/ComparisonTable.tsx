@@ -87,7 +87,7 @@ export function ComparisonTable({ isLoggedIn }: { isLoggedIn: boolean }) {
                     </span>
                     <span className="text-[12px] text-[var(--sx-tx-a1a1aa)] mt-0.5 font-normal">
                       ₹{plan.monthlyPrice}
-                      <span className="text-[var(--sx-tx-71717a)]"> /month</span>
+                      <span className="text-[var(--sx-tx-71717a)]"> /month{plan.hasTrial && `, first ${plan.trialDays} days free`}</span>
                     </span>
                   </div>
                 );

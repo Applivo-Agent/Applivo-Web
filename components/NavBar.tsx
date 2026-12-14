@@ -9,10 +9,10 @@ import { useAuth } from "@/lib/auth";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 /* ─── NAV DATA ───────────────────────────────────────────── */
-type MenuItem = { label: string; sub: string; href: string };
+type MenuItem = { label: string; sub: string; href: string; offer?: string };
 type MenuCard = { title: string; cta: string; href: string; image: string };
 type NavEntry =
-  | { kind: "link"; label: string; href: string; authOnly?: boolean }
+  | { kind: "link"; label: string; href: string; authOnly?: boolean; offer?: string }
   | { kind: "menu"; label: string; columns: { title: string; items: MenuItem[] }[]; card?: MenuCard };
 
 const NAV: NavEntry[] = [
@@ -27,12 +27,12 @@ const NAV: NavEntry[] = [
           { label: "How it works", sub: "From listing to tracked application", href: "/#workflow" },
           { label: "Features", sub: "Matching, drafting and tracking", href: "/#features" },
           { label: "Integrations", sub: "Job sources and tools", href: "/#integrations" },
-          { label: "Pricing", sub: "Plans from ₹199 a month", href: "/pricing" },
+          { label: "Pricing", sub: "₹0 for 7 days, then ₹199 a month", href: "/pricing", offer: "Free trial" },
         ],
       },
     ],
   },
-  { kind: "link", label: "Pricing", href: "/pricing" },
+  { kind: "link", label: "Pricing", href: "/pricing", offer: "Free trial" },
   { kind: "link", label: "Docs", href: "/docs" },
   {
     kind: "menu",
@@ -44,6 +44,7 @@ const NAV: NavEntry[] = [
           { label: "Getting started", sub: "Set up in minutes", href: "/docs/quick-start" },
           { label: "FAQ", sub: "Common questions", href: "/docs/faq" },
           { label: "Blog", sub: "Latest insights", href: "/blog" },
+          { label: "Gallery", sub: "Films, posters and clips", href: "/gallery" },
         ],
       },
       {
@@ -62,8 +63,16 @@ const NAV: NavEntry[] = [
 
 /* Flat list for the mobile menu. */
 const MOBILE_LINKS = NAV.flatMap((e) =>
-  e.kind === "link" ? [{ label: e.label, href: e.href, authOnly: e.authOnly }] : e.columns.flatMap((c) => c.items.map((i) => ({ label: i.label, href: i.href, authOnly: false })))
+  e.kind === "link" ? [{ label: e.label, href: e.href, authOnly: e.authOnly, offer: e.offer }] : e.columns.flatMap((c) => c.items.map((i) => ({ label: i.label, href: i.href, authOnly: false, offer: i.offer })))
 ).filter((l, i, a) => a.findIndex((x) => x.href === l.href) === i);
+
+function OfferTag({ className = "", children }: { className?: string; children: React.ReactNode }) {
+  return (
+    <span className={`rounded-full bg-gradient-to-b from-white/[0.02] to-white/[0.08] px-[7px] text-[10.5px] font-medium leading-[18px] text-white ring-1 ring-inset ring-white/[0.09] ${className}`}>
+      {children}
+    </span>
+  );
+}
 
 function MegaMenu({ entry, onNavigate }: { entry: Extract<NavEntry, { kind: "menu" }>; onNavigate: () => void }) {
   return (
@@ -162,11 +171,13 @@ export function NavBar({ sidebarOffset = false }: NavBarProps) {
         </Link>
 
         {/* Nav links — center */}
-        <nav className="hidden md:flex items-center gap-1 absolute left-1/2 -translate-x-1/2">
+        <nav className="hidden lg:flex items-center gap-1 absolute left-1/2 -translate-x-1/2">
           {NAV.filter((e) => e.kind === "menu" || !e.authOnly || (!isLoading && isAuthenticated)).map((e) =>
             e.kind === "link" ? (
-              <Link key={e.label} href={e.href} className="k-navlink">
+              <Link key={e.label} href={e.href} className="k-navlink inline-flex items-center gap-1.5 whitespace-nowrap">
                 {e.label}
+                {/* New visitors only, and only where the bar has room for it. */}
+                {e.offer && !isLoading && !isAuthenticated && <OfferTag className="hidden min-[1120px]:inline-block">{e.offer}</OfferTag>}
               </Link>
             ) : (
               <div key={e.label} className="relative" onMouseEnter={() => showMenu(e.label)} onMouseLeave={hideMenu}>
@@ -221,7 +232,7 @@ export function NavBar({ sidebarOffset = false }: NavBarProps) {
           )}
           <button
             type="button"
-            className="md:hidden flex h-9 w-9 items-center justify-center rounded-lg text-zinc-300 hover:text-white"
+            className="lg:hidden flex h-9 w-9 items-center justify-center rounded-lg text-zinc-300 hover:text-white"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
             aria-controls="mobile-nav"
@@ -234,11 +245,12 @@ export function NavBar({ sidebarOffset = false }: NavBarProps) {
       </div>
 
       {menuOpen && (
-        <nav id="mobile-nav" aria-label="Mobile" className="md:hidden border-t border-white/[0.06] bg-[color-mix(in_srgb,var(--sx-bg-0a0a0a)_95%,transparent)] backdrop-blur-xl">
+        <nav id="mobile-nav" aria-label="Mobile" className="lg:hidden border-t border-white/[0.06] bg-[color-mix(in_srgb,var(--sx-bg-0a0a0a)_95%,transparent)] backdrop-blur-xl">
           <div className="k-container flex flex-col py-3">
             {MOBILE_LINKS.filter((l) => !l.authOnly || (!isLoading && isAuthenticated)).map((l) => (
               <Link key={l.label} href={l.href} onClick={() => setMenuOpen(false)} className="flex h-11 items-center text-[length:var(--fs-heading)] text-zinc-300 hover:text-white">
                 {l.label}
+                {l.offer && !isLoading && !isAuthenticated && <OfferTag className="ml-2.5">{l.offer}</OfferTag>}
               </Link>
             ))}
             {!isLoading && !isAuthenticated && (

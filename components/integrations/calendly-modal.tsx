@@ -10,7 +10,8 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { integrationsApi } from "@/lib/api";
+import { integrationsApi, type CalendlyPendingMatch } from "@/lib/api";
+import { getErrorMessage } from "@/lib/utils";
 import { toast } from "sonner";
 import { Loader2, RefreshCw } from "lucide-react";
 
@@ -30,6 +31,40 @@ export function CalendlyModal({
   const [loading, setLoading] = useState(false);
   const [eventTypes, setEventTypes] = useState<Array<Record<string, unknown>>>([]);
   const [events, setEvents] = useState<Array<Record<string, unknown>>>([]);
+  const [pending, setPending] = useState<CalendlyPendingMatch[]>([]);
+  const [applications, setApplications] = useState<{ id: string; title?: string | null; company?: string | null }[]>([]);
+  const [choice, setChoice] = useState<Record<string, string>>({});
+  const [checking, setChecking] = useState(false);
+
+  const loadPending = async () => {
+    const resp = await integrationsApi.calendlyPending();
+    setPending(resp.data?.pending || []);
+    setApplications(resp.data?.applications || []);
+  };
+
+  const checkNow = async () => {
+    setChecking(true);
+    try {
+      const { data } = await integrationsApi.calendlySync();
+      toast.success(`${data.created} added to Interviews, ${data.cancelled} cancelled, ${data.pending} to match by hand.`);
+      await loadPending();
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Could not check Calendly."));
+    } finally {
+      setChecking(false);
+    }
+  };
+
+  const resolve = async (externalId: string, applicationId: string | null) => {
+    try {
+      if (applicationId) await integrationsApi.calendlyAssign(externalId, applicationId);
+      else await integrationsApi.calendlyDismiss(externalId);
+      toast.success(applicationId ? "Added to Interviews" : "Booking ignored");
+      await loadPending();
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Could not update that booking."));
+    }
+  };
 
   useEffect(() => {
     if (open) {
@@ -39,6 +74,7 @@ export function CalendlyModal({
 
   const loadData = async () => {
     setLoading(true);
+    void loadPending().catch(() => toast.error("Could not load bookings waiting for a match."));
     try {
       const [typesResp, eventsResp] = await Promise.all([
         integrationsApi.calendlyEventTypes(),
@@ -94,7 +130,7 @@ export function CalendlyModal({
                 {itemName} Configuration
               </DialogTitle>
               <DialogDescription className="text-xs text-zinc-400">
-                View your scheduling event types and recent scheduled events.
+                Bookings are added to Interviews. Applivo checks every few minutes.
               </DialogDescription>
             </div>
           </div>
@@ -107,7 +143,15 @@ export function CalendlyModal({
         ) : (
           <div className="space-y-5">
             <div className="flex items-center justify-between">
-              <p className="text-xs text-zinc-400">Calendar and scheduling data</p>
+              <Button
+                type="button"
+                onClick={checkNow}
+                disabled={checking}
+                className="h-8 text-xs bg-white text-black hover:bg-zinc-200 font-semibold"
+              >
+                {checking && <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />}
+                Check for new bookings
+              </Button>
               <Button
                 type="button"
                 variant="ghost"
@@ -119,6 +163,53 @@ export function CalendlyModal({
                 Refresh
               </Button>
             </div>
+
+            {pending.length > 0 && (
+              <div className="space-y-2">
+                <Label className="text-xs text-zinc-300">Which application is each booking for?</Label>
+                <div className="border border-[var(--app-border-strong)] rounded-lg bg-[var(--app-nested)]">
+                  {pending.map((p) => (
+                    <div key={p.external_id} className="p-2.5 space-y-2 text-xs border-b border-[var(--app-border-strong)] last:border-0">
+                      <p className="text-zinc-300">
+                        {p.label || "Scheduled meeting"}
+                        {p.start_time && <span className="text-zinc-500"> · {new Date(p.start_time).toLocaleString()}</span>}
+                      </p>
+                      <div className="flex items-center gap-2">
+                        <select
+                          aria-label="Application"
+                          value={choice[p.external_id] ?? ""}
+                          onChange={(e) => setChoice({ ...choice, [p.external_id]: e.target.value })}
+                          className="h-8 min-w-0 flex-1 rounded-md border border-[var(--app-border-strong)] bg-[var(--app-card)] px-2 text-xs text-white"
+                        >
+                          <option value="">Choose an application</option>
+                          {applications.map((a) => (
+                            <option key={a.id} value={a.id}>
+                              {[a.title, a.company].filter(Boolean).join(" at ") || a.id}
+                            </option>
+                          ))}
+                        </select>
+                        <Button
+                          type="button"
+                          onClick={() => void resolve(p.external_id, choice[p.external_id])}
+                          disabled={!choice[p.external_id]}
+                          className="h-8 text-xs bg-white text-black hover:bg-zinc-200 font-semibold"
+                        >
+                          Add
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          onClick={() => void resolve(p.external_id, null)}
+                          className="h-8 text-xs text-zinc-400 hover:text-white"
+                        >
+                          Ignore
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <div className="space-y-2">
               <Label className="text-xs text-zinc-300">Event types</Label>

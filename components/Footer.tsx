@@ -33,6 +33,7 @@ const FOOTER_COLUMNS: FooterColumn[] = [
       { label: "Docs", href: "/docs" },
       { label: "Getting started", href: "/docs/quick-start" },
       { label: "Blog", href: "/blog" },
+      { label: "Gallery", href: "/gallery" },
       { label: "Changelog", href: "/docs/changelog" },
       { label: "FAQ", href: "/docs/faq" },
     ],

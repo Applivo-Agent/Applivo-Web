@@ -14,12 +14,15 @@ import { PageHeader } from "./ui/page-header";
 import { StatusChip } from "./ui/status-chip";
 import { ConfirmDialog } from "./ui/confirm-dialog";
 import { formatInr } from "./ui/chart-theme";
+import type { CompanionTelemetry } from "@/lib/queue-state";
 
 interface Stats {
   total_users: number;
   active_users: number;
   total_subscriptions: number;
   active_subscriptions: number;
+  trial_users?: number;
+  paid_users?: number;
   total_revenue: number;
   revenue_this_month: number;
   total_applications: number;
@@ -41,28 +44,11 @@ interface BotStats {
   status: string;
 }
 
-interface QueueStats {
-  pending: number;
-  applying: number;
-  failed: number;
-  total_jobs: number;
-  scheduled_tasks: { id: string; name: string; next_run: string | null }[];
-  scheduler_running: boolean;
-  celery_workers: { name: string; status: string; concurrency: number; active_tasks: number; reserved_tasks: number }[];
-  celery_error?: string | null;
-}
-
 interface AnalyticsData {
   applications_by_day: { date: string; count: number }[];
+  submitted_by_day?: { date: string; count: number }[];
   revenue_by_day: { date: string; amount: number }[];
   users_by_day: { date: string; count: number }[];
-  mrr: number;
-  arr: number;
-  nominal_mrr?: number;
-  conversion_rate: number;
-  churn_rate: number;
-  total_revenue: number;
-  paying_users: number;
 }
 
 export interface ApplicationItem {
@@ -90,17 +76,19 @@ export interface AuditLogItem {
   details?: { reason?: string; [key: string]: unknown };
 }
 
-interface HealthComponentExtra { worker_count?: number; active_tasks?: number; queue_depth?: number; stale_items?: number }
+interface HealthComponentExtra { worker_count?: number; active_tasks?: number; queue_depth?: number; stale_items?: number; heartbeat_age_seconds?: number | null }
 
 interface DashboardTabProps {
   stats: Stats | null;
   botStats: BotStats | null;
-  queueStats: QueueStats | null;
   healthDetails: { components: { name: string; status: string; latency_ms: number | null; detail: string }[] } | null;
   analyticsData: AnalyticsData | null;
+  companionTelemetry?: CompanionTelemetry | null;
   failedJobs: FailedJobItem[];
   auditLogs: AuditLogItem[];
   recentApplications: ApplicationItem[];
+  /** Which panels are still waiting for their first answer, so they say "loading" instead of "nothing here". */
+  pending?: { health?: boolean; analytics?: boolean; applications?: boolean; activity?: boolean };
   onAction: (action: string, reason?: string) => Promise<void>;
   loading: boolean;
 }
@@ -119,9 +107,11 @@ export function DashboardTab({
   botStats,
   healthDetails,
   analyticsData,
+  companionTelemetry = null,
   failedJobs,
   auditLogs,
   recentApplications,
+  pending = {},
   onAction,
   loading,
 }: DashboardTabProps) {
@@ -175,16 +165,22 @@ export function DashboardTab({
   const kpiItems: KpiItem[] = [
     {
       id: "users",
-      label: "Users",
+      label: "Total Users",
       value: stats ? stats.total_users.toLocaleString() : "—",
-      subtext: stats ? `${stats.active_users} active accounts` : undefined,
+      subtext: "All registered accounts",
       sparkline: spark(analyticsData?.users_by_day),
     },
     {
-      id: "subscribers",
-      label: "Active Subscribers",
-      value: stats ? stats.active_subscriptions.toLocaleString() : "—",
-      subtext: analyticsData?.paying_users != null ? `${analyticsData.paying_users} confirmed payers (${stats?.total_subscriptions ?? 0} total created)` : stats ? `${stats.total_subscriptions} created rows` : undefined,
+      id: "trial-users",
+      label: "Trial Users",
+      value: stats ? (stats.trial_users ?? 0).toLocaleString() : "—",
+      subtext: "Currently active trial accounts",
+    },
+    {
+      id: "paid-users",
+      label: "Paid Users",
+      value: stats ? (stats.paid_users ?? 0).toLocaleString() : "—",
+      subtext: "Active paid subscribers",
     },
     {
       id: "revenue-month",
@@ -195,17 +191,11 @@ export function DashboardTab({
       sparkline: spark(analyticsData?.revenue_by_day),
     },
     {
-      id: "mrr",
-      label: "MRR",
-      value: analyticsData?.mrr ? formatInr(analyticsData.mrr * 100) : "—",
-      subtext: analyticsData?.nominal_mrr ? `Paid: ${formatInr(analyticsData.mrr * 100)} · List: ${formatInr(analyticsData.nominal_mrr * 100)}` : analyticsData?.arr ? `ARR: ${formatInr(analyticsData.arr * 100)}` : "Confirmed payments only",
-    },
-    {
       id: "submitted-today",
       label: "Submitted",
       value: botStats ? `${botStats.applications_today} today` : "—",
       subtext: botStats?.submitted_total != null ? `${botStats.submitted_total} all-time (${botStats.success_rate ?? "—"}% rate)` : undefined,
-      sparkline: spark(analyticsData?.applications_by_day),
+      sparkline: spark(analyticsData?.submitted_by_day ?? analyticsData?.applications_by_day),
     },
     {
       id: "failed-apps",
@@ -221,7 +211,8 @@ export function DashboardTab({
     ["PostgreSQL", "Database"],
     ["Redis", "Redis"],
     ["Celery workers", "Celery"],
-    ["Application queue", "Queue"],
+    ["Celery Beat scheduler", "Scheduler"],
+    ["Application queue", "Companion Queue"],
     ["AI router", "AI Router"],
     ["Razorpay", "Razorpay"],
   ];
@@ -231,17 +222,20 @@ export function DashboardTab({
 
     let badgeText = "—";
     if (!c) {
-      badgeText = "unprobed";
+      badgeText = pending.health ? "…" : "unprobed";
     } else if (key === "Celery workers") {
       const wc = (c as HealthComponentExtra).worker_count;
       const act = (c as HealthComponentExtra).active_tasks ?? 0;
       badgeText = wc ? `${wc} online${act > 0 ? ` (${act} active)` : " (idle)"}` : c.status === "healthy" ? "online" : "offline";
+    } else if (key === "Celery Beat scheduler") {
+      const age = (c as HealthComponentExtra).heartbeat_age_seconds;
+      badgeText = c.status === "healthy" ? (age != null ? `beat ${Math.round(age)}s` : "running") : c.status === "unknown" ? "unknown" : "stopped";
     } else if (key === "Application queue") {
       const qd = (c as HealthComponentExtra).queue_depth ?? 0;
       const stale = (c as HealthComponentExtra).stale_items ?? 0;
       badgeText = stale > 0 ? `${stale} stale (>24h)` : qd > 0 ? `${qd} queued` : "empty";
     } else if (key === "AI router") {
-      badgeText = c.status === "healthy" ? "ready (idle)" : c.status === "down" ? "offline" : "standby";
+      badgeText = c.status === "healthy" ? "ready" : c.status === "down" ? "offline" : "standby";
     } else if (key === "Razorpay") {
       badgeText = c.status === "healthy" ? "ready" : c.status === "not_configured" ? "not set" : "offline";
     } else if (c.latency_ms != null) {
@@ -259,8 +253,8 @@ export function DashboardTab({
     revenue: Math.round(d.amount), // /admin/analytics already returns rupees
   }));
 
-  // Applications bar chart data formatting
-  const applicationsChartData = (analyticsData?.applications_by_day || []).slice(-7).map((d) => ({
+  // Applications bar chart data formatting (bot-submitted applications)
+  const applicationsChartData = (analyticsData?.submitted_by_day || analyticsData?.applications_by_day || []).slice(-7).map((d) => ({
     date: d.date.slice(5),
     count: d.count,
   }));
@@ -273,10 +267,12 @@ export function DashboardTab({
   if ((botStats?.stale_queued_applications ?? 0) > 0) {
     attention.push({
       id: "stale-queue",
-      tag: "Queue",
+      tag: "Companion Queue",
       severity: "warning",
-      title: `${botStats!.stale_queued_applications} applications queued > 24h`,
-      detail: "Candidate applications are stranded in queue beyond expected SLA without worker processing.",
+      title: `${botStats!.stale_queued_applications} Chrome Companion applications queued > 24h`,
+      detail: companionTelemetry
+        ? `${companionTelemetry.queue.older_than_30d} older than 30d · ${companionTelemetry.connectivity.connected_users} companion user(s) currently connected.`
+        : "Queued applications await user Chrome Companion runs (Celery does not submit them).",
       action: { label: "Inspect queue", href: "/admin/queue" }
     });
   }
@@ -299,7 +295,7 @@ export function DashboardTab({
         description={
           stats ? (
             <span>
-              {stats.total_users.toLocaleString()} users · {stats.active_subscriptions.toLocaleString()} active subscribers
+              {stats.total_users.toLocaleString()} users · {(stats.trial_users ?? 0).toLocaleString()} trial · {(stats.paid_users ?? 0).toLocaleString()} paid
               {botStats ? <> · <span className={botStats.failed > 0 ? "text-amber-400" : "text-emerald-400"}>{botStats.failed.toLocaleString()} failed applications</span></> : null}
               {(stats.duplicate_active_subscriptions ?? 0) > 0 ? <> · <span className="text-amber-400">{stats.duplicate_active_subscriptions} duplicate subscriptions</span></> : null}
             </span>
@@ -313,12 +309,12 @@ export function DashboardTab({
 
       {/* 3. Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        <ChartPanel title="Revenue" subtitle="Confirmed payments net of refunds, INR"
+        <ChartPanel title="Revenue" subtitle="Confirmed payments net of refunds, last 7 days, INR"
           valueLabel="Confirmed revenue"
           value={`₹${revTotal.toLocaleString("en-IN")}`}
           stats={[{ label: "Avg / day", value: `₹${Math.round(revStat.avg).toLocaleString("en-IN")}` }, { label: "Best day", value: `₹${Math.round(revStat.peak).toLocaleString("en-IN")}` }]}
           right={<Link href="/admin/analytics" className="text-[11.5px] text-[var(--app-text-dim)] hover:text-white inline-flex items-center gap-1">Analytics <ChevronRight className="h-3 w-3" /></Link>}
-          empty={revenueChartData.length === 0 || revTotal === 0} emptyText="No confirmed payments in this period">
+          loading={pending.analytics} empty={revenueChartData.length === 0 || revTotal === 0} emptyText="No confirmed payments in the last 7 days">
           <TimeArea data={revenueChartData.map((x) => ({ bucket: x.date, revenue: x.revenue })) as never} peak xFmt={(v) => v} labelFmt={(v) => v} yFmt={(n) => `₹${n.toLocaleString("en-IN")}`} yWidth={52}
             valueFmt={(v) => `₹${v.toLocaleString("en-IN")}`} series={[{ key: "revenue", name: "Revenue", color: KIT.good }]} />
         </ChartPanel>
@@ -327,7 +323,7 @@ export function DashboardTab({
           value={appTotal.toLocaleString()}
           stats={[{ label: "Avg / day", value: appStat.avg.toFixed(1) }, { label: "Best day", value: appStat.peak.toLocaleString() }]}
           right={<Link href="/admin/applications" className="text-[11.5px] text-[var(--app-text-dim)] hover:text-white inline-flex items-center gap-1">View all <ChevronRight className="h-3 w-3" /></Link>}
-          empty={applicationsChartData.length === 0 || appTotal === 0} emptyText="No applications in the last 7 days">
+          loading={pending.analytics} empty={applicationsChartData.length === 0 || appTotal === 0} emptyText="No applications in the last 7 days">
           <TimeBars data={applicationsChartData.map((x) => ({ bucket: x.date, count: x.count })) as never} xFmt={(v) => v} labelFmt={(v) => v} yFmt={(n) => n.toLocaleString()} valueFmt={(v) => v.toLocaleString()}
             series={[{ key: "count", name: "Applications", color: KIT.info }]} />
         </ChartPanel>
@@ -349,7 +345,7 @@ export function DashboardTab({
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-2.5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2 sm:gap-2.5">
           {healthPills.map((p) => {
             const isOk = p.status === "healthy";
             const isDown = p.status === "down";
@@ -407,7 +403,7 @@ export function DashboardTab({
                 {recentApplications.length === 0 ? (
                   <tr>
                     <td colSpan={4} className="py-5 text-center text-zinc-500 text-[13px]">
-                      No recent applications logged
+                      {pending.applications ? "Loading…" : "No recent applications logged"}
                     </td>
                   </tr>
                 ) : (
@@ -420,11 +416,19 @@ export function DashboardTab({
                         <div className="text-[11px] text-zinc-500 truncate">{app.company || "Direct company"}</div>
                       </td>
                       <td className="py-2 px-3 text-zinc-300 text-[13px] truncate max-w-[200px]">
-                        {app.user_email || "user@applivo.com"}
+                        {app.user_email || "—"}
                       </td>
                       <td className="py-2 px-3">
                         <StatusChip
-                          status={app.status === "applied" ? "succeeded" : app.status === "failed" ? "failed" : "running"}
+                          status={
+                            ["applied", "viewed", "shortlisted", "interview_scheduled", "interview_completed", "offer_received", "offer_accepted"].includes((app.status || "").toLowerCase())
+                              ? "succeeded"
+                              : ["failed", "rejected"].includes((app.status || "").toLowerCase())
+                              ? "failed"
+                              : ["applying", "queued", "pending_approval"].includes((app.status || "").toLowerCase())
+                              ? "running"
+                              : "neutral"
+                          }
                           label={app.status}
                         />
                       </td>
@@ -458,7 +462,7 @@ export function DashboardTab({
           <div className="mt-2 space-y-2 max-h-[300px] overflow-y-auto no-scrollbar">
             {auditLogs.length === 0 && failedJobs.length === 0 ? (
               <div className="py-8 text-center text-zinc-500 text-[12px]">
-                No recent activity recorded
+                {pending.activity ? "Loading…" : "No recent activity recorded"}
               </div>
             ) : (
               <>

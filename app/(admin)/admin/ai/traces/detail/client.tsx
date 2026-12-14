@@ -4,5 +4,5 @@ import { Traces } from "@/components/admin/ai/traces";
 
 export function DetailClient() {
   const traceId = useSearchParams().get("traceId") ?? "";
-  return <Traces initialTraceId={decodeURIComponent(traceId)} />;
+  return <Traces key={traceId} initialTraceId={decodeURIComponent(traceId)} />;
 }

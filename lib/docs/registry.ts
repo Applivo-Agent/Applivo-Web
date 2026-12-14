@@ -141,9 +141,6 @@ export const ARTICLE_ICONS: Record<string, LucideIcon> = {
   "notion": FileSpreadsheet,
   "slack": MessageSquare,
   "telegram": Send,
-  "zapier": Zap,
-  "make": Boxes,
-  "n8n": Network,
   "lumi": Sparkles,
   "integrations-troubleshooting": LifeBuoy,
 

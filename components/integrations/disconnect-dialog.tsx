@@ -49,7 +49,7 @@ export function DisconnectDialog({
           </div>
           <DialogDescription className="text-xs text-zinc-400 leading-relaxed space-y-2">
             <span>
-              Disconnecting will revoke Applivo&apos;s API access with {providerName} and remove your active authorization tokens.
+              Disconnecting removes what Applivo stored to reach {providerName} and, where {providerName} allows it, revokes the access.
             </span>
           </DialogDescription>
         </DialogHeader>
@@ -59,14 +59,14 @@ export function DisconnectDialog({
             <span className="w-1.5 h-1.5 rounded-full bg-zinc-400 mt-1.5 shrink-0" />
             <span>
               <strong className="text-white">Existing data is kept: </strong>
-              Any resumes, documents, or profile project summaries you have already imported will remain safe in Applivo.
+              Everything already in Applivo stays, and so does anything Applivo added on the {providerName} side.
             </span>
           </div>
           <div className="flex items-start gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-zinc-400 mt-1.5 shrink-0" />
             <span>
               <strong className="text-white">Future sync stops: </strong>
-              Applivo will no longer be able to read or export files or schedule calendar events through this account.
+              Applivo stops reading from and sending anything to {providerName}.
             </span>
           </div>
         </div>

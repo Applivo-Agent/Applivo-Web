@@ -29,10 +29,9 @@ export function Settlements() {
         description="Payouts to your bank as reported by Razorpay"
         className="mb-0"
         toolbar={
-          <div className="flex items-center gap-2 text-[12px] text-zinc-400">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-            <span>Live sync from Razorpay</span>
-          </div>
+          <button type="button" className="app-btn disabled:opacity-50" disabled={q.isFetching} onClick={() => q.refetch()}>
+            {q.isFetching ? "Reading from Razorpay…" : "Reload from Razorpay"}
+          </button>
         }
       />
       {q.isLoading && <StateMessage kind="loading" title="Loading settlements from Razorpay…" />}

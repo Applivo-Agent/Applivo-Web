@@ -38,7 +38,8 @@ export function HelpSection() {
       <SettingCard anchor="help-docs" title="Documentation and support" description="Where to find answers or get in touch.">
         <SettingRow label="Documentation" description="Guides for every part of Applivo."><Link href="/docs" className={buttonCls}>Open docs</Link></SettingRow>
         <SettingRow label="Contact &amp; feedback" description="Report a problem or send feedback."><Link href="/contact" className={buttonCls}>Contact us</Link></SettingRow>
-        <SettingRow label="Privacy policy &amp; terms"><span className="text-[13px] text-zinc-400">Not published yet</span></SettingRow>
+        <SettingRow label="Privacy policy"><Link href="/docs/privacy-policy" className={buttonCls}>Read policy</Link></SettingRow>
+        <SettingRow label="Terms of use"><Link href="/docs/terms-of-use" className={buttonCls}>Read terms</Link></SettingRow>
       </SettingCard>
 
       <SettingCard anchor="help-trouble" title="Troubleshooting" description="The common ones, and what to check.">

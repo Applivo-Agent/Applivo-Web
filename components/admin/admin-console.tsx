@@ -1,5 +1,6 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Shield } from "lucide-react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -10,12 +11,13 @@ import { AuditLogs } from "@/components/admin/audit-logs";
 import { FeatureFlags } from "@/components/admin/feature-flags";
 import { LLMObservability } from "@/components/admin/llm-observability";
 import { DashboardTab, type ApplicationItem, type AuditLogItem } from "@/components/admin/dashboard-tab";
+import type { CompanionTelemetry, QueueStats } from "@/lib/queue-state";
 import { BotTab } from "@/components/admin/bot-tab";
 import { QueueTab } from "@/components/admin/queue-tab";
 import { ErrorsTab, type FailedJob } from "@/components/admin/errors-tab";
 import { AnalyticsTab } from "@/components/admin/analytics-tab";
 import { SettingsTab } from "@/components/admin/settings-tab";
-import { TableSkeleton } from "@/components/admin/ui/skeleton";
+import { healthQuery } from "@/components/admin/queries";
 
 export type Tab =
   | "dashboard"
@@ -38,6 +40,8 @@ interface Stats {
   active_users: number;
   total_subscriptions: number;
   active_subscriptions: number;
+  trial_users?: number;
+  paid_users?: number;
   total_revenue: number;
   revenue_this_month: number;
   total_applications: number;
@@ -56,16 +60,6 @@ interface BotStats {
   status: string;
 }
 
-interface QueueStats {
-  pending: number;
-  applying: number;
-  failed: number;
-  total_jobs: number;
-  scheduled_tasks: { id: string; name: string; next_run: string | null }[];
-  scheduler_running: boolean;
-  celery_workers: { name: string; status: string; concurrency: number; active_tasks: number; reserved_tasks: number }[];
-  celery_error?: string | null;
-}
 
 interface SystemHealth {
   overall: string;
@@ -75,115 +69,61 @@ interface SystemHealth {
 
 interface AnalyticsData {
   applications_by_day: { date: string; count: number }[];
+  submitted_by_day?: { date: string; count: number }[];
   revenue_by_day: { date: string; amount: number }[];
   users_by_day: { date: string; count: number }[];
-  mrr: number;
-  arr: number;
-  conversion_rate: number;
-  churn_rate: number;
-  total_revenue: number;
-  paying_users: number;
+}
+
+const read = <T,>(url: string, params?: Record<string, unknown>) => () => api.get<T>(url, { params }).then((r) => r.data);
+
+const FAILED_KEY = ["admin-queue-failed"];
+
+function Unavailable({ what, error, onRetry }: { what: string; error: unknown; onRetry: () => void }) {
+  return (
+    <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/20 bg-amber-500/[0.06] px-3 py-2 text-[12.5px] text-zinc-200">
+      <span>{what} could not be loaded: {getErrorMessage(error, "the request failed")}. Counts are unknown, not zero.</span>
+      <button onClick={onRetry} className="h-7 px-2.5 rounded-md border border-[var(--app-border-strong)] text-[12px] hover:bg-white/[0.04]">Retry</button>
+    </div>
+  );
 }
 
 export function AdminConsole({ tab: activeTab }: { tab: Tab }) {
   const { user } = useAuth();
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
+  const [acting, setActing] = useState(false);
+  const admin = !!user?.is_superuser;
+  const dashboard = admin && activeTab === "dashboard";
 
-  // Operational states
-  const [stats, setStats] = useState<Stats | null>(null);
-  const [botStats, setBotStats] = useState<BotStats | null>(null);
-  const [queueStats, setQueueStats] = useState<QueueStats | null>(null);
-  const [queueError, setQueueError] = useState<string | null>(null);
-  const [systemHealth, setSystemHealth] = useState<SystemHealth | null>(null);
-  const [analyticsData, setAnalyticsData] = useState<AnalyticsData | null>(null);
-  const [failedJobs, setFailedJobs] = useState<FailedJob[]>([]);
-  const [auditLogs, setAuditLogs] = useState<AuditLogItem[]>([]);
-  const [recentApplications, setRecentApplications] = useState<ApplicationItem[]>([]);
+  // One query per panel: each part of the page fills in as its own request returns, instead of the whole
+  // page waiting for the slowest one.
+  const stats = useQuery({ queryKey: ["admin-stats"], queryFn: read<Stats>("/admin/stats"), enabled: dashboard });
+  const health = useQuery({ ...healthQuery<SystemHealth>(), enabled: dashboard });
+  const bot = useQuery({ queryKey: ["admin-bot-status"], queryFn: read<BotStats>("/admin/automation/status"), enabled: dashboard || (admin && activeTab === "bot") });
+  const queue = useQuery({ queryKey: ["admin-queue-status"], queryFn: read<QueueStats>("/admin/queue/status"), enabled: admin && activeTab === "queue" });
+  const failed = useQuery({
+    queryKey: FAILED_KEY,
+    queryFn: () => api.get<{ failed_jobs?: FailedJob[] }>("/admin/queue/failed").then((r) => r.data.failed_jobs ?? []),
+    enabled: dashboard || (admin && activeTab === "errors"),
+  });
+  const analytics = useQuery({ queryKey: ["admin-analytics", 7], queryFn: read<AnalyticsData>("/admin/analytics", { days: 7 }), enabled: dashboard });
+  const companion = useQuery({ queryKey: ["admin-companion-status"], queryFn: read<CompanionTelemetry>("/admin/companion/status"), enabled: dashboard });
+  const audit = useQuery({
+    queryKey: ["admin-audit", "recent"],
+    queryFn: read<{ items: AuditLogItem[] }>("/admin/audit-logs", { page: 1, page_size: 10 }),
+    enabled: dashboard,
+  });
+  const applications = useQuery({
+    queryKey: ["admin-recent-applications"],
+    queryFn: read<{ items: ApplicationItem[] }>("/admin/applications", { page: 1, page_size: 10 }),
+    enabled: dashboard,
+  });
 
-  useEffect(() => {
-    if (!user || !user.is_superuser) return;
-    loadTabData(activeTab);
-  }, [user, activeTab]);
-
-  // Safety timeout
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      setLoading(false);
-    }, 10000);
-    return () => clearTimeout(timeout);
-  }, [activeTab]);
-
-  const loadTabData = async (tab: Tab) => {
-    setLoading(true);
-    try {
-      switch (tab) {
-        case "dashboard": {
-          const [statsRes, healthRes, botRes, queueRes, failedRes, analyticsRes, auditRes, appsRes] =
-            await Promise.all([
-              api.get("/admin/stats").catch(() => ({ data: null })),
-              api.get("/admin/health/details").catch(() => ({ data: null })),
-              api.get("/admin/automation/status").catch(() => ({ data: null })),
-              api.get("/admin/queue/status").catch(() => ({ data: null })),
-              api.get("/admin/queue/failed").catch(() => ({ data: { failed_jobs: [] } })),
-              api.get("/admin/analytics").catch(() => ({ data: null })),
-              api.get("/admin/audit-logs", { params: { page: 1, page_size: 10 } }).catch(() => ({ data: { items: [] } })),
-              api.get("/admin/applications", { params: { page: 1, page_size: 10 } }).catch(() => ({ data: { items: [] } })),
-            ]);
-
-          if (statsRes.data) setStats(statsRes.data);
-          if (healthRes.data) setSystemHealth(healthRes.data);
-          if (botRes.data) setBotStats(botRes.data);
-          if (queueRes.data) setQueueStats(queueRes.data);
-          setFailedJobs(failedRes.data?.failed_jobs || []);
-          if (analyticsRes.data) setAnalyticsData(analyticsRes.data);
-          if (auditRes.data?.items) setAuditLogs(auditRes.data.items);
-          if (appsRes.data?.items) setRecentApplications(appsRes.data.items);
-          break;
-        }
-        case "errors": {
-          const failedRes = await api.get("/admin/queue/failed").catch(() => ({ data: { failed_jobs: [] } }));
-          setFailedJobs(failedRes.data?.failed_jobs || []);
-          break;
-        }
-        case "bot": {
-          const botRes = await api.get("/admin/automation/status").catch(() => ({ data: null }));
-          if (botRes.data) setBotStats(botRes.data);
-          break;
-        }
-        case "queue": {
-          try {
-            const queueRes = await api.get("/admin/queue/status");
-            setQueueStats(queueRes.data);
-            setQueueError(null);
-          } catch (e) {
-            setQueueStats(null);                       // unknown, never a successful zero
-            setQueueError(getErrorMessage(e, "Queue service unavailable"));
-          }
-          break;
-        }
-        case "analytics": {
-          const analyticsRes = await api.get("/admin/analytics").catch(() => ({ data: null }));
-          if (analyticsRes.data) setAnalyticsData(analyticsRes.data);
-          break;
-        }
-        case "settings": {
-          const healthRes = await api.get("/admin/health/details").catch(() => ({ data: null }));
-          if (healthRes.data) setSystemHealth(healthRes.data);
-          break;
-        }
-        default:
-          break;
-      }
-    } catch (err) {
-      console.error("Failed to load tab data:", err);
-      toast.error(getErrorMessage(err, `Failed to load ${tab}`));
-    } finally {
-      setLoading(false);
-    }
+  const setFailedJobs: React.Dispatch<React.SetStateAction<FailedJob[]>> = (next) => {
+    queryClient.setQueryData<FailedJob[]>(FAILED_KEY, (current = []) => (typeof next === "function" ? next(current) : next));
   };
 
   const runSystemAction = async (action: string, reason?: string) => {
-    setLoading(true);
+    setActing(true);
     const pendingToast = action === "restart-worker" ? toast.loading("Restarting Celery worker cluster (up to 25s)…") : undefined;
     try {
       const { data } = await api.post(`/admin/system/${action}`, { reason });
@@ -192,15 +132,15 @@ export function AdminConsole({ tab: activeTab }: { tab: Tab }) {
       } else {
         toast.error(data.error || `${action} did not complete`, { id: pendingToast });
       }
-      loadTabData(activeTab);
+      void queryClient.invalidateQueries();
     } catch (err) {
       toast.error(getErrorMessage(err, "Action failed"), { id: pendingToast });
     } finally {
-      setLoading(false);
+      setActing(false);
     }
   };
 
-  if (!user?.is_superuser) {
+  if (!admin) {
     return (
       <div className="flex items-center justify-center min-h-[360px]">
         <div className="text-center">
@@ -212,43 +152,57 @@ export function AdminConsole({ tab: activeTab }: { tab: Tab }) {
     );
   }
 
+  const broken = [stats, health, bot, failed, analytics, audit, applications].filter((q) => q.isError);
+
   return (
     <div className="space-y-4">
-      {loading && activeTab === "dashboard" && !stats ? (
-        <TableSkeleton rows={6} />
-      ) : (
+      {activeTab === "dashboard" && (
         <>
-          {activeTab === "dashboard" && (
-            <DashboardTab
-              stats={stats}
-              botStats={botStats}
-              queueStats={queueStats}
-              healthDetails={systemHealth}
-              analyticsData={analyticsData}
-              failedJobs={failedJobs}
-              auditLogs={auditLogs}
-              recentApplications={recentApplications}
-              onAction={runSystemAction}
-              loading={loading}
-            />
-          )}
-          {activeTab === "ai-metrics" && <LLMObservability />}
-          {activeTab === "users" && <UsersList />}
-          {activeTab === "subscriptions" && <SubscriptionsList />}
-          {activeTab === "payments" && <PaymentsList />}
-          {activeTab === "applications" && <ApplicationsList />}
-          {activeTab === "jobs" && <JobsList />}
-          {activeTab === "bot" && <BotTab stats={botStats} />}
-          {activeTab === "queue" && <QueueTab stats={queueStats} error={queueError} onRetry={() => void loadTabData("queue")} />}
-          {activeTab === "errors" && (
-            <ErrorsTab failedJobs={failedJobs} setFailedJobs={setFailedJobs} loading={loading} />
-          )}
-          {activeTab === "analytics" && <AnalyticsTab />}
-          {activeTab === "features" && <FeatureFlags />}
-          {activeTab === "audit" && <AuditLogs />}
-          {activeTab === "settings" && <SettingsTab />}
+          {broken.length > 0 && <Unavailable what="Part of this page" error={broken[0].error} onRetry={() => broken.forEach((q) => void q.refetch())} />}
+          <DashboardTab
+            stats={stats.data ?? null}
+            botStats={bot.data ?? null}
+            healthDetails={health.data ?? null}
+            analyticsData={analytics.data ?? null}
+            companionTelemetry={companion.data ?? null}
+            failedJobs={failed.data ?? []}
+            auditLogs={audit.data?.items ?? []}
+            recentApplications={applications.data?.items ?? []}
+            pending={{
+              health: health.isLoading,
+              analytics: analytics.isLoading,
+              applications: applications.isLoading,
+              activity: audit.isLoading || failed.isLoading,
+            }}
+            onAction={runSystemAction}
+            loading={acting}
+          />
         </>
       )}
+      {activeTab === "ai-metrics" && <LLMObservability />}
+      {activeTab === "users" && <UsersList />}
+      {activeTab === "subscriptions" && <SubscriptionsList />}
+      {activeTab === "payments" && <PaymentsList />}
+      {activeTab === "applications" && <ApplicationsList />}
+      {activeTab === "jobs" && <JobsList />}
+      {activeTab === "bot" && (bot.isError ? <Unavailable what="Bot status" error={bot.error} onRetry={() => void bot.refetch()} /> : <BotTab stats={bot.data ?? null} />)}
+      {activeTab === "queue" && (
+        <QueueTab
+          stats={queue.isError ? null : queue.data ?? null}                       // unknown, never a successful zero
+          error={queue.isError ? getErrorMessage(queue.error, "Queue service unavailable") : null}
+          onRetry={() => void queue.refetch()}
+        />
+      )}
+      {activeTab === "errors" &&
+        (failed.isError ? (
+          <Unavailable what="The failure list" error={failed.error} onRetry={() => void failed.refetch()} />
+        ) : (
+          <ErrorsTab failedJobs={failed.data ?? []} setFailedJobs={setFailedJobs} loading={failed.isLoading} />
+        ))}
+      {activeTab === "analytics" && <AnalyticsTab />}
+      {activeTab === "features" && <FeatureFlags />}
+      {activeTab === "audit" && <AuditLogs />}
+      {activeTab === "settings" && <SettingsTab />}
     </div>
   );
 }

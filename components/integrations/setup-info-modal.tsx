@@ -91,6 +91,15 @@ export function SetupInfoModal({
                   <div>GITHUB_CLIENT_SECRET=&quot;your-github-client-secret&quot;</div>
                 </div>
               </div>
+            ) : integration.requires_config?.length ? (
+              <div className="rounded-lg bg-zinc-900 border border-zinc-800 p-3 text-[11px] text-zinc-300 space-y-2 leading-relaxed">
+                <p>{integration.setup_notes}</p>
+                <div className="p-2 rounded bg-black/60 font-mono text-[10px] text-zinc-300 space-y-1">
+                  {integration.requires_config.map((name) => (
+                    <div key={name}>{name}=</div>
+                  ))}
+                </div>
+              </div>
             ) : (
               <div className="rounded-lg bg-zinc-900 border border-zinc-800 p-3 text-[11px] text-zinc-400 leading-relaxed">
                 Planned integration scheduled for future Applivo releases.

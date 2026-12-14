@@ -67,7 +67,7 @@ export const authApi = {
   // Login
   loginInitiate: (data: { email: string; password: string }) =>
     api.post("/auth/login/initiate", data),
-  loginVerify: (data: { email: string; otp: string; purpose: "login" }) =>
+  loginVerify: (data: { email: string; otp: string; purpose: "login"; area?: "user" | "admin" }) =>
     api.post("/auth/login/verify", data),
 
   // Shared
@@ -483,6 +483,8 @@ export interface ContactPayload {
 export const contactApi = {
   submit: (data: ContactPayload) =>
     api.post<{ ok: boolean; message: string; id: string }>("/contact", data),
+  uninstall: (data: { reason: string; details: string; rating?: number; version?: string; website?: string }) =>
+    api.post<{ ok: boolean }>("/contact/uninstall", data),
 };
 
 // ─── Productivity Integrations ─────────────────────────────────────────────
@@ -507,7 +509,6 @@ export interface IntegrationItem {
   is_oauth?: boolean;
   is_browser_platform?: boolean;
   is_external_portal?: boolean;
-  is_webhook?: boolean;
   is_telegram_bot?: boolean;
   setup_notes?: string;
   requires_config?: string[];
@@ -518,6 +519,20 @@ export interface IntegrationsSummary {
   attention_count: number;
   connected_providers: string[];
   needs_attention_providers: string[];
+}
+
+export interface NotionMappingView {
+  database_title: string | null;
+  fields: { key: string; label: string; kind: string; default: string; required: boolean; compatible: string[] }[];
+  columns: { name: string; type: string }[];
+  mapping: Record<string, string>;
+  last_sync_error: string | null;
+}
+
+export interface CalendlyPendingMatch {
+  external_id: string;
+  label?: string | null;
+  start_time?: string | null;
 }
 
 export const integrationsApi = {
@@ -549,11 +564,14 @@ export const integrationsApi = {
 
   // Notion
   notionListDatabases: () =>
-    api.get<{ databases: Array<Record<string, unknown>> }>("/integrations/notion/databases"),
+    api.get<{ databases: Array<Record<string, unknown>>; selected_database_id?: string | null }>("/integrations/notion/databases"),
+  notionGetMapping: () => api.get<NotionMappingView>("/integrations/notion/mapping"),
+  notionSaveMapping: (mapping: Record<string, string>) =>
+    api.put<{ success: boolean; mapping: Record<string, string> }>("/integrations/notion/mapping", { mapping }),
   notionSelectDatabase: (data: { database_id: string; database_title: string }) =>
     api.post<{ success: boolean; database_id: string; database_title: string }>("/integrations/notion/select-database", data),
   notionSync: (data?: { database_id?: string; limit?: number }) =>
-    api.post<{ success: boolean; synced: number; errors: number; database_id: string }>("/integrations/notion/sync", data || {}),
+    api.post<{ success: boolean; synced: number; errors: number; error?: string | null; database_id: string }>("/integrations/notion/sync", data || {}),
 
   // Telegram
   telegramGenerateLinkCode: () =>
@@ -566,75 +584,19 @@ export const integrationsApi = {
   telegramStatus: () =>
     api.get<{ configured: boolean; linked: boolean; blocked: boolean; username: string | null }>("/integrations/telegram/status"),
   telegramUnlink: () => api.delete<{ success: boolean; message: string }>("/integrations/telegram/unlink"),
+  getTelegramPrefs: () => api.get<{ prefs: Record<string, boolean> }>("/integrations/telegram/prefs"),
+  updateTelegramPrefs: (notification_prefs: Record<string, boolean>) =>
+    api.patch<{ success: boolean; prefs: Record<string, boolean> }>("/integrations/telegram/prefs", { notification_prefs }),
 
   // Calendly
   calendlyEventTypes: () => api.get<{ event_types: Array<Record<string, unknown>> }>("/integrations/calendly/event-types"),
   calendlyEvents: () => api.get<{ events: Array<Record<string, unknown>> }>("/integrations/calendly/events"),
-
-  // Webhooks (Zapier/Make/n8n)
-  listWebhookEndpoints: () =>
-    api.get<{
-      endpoints: Array<{
-        id: string;
-        provider: string;
-        label?: string | null;
-        subscribed_events: string[];
-        enabled: boolean;
-        created_at?: string | null;
-        updated_at?: string | null;
-      }>;
-    }>("/integrations/webhook-endpoints"),
-  createWebhookEndpoint: (data: { url: string; events: string[]; label?: string | null }) =>
-    api.post<{
-      success: boolean;
-      endpoint: {
-        id: string;
-        provider: string;
-        label?: string | null;
-        subscribed_events: string[];
-        enabled: boolean;
-      };
-    }>("/integrations/webhook-endpoints", data),
-  createProviderWebhookEndpoint: (provider: string, data: { url: string; events: string[]; label?: string | null }) =>
-    api.post<{
-      success: boolean;
-      endpoint: {
-        id: string;
-        provider: string;
-        label?: string | null;
-        subscribed_events: string[];
-        enabled: boolean;
-      };
-    }>(`/integrations/${provider}/webhook-endpoints`, data),
-  updateWebhookEndpoint: (endpointId: string, data: { events?: string[]; enabled?: boolean; label?: string | null }) =>
-    api.patch<{
-      success: boolean;
-      endpoint: {
-        id: string;
-        subscribed_events: string[];
-        enabled: boolean;
-        label?: string | null;
-      };
-    }>(`/integrations/webhook-endpoints/${endpointId}`, data),
-  deleteWebhookEndpoint: (endpointId: string) =>
-    api.delete<{ success: boolean; message: string }>(`/integrations/webhook-endpoints/${endpointId}`),
-  testWebhookEndpoint: (endpointId: string) =>
-    api.post<{ success: boolean; message: string }>(`/integrations/webhook-endpoints/${endpointId}/test`),
-  getWebhookDeliveries: (endpointId: string) =>
-    api.get<{
-      deliveries: Array<{
-        id: string;
-        event_type: string;
-        status: string;
-        attempt_count: number;
-        http_status?: number | null;
-        response_body_excerpt?: string | null;
-        error_message?: string | null;
-        created_at?: string | null;
-        delivered_at?: string | null;
-      }>;
-    }>(`/integrations/webhook-endpoints/${endpointId}/deliveries`),
-  getSupportedWebhookEvents: () => api.get<{ events: string[] }>("/integrations/webhook-endpoints/supported-events"),
+  calendlySync: () => api.post<{ success: boolean; created: number; pending: number; cancelled: number }>("/integrations/calendly/sync"),
+  calendlyPending: () =>
+    api.get<{ pending: CalendlyPendingMatch[]; applications: { id: string; title?: string | null; company?: string | null }[] }>("/integrations/calendly/pending-matches"),
+  calendlyAssign: (externalId: string, application_id: string) =>
+    api.post(`/integrations/calendly/pending-matches/${encodeURIComponent(externalId)}/assign`, { application_id }),
+  calendlyDismiss: (externalId: string) => api.post(`/integrations/calendly/pending-matches/${encodeURIComponent(externalId)}/dismiss`),
 };
 
 

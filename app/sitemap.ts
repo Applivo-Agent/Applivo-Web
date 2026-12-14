@@ -13,6 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/pricing/`, lastModified: DEFAULT_LAST_MODIFIED, changeFrequency: "weekly", priority: 0.9 },
     { url: `${SITE_URL}/integrations/`, lastModified: DEFAULT_LAST_MODIFIED, changeFrequency: "weekly", priority: 0.85 },
     { url: `${SITE_URL}/blog/`, lastModified: DEFAULT_LAST_MODIFIED, changeFrequency: "weekly", priority: 0.85 },
+    { url: `${SITE_URL}/gallery/`, lastModified: DEFAULT_LAST_MODIFIED, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/docs/`, lastModified: DEFAULT_LAST_MODIFIED, changeFrequency: "weekly", priority: 0.9 },
     { url: `${SITE_URL}/contact/`, lastModified: DEFAULT_LAST_MODIFIED, changeFrequency: "monthly", priority: 0.6 },
   ];

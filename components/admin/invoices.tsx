@@ -9,6 +9,7 @@ import { cn, getErrorMessage } from "@/lib/utils";
 import { Card, CardHeader } from "./ui/card";
 import { StatusChip } from "./ui/status-chip";
 import { CopyId } from "./ui/copy-id";
+import { SearchInput } from "./ui/search-input";
 
 interface Row {
   payment_id: string;
@@ -37,7 +38,6 @@ const titleCase = (v: string) => v.replace(/_/g, " ").toLowerCase().replace(/^\w
 export function Invoices() {
   const qc = useQueryClient();
   const [page, setPage] = useState(1);
-  const [search, setSearch] = useState("");
   const [applied, setApplied] = useState("");
   const [status, setStatus] = useState("");
 
@@ -98,21 +98,15 @@ export function Invoices() {
 
       {/* Filter toolbar */}
       <div className="flex flex-wrap items-center gap-2">
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            setApplied(search);
+        <SearchInput
+          value={applied}
+          onSearch={(v) => {
+            setApplied(v);
             setPage(1);
           }}
+          placeholder="Search email, payment ID, order ID…"
           className="flex-1 min-w-[220px] max-w-sm"
-        >
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search email, payment ID, order ID…"
-            className="w-full h-7 px-2.5 rounded-lg bg-white/[0.03] border border-white/10 text-[12px] text-white placeholder:text-zinc-500 outline-none focus:border-white/20 transition-colors"
-          />
-        </form>
+        />
 
         <select
           value={status}

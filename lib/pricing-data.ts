@@ -38,6 +38,7 @@ export const PRICING_PLANS: PricingPlan[] = [
     notIncluded: [
       "Priority queue processing",
       "AI cover letter & interview prep",
+      "Recruiter messages inbox",
     ],
   },
   {
@@ -59,6 +60,7 @@ export const PRICING_PLANS: PricingPlan[] = [
       "AI cover letter generator",
       "Interview prep & round tracking",
       "Email monitoring & follow-ups",
+      "Recruiter messages inbox",
     ],
     notIncluded: [],
   },
@@ -143,6 +145,7 @@ export const COMPARISON_SECTIONS: ComparisonSection[] = [
       { label: "Telegram notification alerts", starter: false, pro: true, premium: true },
       { label: "Email inbox monitoring (IMAP)", starter: false, pro: true, premium: true },
       { label: "7-day follow-up automation", starter: false, pro: true, premium: true },
+      { label: "Recruiter messages inbox", starter: false, pro: true, premium: true },
     ],
   },
   {

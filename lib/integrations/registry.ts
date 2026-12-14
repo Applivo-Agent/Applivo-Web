@@ -449,69 +449,6 @@ export const INTEGRATION_REGISTRY: IntegrationItem[] = [
       "Support for personal and M365 enterprise accounts"
     ]
   },
-  {
-    id: "zapier",
-    name: "Zapier",
-    category: "Connected Services",
-    architectureType: "connected_service",
-    badge: "Connected Service",
-    tag: "Webhooks",
-    description: "Trigger custom automations across 5,000+ apps when interview status updates or applications are sent.",
-    summary: "Send real-time webhooks to Zapier to log application events into Notion, Airtable, Slack, or Google Sheets.",
-    logo: "/logos/zapier.svg",
-    logoAlt: "Zapier Logo",
-    featured: false,
-    status: "Available",
-    docSlug: "zapier",
-    capabilities: [
-      "Real-time event webhooks for status updates and interview bookings",
-      "Zero-code sync to Notion, Airtable, Slack, and Discord",
-      "Encrypted webhook secret signing for authentic payloads",
-      "Custom payload filtering across 8 lifecycle events"
-    ]
-  },
-  {
-    id: "make",
-    name: "Make",
-    category: "Connected Services",
-    architectureType: "connected_service",
-    badge: "Connected Service",
-    tag: "Webhooks",
-    description: "Automate sophisticated visual scenarios in Make from Applivo application events.",
-    summary: "Connect Applivo webhooks to Make scenarios to power custom multi-step candidate workflows.",
-    logo: "/logos/make.svg",
-    logoAlt: "Make Logo",
-    featured: false,
-    status: "Available",
-    docSlug: "make",
-    capabilities: [
-      "Outbound webhook delivery on configurable events",
-      "HMAC-SHA256 signed payloads with SSRF IP protection",
-      "Delivery history log with HTTP status codes and latency",
-      "Branching visual scenario automation in Make"
-    ]
-  },
-  {
-    id: "n8n",
-    name: "n8n",
-    category: "Connected Services",
-    architectureType: "connected_service",
-    badge: "Connected Service",
-    tag: "Webhooks",
-    description: "Send Applivo events to your self-hosted or cloud n8n workflows via secure outbound webhooks.",
-    summary: "Privacy-focused workflow automation connecting Applivo events directly to your n8n pipelines.",
-    logo: "/logos/n8n.svg",
-    logoAlt: "n8n Logo",
-    featured: false,
-    status: "Available",
-    docSlug: "n8n",
-    capabilities: [
-      "Outbound webhook on configurable events",
-      "HMAC-SHA256 signed payloads with cryptographic verification",
-      "Delivery history and bounded retry engine",
-      "Direct integration with self-hosted n8n nodes"
-    ]
-  },
 
   // ─── 5. BUILT-IN SYSTEM CAPABILITIES ───
   {

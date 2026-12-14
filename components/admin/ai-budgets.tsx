@@ -9,6 +9,8 @@ import { cn, getErrorMessage } from "@/lib/utils";
 import { Card, CardHeader } from "./ui/card";
 import { CopyId } from "./ui/copy-id";
 import { formatAdaptiveUsd } from "./ui/chart-theme";
+import { budgetsQuery } from "./queries";
+import { UserPicker } from "./ui/user-picker";
 
 interface Budgets {
   day: string;
@@ -20,7 +22,7 @@ interface Budgets {
   unpriced_attempts: number;
   top_users: { user_id: string; email: string | null; spent_usd: number; calls: number; cap_usd: number; cap_source: string }[];
   reservations: { id: string; user_id: string; amount_usd: number; purpose: string | null; age_seconds: number; stale: boolean }[];
-  overrides: { scope: string; scope_id: string | null; daily_usd: number; reason: string | null; updated_at: string | null }[];
+  overrides: { scope: string; scope_id: string | null; email?: string | null; daily_usd: number; reason: string | null; updated_at: string | null }[];
   enforcement_note: string;
 }
 
@@ -29,8 +31,7 @@ const hm = (s: number) => `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60
 export function AiBudgets() {
   const qc = useQueryClient();
   const q = useQuery({
-    queryKey: ["admin-ai-budgets"],
-    queryFn: () => api.get<Budgets>("/admin/ai/budgets").then((r) => r.data),
+    ...budgetsQuery<Budgets>(),
     refetchInterval: 30_000,
   });
 
@@ -128,6 +129,11 @@ export function AiBudgets() {
   }
 
   const d = q.data;
+  /** Cap editor for any user, not only the ones who spent today. */
+  const openUser = (userId: string, label: string) => {
+    const own = d.overrides.find((o) => o.scope === "user" && o.scope_id === userId);
+    openEditor("user", label, own?.daily_usd ?? d.user_default.cap_usd, userId);
+  };
   const globalPct =
     d.global.cap_usd > 0
       ? Math.min(100, Math.round(((d.global.spent_usd + d.global.held_usd) / d.global.cap_usd) * 100))
@@ -282,7 +288,14 @@ export function AiBudgets() {
       <Card>
         <CardHeader
           title="Top User Spenders (Today)"
-          description="Highest consumption accounts for the current UTC cycle"
+          description="Highest consumption accounts for the current UTC cycle. Search to set a cap for anyone else."
+          action={
+            <UserPicker
+              className="w-56 sm:w-72"
+              placeholder="Set a cap for any user…"
+              onPick={(u) => openUser(u.id, u.email)}
+            />
+          }
         />
 
         <div className="overflow-x-auto mt-1">
@@ -417,10 +430,15 @@ export function AiBudgets() {
                   d.overrides.map((ov, idx) => (
                     <tr key={idx} className="h-9 hover:bg-white/[0.02] transition-colors">
                       <td className="py-1 px-3.5 first:pl-0 font-medium text-white capitalize text-[13px]">
-                        {ov.scope}
-                        {ov.scope_id && (
-                          <span className="text-zinc-500 font-mono text-[10.5px] block">
-                            ID: {ov.scope_id.slice(0, 10)}...
+                        {ov.scope.replace("_", " ")}
+                        {ov.scope === "user" && ov.scope_id && (
+                          <span className="block normal-case">
+                            <button type="button" onClick={() => openUser(ov.scope_id!, ov.email || ov.scope_id!)} className="text-[11.5px] font-normal text-zinc-400 hover:text-white underline underline-offset-2" title="Change this cap">
+                              {ov.email || `${ov.scope_id.slice(0, 10)}…`}
+                            </button>
+                            <button type="button" onClick={() => openEditor("user", ov.email || ov.scope_id!, ov.daily_usd, ov.scope_id!, true)} className="ml-2 text-[11px] font-normal text-rose-300 hover:text-rose-200">
+                              Clear
+                            </button>
                           </span>
                         )}
                       </td>

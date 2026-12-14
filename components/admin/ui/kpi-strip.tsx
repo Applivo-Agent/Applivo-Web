@@ -22,21 +22,23 @@ export function MiniSparkline({ data, color = "#94a3b8" }: { data?: number[]; co
   const width = 64;
   const height = 24;
 
-  const hasVariance = data && data.length >= 2 && Math.max(...data) > Math.min(...data);
-
-  if (!data || data.length < 2 || !hasVariance) {
-    // Sleek telemetry heartbeat / baseline pulse matching high-end monitoring dashboards
-    const d = `M 0,${height - 12} L 46,${height - 12} Q 52,${height - 12} 55,${height - 18} L 60,6 L 65,${height - 6} L 70,${height - 12} L ${width},${height - 12}`;
-    return (
-      <svg width={width} height={height} className="overflow-visible shrink-0 opacity-80" aria-hidden>
-        <path d={d} fill="none" stroke={color} strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    );
+  if (!data || data.length < 2) {
+    return null;
   }
 
   const min = Math.min(...data);
   const max = Math.max(...data);
-  const range = max - min || 1;
+  if (max === min) {
+    // Genuine flat series (including all-zero windows) — render a flat baseline, never a fabricated waveform.
+    const y = (height / 2).toFixed(1);
+    return (
+      <svg width={width} height={height} className="overflow-visible shrink-0 opacity-60" aria-hidden>
+        <line x1={0} y1={y} x2={width} y2={y} stroke={color} strokeWidth="1.1" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
+  const range = max - min;
   const pts = data.map((val, idx) => [
     (idx / (data.length - 1)) * width,
     height - 6 - ((val - min) / range) * (height - 12),
@@ -112,17 +114,19 @@ export function KpiStrip({
                   {item.value}
                 </div>
               </div>
-              <div className="shrink-0 pl-1">
-                <MiniSparkline
-                  data={item.sparkline}
-                  color={
-                    item.tone === "bad" ? "#f87171" :
-                    item.tone === "warn" ? "#fbbf24" :
-                    item.tone === "good" ? "#34d399" :
-                    "#94a3b8"
-                  }
-                />
-              </div>
+              {item.sparkline && item.sparkline.length >= 2 && (
+                <div className="shrink-0 pl-1">
+                  <MiniSparkline
+                    data={item.sparkline}
+                    color={
+                      item.tone === "bad" ? "#f87171" :
+                      item.tone === "warn" ? "#fbbf24" :
+                      item.tone === "good" ? "#34d399" :
+                      "#94a3b8"
+                    }
+                  />
+                </div>
+              )}
             </div>
 
             <div className="mt-1.5 text-[10.5px] text-zinc-500 leading-tight truncate flex items-center gap-1.5">

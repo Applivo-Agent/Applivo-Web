@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
-import { Search, Copy } from "lucide-react";
+import { Copy } from "lucide-react";
 import { toast } from "sonner";
 import { ChartPanel, TimeBars, TimeLines, BarList, KIT } from "../ui/chart-kit";
 import { api } from "@/lib/api";
@@ -14,6 +14,7 @@ import { FilterBar } from "./filters";
 import {
   apiParams, useFilters, fmtUsd, fmtInt, fmtMs, selectCls, logsHref, tickFor, labelFor, densify, isMultiDay, type Filters,
 } from "./shared";
+import { SearchInput } from "../ui/search-input";
 
 type Outcome = "clean" | "retried" | "fallback" | "failed";
 interface TraceRow {
@@ -170,7 +171,6 @@ export function Traces({ initialTraceId }: { initialTraceId?: string }) {
   const [quick, setQuick] = useState<(typeof QUICK)[number]["id"]>("all");
   const [sort, setSort] = useState<"time" | "duration" | "cost" | "spans">("time");
   const [order, setOrder] = useState<"asc" | "desc">("desc");
-  const [search, setSearch] = useState("");
   const [applied, setApplied] = useState("");
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<string | null>(initialTraceId ?? null);
@@ -273,10 +273,7 @@ export function Traces({ initialTraceId }: { initialTraceId?: string }) {
           {QUICK.map((c) => (
             <button key={c.id} onClick={() => setQuick(c.id)} className={cn("h-7 px-2.5 rounded-lg text-[12px] border", quick === c.id ? "bg-zinc-700 border-zinc-600 text-white" : "border-[var(--app-border)] text-zinc-400 hover:text-zinc-200")}>{c.label}</button>
           ))}
-          <form className="ml-auto relative" onSubmit={(e) => { e.preventDefault(); setApplied(search.trim()); }}>
-            <Search className="h-3 w-3 absolute left-2 top-2 text-zinc-500" />
-            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Trace ID or user email" className={cn(selectCls, "pl-6 w-[220px] max-w-none")} />
-          </form>
+          <SearchInput value={applied} onSearch={setApplied} placeholder="Trace ID or user email" className="ml-auto w-[240px]" />
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-[12px]">

@@ -12,24 +12,6 @@ export interface IntegrationGuide {
   privacy: string[];
 }
 
-const WEBHOOK = (tool: string, where: string): IntegrationGuide => ({
-  uses: [
-    `Start a ${tool} workflow when Applivo finds a new job match`,
-    `React to application updates, such as Applied, Interview or Rejected`,
-    `Push interview events into the other tools you run through ${tool}`,
-  ],
-  steps: [
-    `In ${tool}, create a workflow that starts with ${where} and copy its URL`,
-    "Choose Configure here and paste the URL",
-    "Pick which Applivo events should be sent, then save",
-  ],
-  privacy: [
-    "Every request is signed (HMAC-SHA256) so you can verify it came from Applivo",
-    "Failed deliveries are retried a limited number of times and shown in the delivery history",
-    "Pause or remove the endpoint at any time",
-  ],
-});
-
 export const INTEGRATION_GUIDES: Record<string, IntegrationGuide> = {
   google_drive: {
     uses: [
@@ -101,7 +83,7 @@ export const INTEGRATION_GUIDES: Record<string, IntegrationGuide> = {
       "Sync on demand or automatically in the background",
     ],
     steps: [
-      "Choose Set up, then connect your Notion workspace",
+      "Choose Connect and allow access to the database you want to use",
       "Pick the database Applivo should write to",
       "Map the fields and run the first sync",
     ],
@@ -117,8 +99,8 @@ export const INTEGRATION_GUIDES: Record<string, IntegrationGuide> = {
       "Get interview and follow-up reminders",
     ],
     steps: [
-      "Choose Set up and pick a Slack channel",
-      "Turn on the alerts you want",
+      "Choose Connect and pick a Slack channel",
+      "Choose Manage to turn alerts on or off",
     ],
     privacy: [
       "Applivo only posts to the channel you choose",
@@ -134,7 +116,7 @@ export const INTEGRATION_GUIDES: Record<string, IntegrationGuide> = {
     steps: [
       "Choose Connect to open the Applivo bot in Telegram",
       "Press Start in Telegram to link your account",
-      "Choose which alerts you want under Email & Telegram preferences",
+      "Choose Manage to turn alerts on or off",
     ],
     privacy: [
       "Your account is linked securely through the Applivo bot",
@@ -148,16 +130,13 @@ export const INTEGRATION_GUIDES: Record<string, IntegrationGuide> = {
       "Match unclear bookings yourself in one step",
     ],
     steps: [
-      "Choose Set up and sign in with Calendly",
+      "Choose Connect and sign in with Calendly",
       "Applivo starts tracking new bookings from then on",
     ],
     privacy: [
       "Applivo reads scheduling events, it does not book or cancel them",
     ],
   },
-  zapier: WEBHOOK("Zapier", "a Catch Hook trigger"),
-  make: WEBHOOK("Make", "a Custom Webhook module"),
-  n8n: WEBHOOK("n8n", "a Webhook node"),
   linkedin_manual: {
     uses: [
       "Check how well a LinkedIn job matches your resume",

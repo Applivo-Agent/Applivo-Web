@@ -51,9 +51,9 @@ export function BotTab({ stats }: { stats: BotStats | null }) {
     },
     {
       id: "queue_size",
-      label: "Queued / Applying",
+      label: "Companion Queue",
       value: stats.queue_size.toLocaleString(),
-      subtext: "Awaiting completion",
+      subtext: "Awaiting Chrome Companion pickup",
     },
   ];
 
@@ -84,10 +84,10 @@ export function BotTab({ stats }: { stats: BotStats | null }) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-1.5">
           <div className="p-3 rounded-md bg-[var(--app-nested)] border border-[var(--app-border-strong,rgba(255,255,255,0.08))] flex items-center justify-between">
             <div className="space-y-0.5">
-              <span className="text-[11px] font-medium text-zinc-400">Pipeline State</span>
+              <span className="text-[11px] font-medium text-zinc-400">Companion Queue State</span>
               <div className="text-[13px] font-medium text-white flex items-center gap-1.5">
-                <span className={`h-1.5 w-1.5 rounded-full ${stats.queue_size > 0 ? "bg-emerald-400 animate-pulse" : "bg-zinc-500"}`} />
-                <span>{stats.queue_size > 0 ? `${stats.queue_size} tasks in progress` : "Queue clear (Idle)"}</span>
+                <span className={`h-1.5 w-1.5 rounded-full ${stats.queue_size > 0 ? "bg-amber-400" : "bg-emerald-400"}`} />
+                <span>{stats.queue_size > 0 ? `${stats.queue_size} awaiting Chrome Companion` : "Companion queue clear"}</span>
               </div>
             </div>
             <Link

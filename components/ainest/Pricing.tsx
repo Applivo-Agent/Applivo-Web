@@ -79,17 +79,23 @@ export function PlanCard({ plan, isLoggedIn }: { plan: PricingPlan; isLoggedIn: 
             )}
           </div>
           <div className="absolute bottom-3.5 left-3.5 flex items-baseline gap-1.5">
+            {plan.hasTrial && (
+              <s className="relative mr-0.5 text-[19px] font-medium leading-none tracking-tight text-[#71717a] no-underline">
+                <span className="sr-only">Usually </span>₹{plan.monthlyPrice}
+                <span aria-hidden className="absolute -left-[3px] -right-[3px] top-1/2 h-[1.5px] -rotate-[10deg] rounded-full bg-[#fafafa] [html.light_&]:bg-[#18181b]" />
+              </s>
+            )}
             <span className="text-[28px] font-semibold leading-none tracking-tight text-[#fafafa] [html.light_&]:text-[#18181b]">
-              ₹{plan.monthlyPrice}
+              ₹{plan.hasTrial ? 0 : plan.monthlyPrice}
             </span>
-            <span className="text-[13px] text-[#71717a]">/month</span>
+            <span className="text-[13px] text-[#71717a]">{plan.hasTrial ? `for ${plan.trialDays} days` : "/month"}</span>
           </div>
         </div>
 
         <div className="px-1.5 pb-1.5 pt-3.5">
           <p className="min-h-[36px] text-[12.5px] leading-[1.5] text-[#d4d4d8] [html.light_&]:text-[#3f3f46]">{plan.description}</p>
-          <p className="mt-1 text-[11px] text-[#71717a]">
-            {plan.hasTrial ? "7-day web trial · then ₹199/month for Chrome runs." : "Billed monthly · Cancel anytime"}
+          <p className="mt-1 text-[11px] leading-[18px] text-[#71717a]">
+            {plan.hasTrial ? `Then ₹${plan.monthlyPrice}/month, with Chrome runs` : "Billed monthly · Cancel anytime"}
           </p>
           <Link
             href={href}

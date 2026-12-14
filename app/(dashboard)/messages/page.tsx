@@ -45,6 +45,7 @@ function Avatar({ name, size = "md" }: { name?: string; size?: "md" | "lg" }) {
   );
 }
 import { messagesApi } from "@/lib/api";
+import { useSubscription } from "@/lib/subscription";
 import { useExtension } from "@/lib/extension";
 import { toast } from "sonner";
 
@@ -160,7 +161,7 @@ function renderMessageContent(text: string) {
   });
 }
 
-export default function MessagesPage() {
+function MessagesInbox() {
   const extension = useExtension();
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [stats, setStats] = useState<MessageStats>({
@@ -432,8 +433,8 @@ export default function MessagesPage() {
             <p className="font-medium text-[var(--app-text)]">How syncing works</p>
             <p className="mt-1">
               Sync reads your Internshala inbox in your own browser and saves those conversations (recruiter names and
-              message text) to your Applivo account. It only runs when you press Sync with the Internshala chat page open
-              and the extension connected. Disconnecting the extension stops it.{" "}
+              message text) to your Applivo account. The first sync runs when you press Sync messages; after that, it also
+              updates while you have the Internshala chat page open. Disconnecting the extension stops it.{" "}
               <a href="/docs/privacy-policy" className="font-medium text-[var(--app-text)] underline underline-offset-2">
                 Privacy policy
               </a>
@@ -763,6 +764,27 @@ export default function MessagesPage() {
             </div>
           )}
         </section>
+      </div>
+    </div>
+  );
+}
+
+/* Messages is part of Pro. The server refuses Starter as well; this only says so instead of showing an error. */
+export default function MessagesPage() {
+  const { isPro, isLoading } = useSubscription();
+  if (isLoading) return null;
+  if (isPro) return <MessagesInbox />;
+  return (
+    <div className="dash-page w-full min-w-0">
+      <div className="mx-auto flex max-w-md flex-col items-center gap-3 rounded-xl border border-[var(--app-border)] bg-[var(--app-card)] px-6 py-10 text-center">
+        <Mail className="h-6 w-6 text-[var(--app-text-dim)]" />
+        <h1 className="text-[18px] font-semibold tracking-tight text-[var(--app-text)]">Messages is a Pro feature</h1>
+        <p className="text-[13px] leading-relaxed text-[var(--app-text-dim)]">
+          Upgrade to Pro to sync recruiter conversations and read them in one inbox.
+        </p>
+        <a href="/subscription" className="mt-2 inline-flex h-9 items-center rounded-lg border border-[var(--app-border-strong)] px-4 text-[13px] font-semibold text-[var(--app-text)] no-underline hover:bg-[var(--app-inset)]">
+          See plans
+        </a>
       </div>
     </div>
   );

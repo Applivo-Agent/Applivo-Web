@@ -35,13 +35,13 @@ const navGroups = [
       { href: "/resumes", icon: FileText, label: "Resumes" },
       { href: "/analytics", icon: BarChart2, label: "Analytics" },
       { href: "/chat", icon: MessageSquare, BotMessageSquare, label: "AI Chat" },
-      { href: "/messages", icon: Mail, label: "Messages" },
     ],
   },
   {
     label: "Pro Features",
     pro: true,
     items: [
+      { href: "/messages", icon: Mail, label: "Messages", plan: "pro" },
       { href: "/cover-letters", icon: BookOpen, label: "Cover Letters", plan: "pro" },
       { href: "/interviews", icon: Star, label: "Interviews", plan: "pro" },
       { href: "/skill-gaps", icon: Target, label: "Skill Gaps", plan: "pro" },

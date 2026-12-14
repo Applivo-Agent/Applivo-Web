@@ -3,17 +3,17 @@ import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useIsFetching, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ChevronDown, LogOut, Menu, Search, X, Bell,
   RefreshCw, PanelLeft, AlertTriangle, ExternalLink,
   CheckCircle2, Clock, AlertCircle
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
-import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { ADMIN_NAV, isActive } from "./admin-nav";
 import { CommandPalette } from "./command-palette";
+import { budgetsQuery, creditsQuery, duplicatesQuery, healthQuery } from "./queries";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { settingsV2Api } from "@/lib/api";
 import { useAccountThemeSync } from "@/lib/theme-client";
@@ -38,14 +38,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [railMode, setRailMode] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>(() => ({
-    "Billing & Payments": true,
-    "Operations": true,
-    "Platform": true,
-  }));
-  const [lastRefreshed, setLastRefreshed] = useState<Date>(new Date());
-  const [refreshMinutesAgo, setRefreshMinutesAgo] = useState(0);
-
+  // Every group starts open; a click on its heading folds it.
+  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
   // Keyboard shortcut for Cmd/Ctrl+K
   // Same graphite palette as the user app (see AppShell), so admin surfaces, cards and portalled menus match it.
   useEffect(() => {
@@ -64,20 +58,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // Update "Refreshed N min ago" counter
-  useEffect(() => {
-    const timer = setInterval(() => {
-      const diff = Math.floor((Date.now() - lastRefreshed.getTime()) / 60000);
-      setRefreshMinutesAgo(diff);
-    }, 30000);
-    return () => clearInterval(timer);
-  }, [lastRefreshed]);
-
-  const handleManualRefresh = async () => {
-    setLastRefreshed(new Date());
-    setRefreshMinutesAgo(0);
-    await queryClient.invalidateQueries();
-  };
+  const fetching = useIsFetching() > 0;
+  // Time of the newest answer on screen. Read while rendering: useIsFetching re-renders when a request settles.
+  const updatedAt = Math.max(0, ...queryClient.getQueryCache().findAll({ type: "active" }).map((q) => q.state.dataUpdatedAt));
+  const handleManualRefresh = () => queryClient.invalidateQueries();
 
 interface HealthComponentProbe {
   name: string;
@@ -101,31 +85,11 @@ interface CreditsOverviewData {
   credits?: { remaining?: number | null };
 }
 
-  // Queries for warning notifications
-  const healthQ = useQuery({
-    queryKey: ["admin-health-overview"],
-    queryFn: () => api.get<HealthOverviewData>("/admin/health/details").then((r) => r.data).catch(() => null),
-    staleTime: 60_000,
-    refetchInterval: 60_000,
-  });
-
-  const dupesQ = useQuery({
-    queryKey: ["admin-sub-duplicates-overview"],
-    queryFn: () => api.get<DupesOverviewData>("/admin/subscriptions/duplicates", { params: { check_provider: false } }).then((r) => r.data).catch(() => null),
-    staleTime: 60_000,
-  });
-
-  const budgetsQ = useQuery({
-    queryKey: ["admin-ai-budgets-overview"],
-    queryFn: () => api.get<BudgetsOverviewData>("/admin/ai/budgets").then((r) => r.data).catch(() => null),
-    staleTime: 60_000,
-  });
-
-  const creditsQ = useQuery({
-    queryKey: ["admin-openrouter-credits-overview"],
-    queryFn: () => api.get<CreditsOverviewData>("/admin/ai/providers/openrouter/credits").then((r) => r.data).catch(() => null),
-    staleTime: 60_000,
-  });
+  // Queries for warning notifications (shared keys: see queries.ts)
+  const healthQ = useQuery({ ...healthQuery<HealthOverviewData>(), refetchInterval: 60_000 });
+  const dupesQ = useQuery({ ...duplicatesQuery<DupesOverviewData>(false), staleTime: 60_000 });
+  const budgetsQ = useQuery({ ...budgetsQuery<BudgetsOverviewData>(), staleTime: 60_000 });
+  const creditsQ = useQuery(creditsQuery<CreditsOverviewData>());
 
   // Calculate warnings
   const warnings: WarningItem[] = useMemo(() => {
@@ -434,11 +398,11 @@ interface CreditsOverviewData {
               </kbd>
             </button>
 
-            {/* Refreshed info + manual refresh */}
-            <div className="hidden lg:flex items-center gap-1.5 text-[12px] text-zinc-500">
-              <Clock className="h-3.5 w-3.5 text-zinc-600" />
-              <span>
-                {refreshMinutesAgo === 0 ? "Refreshed just now" : `Refreshed ${refreshMinutesAgo}m ago`}
+            {/* Data freshness + manual refresh */}
+            <div className="flex items-center gap-1.5 text-[12px] text-zinc-500">
+              <span className="hidden lg:flex items-center gap-1.5 tabular-nums">
+                <Clock className="h-3.5 w-3.5 text-zinc-600" />
+                {fetching ? "Updating…" : updatedAt ? `Updated ${new Date(updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : ""}
               </span>
               <button
                 onClick={handleManualRefresh}
@@ -446,7 +410,7 @@ interface CreditsOverviewData {
                 title="Refresh all data"
                 aria-label="Refresh data"
               >
-                <RefreshCw className="h-3.5 w-3.5" />
+                <RefreshCw className={cn("h-3.5 w-3.5", fetching && "animate-spin")} />
               </button>
             </div>
 

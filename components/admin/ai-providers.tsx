@@ -9,6 +9,7 @@ import { Card, CardHeader } from "./ui/card";
 import { StatusChip } from "./ui/status-chip";
 import { formatAdaptiveUsd } from "./ui/chart-theme";
 import { ProviderAnalytics } from "./ai/providers-analytics";
+import { creditsQuery } from "./queries";
 
 interface Provider {
   name: string;
@@ -78,11 +79,7 @@ export function AiProviders() {
     queryFn: () => api.get<Providers>("/admin/ai/providers", { params: { days: 7 } }).then((r) => r.data),
   });
 
-  const c = useQuery({
-    queryKey: ["admin-openrouter-credits"],
-    queryFn: () => api.get<Credits>("/admin/ai/providers/openrouter/credits").then((r) => r.data),
-    staleTime: 60_000,
-  });
+  const c = useQuery(creditsQuery<Credits>());
 
   const r = useQuery({
     queryKey: ["admin-cost-recon"],

@@ -13,6 +13,7 @@ import { StatusChip } from "./ui/status-chip";
 import { CopyId } from "./ui/copy-id";
 import { Drawer, DrawerStatTile } from "./ui/drawer";
 import { Timeline, type TimelineItem } from "./ui/timeline";
+import { SearchInput } from "./ui/search-input";
 
 interface Entry {
   id: string;
@@ -40,8 +41,7 @@ interface Page {
 export function AuditLogs() {
   const [days, setDays] = useState(30);
   const [page, setPage] = useState(1);
-  const [text, setText] = useState({ search: "", actor: "", action: "" });
-  const [applied, setApplied] = useState(text);
+  const [applied, setApplied] = useState({ search: "", actor: "", action: "" });
   const [result, setResult] = useState("");
   const [viewMode, setViewMode] = useState<"table" | "timeline">("table");
   const [selectedEntry, setSelectedEntry] = useState<Entry | null>(null);
@@ -76,6 +76,10 @@ export function AuditLogs() {
   };
 
   const pages = q.data ? Math.max(1, Math.ceil(q.data.total / q.data.page_size)) : 1;
+  const searchBy = (key: "search" | "actor" | "action") => (value: string) => {
+    setApplied((a) => ({ ...a, [key]: value }));
+    setPage(1);
+  };
 
   // Build timeline items from entries
   const timelineItems: TimelineItem[] = (q.data?.items || []).map((e) => ({
@@ -153,34 +157,10 @@ export function AuditLogs() {
       </div>
 
       {/* Filter toolbar */}
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          setApplied(text);
-          setPage(1);
-        }}
-        className="flex flex-wrap items-center gap-2"
-      >
-        <input
-          value={text.search}
-          onChange={(e) => setText({ ...text, search: e.target.value })}
-          placeholder="Search action, email, resource ID…"
-          className="flex-1 min-w-[180px] max-w-xs h-8 px-2.5 rounded-md bg-[var(--app-card)] border border-[var(--app-border-strong)] text-[13px] text-white placeholder:text-zinc-500 outline-none focus:border-white/20"
-        />
-
-        <input
-          value={text.actor}
-          onChange={(e) => setText({ ...text, actor: e.target.value })}
-          placeholder="Operator email"
-          className="w-36 h-8 px-2.5 rounded-md bg-[var(--app-card)] border border-[var(--app-border-strong)] text-[13px] text-white placeholder:text-zinc-500 outline-none focus:border-white/20"
-        />
-
-        <input
-          value={text.action}
-          onChange={(e) => setText({ ...text, action: e.target.value })}
-          placeholder="Action type (e.g. refund)"
-          className="w-36 h-8 px-2.5 rounded-md bg-[var(--app-card)] border border-[var(--app-border-strong)] text-[13px] text-white placeholder:text-zinc-500 outline-none focus:border-white/20"
-        />
+      <div className="flex flex-wrap items-center gap-2">
+        <SearchInput value={applied.search} onSearch={searchBy("search")} placeholder="Search action, email, resource ID…" className="flex-1 min-w-[220px] max-w-xs" />
+        <SearchInput value={applied.actor} onSearch={searchBy("actor")} placeholder="Operator email" icon={false} className="w-44" />
+        <SearchInput value={applied.action} onSearch={searchBy("action")} placeholder="Action type (e.g. refund)" icon={false} className="w-48" />
 
         <select
           value={days}
@@ -209,14 +189,7 @@ export function AuditLogs() {
           <option value="ok">Succeeded Only</option>
           <option value="fail">Failed Only</option>
         </select>
-
-        <button
-          type="submit"
-          className="h-8 px-3 rounded-md bg-white/[0.05] hover:bg-white/[0.09] text-white text-[12px] font-medium border border-white/10 transition-colors"
-        >
-          Apply Filters
-        </button>
-      </form>
+      </div>
 
       {/* Main Content: Table or Timeline */}
       {viewMode === "table" ? (

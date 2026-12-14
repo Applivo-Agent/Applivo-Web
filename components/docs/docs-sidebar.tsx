@@ -128,9 +128,6 @@ const SIDEBAR_LABELS: Record<string, string> = {
   "notion": "Notion",
   "slack": "Slack",
   "telegram": "Telegram",
-  "zapier": "Zapier",
-  "make": "Make",
-  "n8n": "n8n",
   "lumi": "Lumi AI Assistant",
   "integrations-troubleshooting": "Troubleshooting",
 

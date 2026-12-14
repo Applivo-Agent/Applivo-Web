@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
-  Search,
+  
   ExternalLink,
   RefreshCw,
   AlertCircle,
@@ -26,6 +26,7 @@ import { PageHeader } from "../ui/page-header";
 import { Drawer } from "../ui/drawer";
 import { CopyId } from "../ui/copy-id";
 import { StatusChip } from "../ui/status-chip";
+import { SearchInput } from "../ui/search-input";
 
 export interface InvestigationItem {
   id: string;
@@ -123,7 +124,7 @@ export function LangfuseInvestigations({ initialInvestigationId }: { initialInve
             status: statusFilter !== "all" ? statusFilter : undefined,
             provider: providerFilter !== "all" ? providerFilter : undefined,
             model: modelFilter !== "all" ? modelFilter : undefined,
-            search: search.trim() ? search.trim() : undefined,
+            search: search || undefined,
           },
         })
         .then((r) => r.data),
@@ -282,19 +283,15 @@ export function LangfuseInvestigations({ initialInvestigationId }: { initialInve
       <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg border border-zinc-800/80 bg-zinc-900/40">
         <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[280px]">
           {/* Search box */}
-          <div className="relative flex-1 min-w-[220px] max-w-sm">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-zinc-400" />
-            <input
-              type="text"
-              placeholder="Search trace ID, observation ID, model..."
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-              className="w-full h-8 pl-8 pr-3 text-xs rounded-md bg-zinc-950 border border-zinc-800 text-zinc-200 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-600"
-            />
-          </div>
+          <SearchInput
+            value={search}
+            onSearch={(v) => {
+              setSearch(v);
+              setPage(1);
+            }}
+            placeholder="Search trace ID, observation ID, model..."
+            className="flex-1 min-w-[220px] max-w-sm"
+          />
 
           {/* Environment filter */}
           <select

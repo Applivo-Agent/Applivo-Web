@@ -13,7 +13,6 @@ import { GitHubSyncModal } from "@/components/integrations/github-sync-modal";
 import { CalendarEventModal } from "@/components/integrations/calendar-event-modal";
 import { SetupInfoModal } from "@/components/integrations/setup-info-modal";
 import { DisconnectDialog } from "@/components/integrations/disconnect-dialog";
-import { WebhookConfigModal } from "@/components/integrations/webhook-config-modal";
 import { SlackConfigModal } from "@/components/integrations/slack-config-modal";
 import { TelegramConfigModal } from "@/components/integrations/telegram-config-modal";
 import { NotionConfigModal } from "@/components/integrations/notion-config-modal";
@@ -81,7 +80,8 @@ export default function ConnectPage() {
   }, [load]);
 
   const handleConnect = async (item: IntegrationItem) => {
-    if (item.is_webhook) {
+    // Telegram links through its bot: there is no authorization page to redirect to.
+    if (item.id === "telegram") {
       setManageItem(item);
       return;
     }
@@ -246,19 +246,6 @@ export default function ConnectPage() {
           onOpenChange={(open) => {
             if (!open) setManageItem(null);
           }}
-          onSuccess={load}
-        />
-      )}
-      {(manageItem?.id === "zapier" || manageItem?.id === "make" || manageItem?.id === "n8n") && (
-        <WebhookConfigModal
-          open
-          onOpenChange={(open) => {
-            if (!open) setManageItem(null);
-          }}
-          provider={manageItem.id}
-          providerName={manageItem.name}
-          logo={manageItem.logo}
-          setupNotes={manageItem.setup_notes}
           onSuccess={load}
         />
       )}

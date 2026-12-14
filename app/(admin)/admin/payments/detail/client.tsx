@@ -4,5 +4,5 @@ import { PaymentDetail } from "@/components/admin/payment-detail";
 
 export function DetailClient() {
   const id = useSearchParams().get("id") ?? "";
-  return <PaymentDetail paymentId={decodeURIComponent(id)} />;
+  return <PaymentDetail key={id} paymentId={decodeURIComponent(id)} />;
 }

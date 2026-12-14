@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import {
   Download, Loader2, RefreshCw, ArrowUpDown, ArrowUp, ArrowDown
@@ -16,6 +17,7 @@ import { CopyId } from "./ui/copy-id";
 import { ConfirmDialog } from "./ui/confirm-dialog";
 import { Drawer } from "./ui/drawer";
 import { PaymentDetail } from "./payment-detail";
+import { SearchInput } from "./ui/search-input";
 
 interface Paged<T> {
   items: T[];
@@ -26,17 +28,27 @@ interface Paged<T> {
 
 const PAGE_SIZE = 25;
 
-/** Server-side list state: page, applied search text, and select filters. Any change resets to page 1. */
+/**
+ * Server-side list state. The search text and select filters live in the URL, so a link to a page that is already
+ * open (from ⌘K, say) applies at once and a reload keeps them. Any change to them goes back to page 1.
+ */
 function useServerList<T>(endpoint: string, filterKeys: string[], defaultSort?: { key: string; dir: "asc" | "desc" }) {
-  const [page, setPage] = useState(1);
+  const url = useSearchParams();
+  const search = url.get("search") ?? "";
+  const filters: Record<string, string> = Object.fromEntries(filterKeys.map((k) => [k, url.get(k) ?? ""]));
   const [sort, setSort] = useState(defaultSort);
-  const initial = typeof window === "undefined" ? "" : new URLSearchParams(window.location.search).get("search") ?? "";
-  const [text, setText] = useState(initial);
-  const [search, setSearch] = useState(initial);
-  const [filters, setFilters] = useState<Record<string, string>>(() => {
-    const url = typeof window === "undefined" ? null : new URLSearchParams(window.location.search);
-    return Object.fromEntries(filterKeys.map((k) => [k, url?.get(k) ?? ""]));
-  });
+
+  const scope = JSON.stringify([search, filters, sort]);
+  const [paging, setPaging] = useState({ scope, page: 1 });
+  const page = paging.scope === scope ? paging.page : 1;
+
+  const setUrl = (key: string, value: string) => {
+    const next = new URLSearchParams(window.location.search);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    const query = next.toString();
+    window.history.replaceState(null, "", query ? `${window.location.pathname}?${query}` : window.location.pathname);
+  };
 
   const params = {
     page,
@@ -56,23 +68,13 @@ function useServerList<T>(endpoint: string, filterKeys: string[], defaultSort?: 
   return {
     q,
     page,
-    setPage,
-    text,
-    setText,
+    setPage: (next: number) => setPaging({ scope, page: next }),
+    search,
+    setSearch: (value: string) => setUrl("search", value),
     sort,
-    toggleSort: (key: string) => {
-      setSort((cur) => ({ key, dir: cur?.key === key && cur.dir === "desc" ? "asc" : "desc" }));
-      setPage(1);
-    },
-    applySearch: () => {
-      setSearch(text.trim());
-      setPage(1);
-    },
+    toggleSort: (key: string) => setSort((cur) => ({ key, dir: cur?.key === key && cur.dir === "desc" ? "asc" : "desc" })),
     filters,
-    setFilter: (k: string, v: string) => {
-      setFilters((f) => ({ ...f, [k]: v }));
-      setPage(1);
-    },
+    setFilter: (k: string, v: string) => setUrl(k, v),
   };
 }
 
@@ -89,20 +91,7 @@ function Toolbar({
 }) {
   return (
     <div className="flex flex-wrap items-center gap-2 mb-3">
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          list.applySearch();
-        }}
-        className="flex-1 min-w-[220px] max-w-sm"
-      >
-        <input
-          value={list.text}
-          onChange={(e) => list.setText(e.target.value)}
-          placeholder={placeholder}
-          className="w-full h-8 px-3 rounded-md bg-[var(--app-nested,#18181b)] border border-[var(--app-border-strong,rgba(255,255,255,0.08))] text-[13px] text-white placeholder:text-zinc-500 outline-none focus:border-zinc-500 transition-colors"
-        />
-      </form>
+      <SearchInput value={list.search} onSearch={list.setSearch} placeholder={placeholder} className="flex-1 min-w-[220px] max-w-sm" />
 
       {selects.map((s) => (
         <select
@@ -922,9 +911,13 @@ export function JobsList() {
                 ["internshala", "Internshala"],
                 ["linkedin", "LinkedIn"],
                 ["indeed", "Indeed"],
-                ["remoteok", "RemoteOK"],
                 ["wellfound", "Wellfound"],
+                ["lever", "Lever"],
+                ["greenhouse", "Greenhouse"],
+                ["naukri", "Naukri"],
                 ["glassdoor", "Glassdoor"],
+                ["remoteok", "RemoteOK"],
+                ["workday", "Workday"],
                 ["company_site", "Company Site"],
                 ["manual", "Manual"],
               ],

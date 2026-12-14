@@ -10,11 +10,13 @@ import {
   RefreshCw,
   ChevronDown,
   ChevronUp,
+  Download,
   Copy,
   Check,
   Settings,
 } from "lucide-react";
 import { useExtension } from "@/lib/extension";
+import { STORE_URL } from "@/lib/extension-store";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -157,6 +159,12 @@ export function ExtensionPanel({ className }: { className?: string }) {
             </button>
           </>
         )}
+
+        {/* The store listing once it is published, the install guide until then. */}
+        <a href={STORE_URL || "/docs/install-extension"} target="_blank" rel="noopener noreferrer" className={ghostBtn}>
+          <Download className="w-3.5 h-3.5" />
+          Install extension
+        </a>
       </div>
 
       {/* Expandable setup guide (not installed only) */}

@@ -43,21 +43,17 @@ export function Webhooks() {
       {d && (
         <div className="rounded-xl border border-white/[0.08] bg-[var(--app-card)] p-3 text-[12.5px] space-y-1.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-emerald-400" />
-              <span className="font-medium text-white">Webhook Listener Active</span>
-              <span className="text-[11px] text-zinc-400 font-mono">/api/payments/webhook</span>
-            </div>
-            <span className="text-[11px] text-zinc-400">HMAC-SHA256 Signature Verification Enforced</span>
+            <span className="text-zinc-300">Endpoint <span className="text-[11.5px] font-mono text-zinc-400">/api/payments/webhook</span></span>
+            <span className="text-[11px] text-zinc-400">Each delivery must carry a valid HMAC-SHA256 signature</span>
           </div>
           <p className="text-[11.5px] text-zinc-400">
-            Listening for: <code className="text-zinc-300">payment.captured</code>, <code className="text-zinc-300">payment.failed</code>, <code className="text-zinc-300">subscription.charged</code>, <code className="text-zinc-300">subscription.cancelled</code>, <code className="text-zinc-300">refund.processed</code>.
+            Events handled: <code className="text-zinc-300">payment.captured</code>, <code className="text-zinc-300">payment.failed</code>, <code className="text-zinc-300">subscription.authenticated</code>, <code className="text-zinc-300">subscription.activated</code>, <code className="text-zinc-300">subscription.charged</code>, <code className="text-zinc-300">subscription.cancelled</code>, <code className="text-zinc-300">subscription.completed</code>, <code className="text-zinc-300">refund.created</code>, <code className="text-zinc-300">refund.processed</code>, <code className="text-zinc-300">payment.dispute.created</code>.
           </p>
         </div>
       )}
       {d && <KpiStrip items={items} columns={5} />}
       {d && d.total === 0 && <StateMessage kind="empty" title="No webhook deliveries recorded in this period"
-        detail={`The webhook endpoint is verified and healthy. Zero deliveries arrived in this ${days}-day window because no customer checkout reached the payment capture stage.`} />}
+        detail={`Razorpay sent this server no events in the last ${days === 1 ? "24 hours" : `${days} days`}. This page does not probe the endpoint itself.`} />}
       {d && d.items.length > 0 && (
         <div className={`${card} overflow-x-auto`}>
           <table className="w-full">

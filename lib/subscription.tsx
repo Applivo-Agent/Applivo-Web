@@ -98,6 +98,7 @@ export const PLAN_FEATURES: Record<PlanTier, string[]> = {
     "Interview tracking & prep",
     "Email inbox monitoring (IMAP)",
     "7-day follow-up automation",
+    "Recruiter messages inbox",
     "Priority queue processing",
     "Skill gap analysis",
     "AI Chat assistant (100 messages/month)",

@@ -12,6 +12,7 @@ import { api } from "@/lib/api";
 import { cn, getErrorMessage } from "@/lib/utils";
 import { Card } from "./ui/card";
 import { CopyId } from "./ui/copy-id";
+import { duplicatesQuery } from "./queries";
 
 interface Provider {
   checked: boolean;
@@ -51,15 +52,7 @@ const d = (v: string | null | undefined) => (v ? new Date(v).toLocaleDateString(
 
 export function DuplicateSubscriptions() {
   const [check, setCheck] = useState(false);
-  const q = useQuery({
-    queryKey: ["admin-sub-duplicates", check],
-    queryFn: () =>
-      api
-        .get<{ groups: Group[]; extra_rows: number }>("/admin/subscriptions/duplicates", {
-          params: { check_provider: check },
-        })
-        .then((r) => r.data),
-  });
+  const q = useQuery(duplicatesQuery<{ groups: Group[]; extra_rows: number }>(check));
 
   return (
     <div className="space-y-4 animate-in fade-in duration-150">

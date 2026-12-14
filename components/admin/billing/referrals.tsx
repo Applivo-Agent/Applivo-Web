@@ -10,7 +10,7 @@ import {
   AlertCircle,
   XCircle,
   DollarSign,
-  Search,
+  
   ExternalLink,
   Wallet,
   ShieldCheck,
@@ -27,6 +27,7 @@ import { PageHeader } from "../ui/page-header";
 import { Drawer } from "../ui/drawer";
 import { CopyId } from "../ui/copy-id";
 import { card, Pill, StateMessage, th, td, when, type Tone } from "./shared";
+import { SearchInput } from "../ui/search-input";
 
 const STATUS_TONES: Record<string, Tone> = {
   pending_review: "warning",
@@ -80,7 +81,7 @@ export function ReferralManagement() {
       adminReferralsApi
         .listRewards({
           status: statusFilter === "all" ? undefined : statusFilter,
-          search: search.trim() || undefined,
+          search: search || undefined,
           page,
           page_size: 25,
         })
@@ -256,19 +257,15 @@ export function ReferralManagement() {
         </div>
 
         {/* Search */}
-        <div className="relative w-full sm:w-64">
-          <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-2.5" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(0);
-            }}
-            placeholder="Search email, name, UTR…"
-            className="w-full h-8 pl-8 pr-3 rounded-lg bg-[var(--app-card)] border border-[var(--app-border)] text-[12.5px] text-white placeholder:text-zinc-500 outline-none focus:border-white/30"
-          />
-        </div>
+        <SearchInput
+          value={search}
+          onSearch={(v) => {
+            setSearch(v);
+            setPage(0);
+          }}
+          placeholder="Search email, name, UTR…"
+          className="w-full sm:w-64"
+        />
       </div>
 
       {/* ── Rewards Table ── */}
@@ -441,6 +438,16 @@ export function ReferralManagement() {
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {total > 25 && (
+        <div className="flex items-center justify-between text-[12px] text-zinc-400">
+          <span className="tabular-nums">{total.toLocaleString()} rewards · page {page + 1} of {Math.ceil(total / 25)}</span>
+          <span className="inline-flex gap-1.5">
+            <button type="button" className="app-btn disabled:opacity-40" disabled={page <= 0} onClick={() => setPage(page - 1)}>Previous</button>
+            <button type="button" className="app-btn disabled:opacity-40" disabled={(page + 1) * 25 >= total} onClick={() => setPage(page + 1)}>Next</button>
+          </span>
         </div>
       )}
 

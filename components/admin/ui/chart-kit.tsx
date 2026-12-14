@@ -3,6 +3,7 @@ import React, { useId, useState } from "react";
 import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, ReferenceDot, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
+import { BarChart3 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /** Palette tuned for dark surfaces: vibrant yet restrained, elegant and accessible. */
@@ -97,7 +98,7 @@ export function ChartEmptyState({
       style={{ height }}
     >
       <div className="h-8 w-8 rounded-xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center text-zinc-500 mb-2">
-        <span className="text-[13px] opacity-75">📊</span>
+        <BarChart3 className="h-3.5 w-3.5" strokeWidth={1.75} />
       </div>
       <p className="text-[12px] font-medium text-zinc-400">{message}</p>
       {subtext && <p className="text-[11px] text-zinc-500 mt-0.5 max-w-xs">{subtext}</p>}
@@ -440,6 +441,17 @@ function peakOf(data: Record<string, unknown>[], key: string, xKey: string) {
   return best && best.y > 0 ? best : null;
 }
 
+/** A line needs two neighbouring values to draw anything, so a value on its own gets a dot; without it the chart looks empty. */
+export function loneDots(data: Record<string, unknown>[], key: string, color: string, connected: boolean) {
+  const has = (i: number) => data[i]?.[key] != null && Number.isFinite(Number(data[i][key]));
+  const values = data.filter((_, i) => has(i)).length;
+  const lone = (i: number) => has(i) && (connected ? values === 1 : !has(i - 1) && !has(i + 1));
+  if (!data.some((_, i) => lone(i))) return false;
+  const Dot = ({ cx, cy, index = -1 }: { cx?: number; cy?: number; index?: number }) =>
+    lone(index) ? <circle key={index} cx={cx} cy={cy} r={3} fill={color} /> : <g key={index} />;
+  return Dot;
+}
+
 export function TimeArea(p: TimeProps) {
   const id = useId().replace(/:/g, "");
   const xKey = p.xKey ?? "bucket";
@@ -471,7 +483,7 @@ export function TimeArea(p: TimeProps) {
           strokeDasharray={s.dashed ? "4 4" : undefined}
           fill={s.compareOf ? "none" : `url(#${id}-${s.key})`}
           stackId={p.stacked ? (s.stackId ?? "a") : undefined}
-          dot={false}
+          dot={loneDots(p.data, s.key, s.color, false)}
           activeDot={{ r: 4.5, stroke: "var(--chart-dot-stroke)", strokeWidth: 2.5, fill: s.color }}
           isAnimationActive={false}
         />
@@ -510,7 +522,7 @@ export function TimeLines(p: TimeProps & { connectNulls?: boolean }) {
           strokeWidth={s.compareOf ? 1.5 : 2}
           strokeOpacity={s.compareOf ? 0.75 : 1}
           strokeDasharray={s.dashed ? "4 4" : undefined}
-          dot={false}
+          dot={loneDots(p.data, s.key, s.color, p.connectNulls ?? true)}
           connectNulls={p.connectNulls ?? true}
           activeDot={{ r: 4.5, stroke: "var(--chart-dot-stroke)", strokeWidth: 2.5, fill: s.color }}
           isAnimationActive={false}

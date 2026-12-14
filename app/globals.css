@@ -3054,8 +3054,18 @@ html.app-graphite:not(.light) .admin-app {
 
 /* The "Applivo" name beside the logo. One size on every page: change it here only. */
 .brand-name {
-  font-size: 18px !important;
-  font-weight: 600 !important;
+  font-size: 16px !important;
+  font-weight: 500 !important;
   line-height: 1.35 !important;
   letter-spacing: -0.02em !important;
 }
+
+/* ── Gallery ── */
+.gallery-enter { animation: gallery-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes gallery-enter { from { opacity: 0; transform: translateY(16px); } }
+.gallery-rise { animation: gallery-rise 1s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes gallery-rise { from { opacity: 0; transform: translateY(90px); } }
+.gallery-print { transform-origin: 50% 2%; }
+.group:hover .gallery-print, .group:focus-visible .gallery-print { animation: gallery-swing 2.2s ease-in-out; }
+@keyframes gallery-swing { 0%, 100% { transform: rotate(0); } 18% { transform: rotate(2.4deg); } 40% { transform: rotate(-1.7deg); } 62% { transform: rotate(1deg); } 82% { transform: rotate(-0.4deg); } }
+@media (prefers-reduced-motion: reduce) { .gallery-enter, .gallery-rise, .group .gallery-print { animation: none !important; } }

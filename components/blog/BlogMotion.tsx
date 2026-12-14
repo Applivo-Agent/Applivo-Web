@@ -1,8 +1,20 @@
 "use client";
 import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
-import { Fragment, type ReactNode } from "react";
+import { Fragment, useSyncExternalStore, type ReactNode } from "react";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+
+const noop = () => () => {};
+
+/**
+ * The server cannot know this preference, so the first client render has to match the animated markup.
+ * Reading it earlier leaves the text stuck at opacity 0 for people who prefer reduced motion.
+ */
+function useReducedAfterHydration() {
+  const hydrated = useSyncExternalStore(noop, () => true, () => false);
+  const reduce = useReducedMotion();
+  return hydrated && !!reduce;
+}
 
 /** Heading that reveals letter by letter (blur + rise), each word kept together. */
 export function RevealText({
@@ -14,7 +26,7 @@ export function RevealText({
   className?: string;
   delay?: number;
 }) {
-  const reduce = useReducedMotion();
+  const reduce = useReducedAfterHydration();
   if (reduce) return <span className={className}>{text}</span>;
   let i = 0;
   return (
@@ -54,7 +66,7 @@ export function FadeUp({
   className?: string;
   delay?: number;
 }) {
-  const reduce = useReducedMotion();
+  const reduce = useReducedAfterHydration();
   if (reduce) return <div className={className}>{children}</div>;
   return (
     <motion.div

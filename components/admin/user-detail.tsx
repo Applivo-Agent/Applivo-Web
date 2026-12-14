@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import {
   ArrowLeft, Loader2, Pause, Play, Gift
@@ -80,14 +81,23 @@ const inr = (paise: number) => `₹${Math.round(paise / 100).toLocaleString("en-
 const titleCase = (v: string) => v.replace(/_/g, " ").toLowerCase().replace(/^\w/, (c) => c.toUpperCase());
 
 export function UserDetail({ userId }: { userId: string }) {
-  const [d, setD] = useState<Detail | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const profile = useQuery({
+    queryKey: ["admin-user", userId],
+    queryFn: () => api.get<Detail>(`/admin/users/${userId}`).then((r) => r.data),
+  });
+  const d = profile.data ?? null;
+  const error = profile.isError && !d ? getErrorMessage(profile.error, "Failed to load user") : null;
   const [tab, setTab] = useState<(typeof TABS)[number]>("Overview");
   const [busy, setBusy] = useState(false);
   const [plan, setPlan] = useState("PRO");
   const [days, setDays] = useState(30);
-  const [usage, setUsage] = useState<Usage | null>(null);
-  const [usageError, setUsageError] = useState<string | null>(null);
+  const usageQ = useQuery({
+    queryKey: ["admin-user-usage", userId, days],
+    queryFn: () => api.get<Usage>(`/admin/users/${userId}/usage`, { params: { days } }).then((r) => r.data),
+    enabled: tab === "AI Usage",
+  });
+  const usage = usageQ.data ?? null;
+  const usageError = usageQ.isError ? getErrorMessage(usageQ.error, "Failed to load usage") : null;
 
   // Dialog states
   const [deactivateOpen, setDeactivateOpen] = useState(false);
@@ -96,35 +106,12 @@ export function UserDetail({ userId }: { userId: string }) {
   const [pauseAiOpen, setPauseAiOpen] = useState(false);
   const [pauseUntil, setPauseUntil] = useState("");
 
-  const load = useCallback(async () => {
-    try {
-      setD((await api.get(`/admin/users/${userId}`)).data);
-      setError(null);
-    } catch (e) {
-      setError(getErrorMessage(e, "Failed to load user"));
-    }
-  }, [userId]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  useEffect(() => {
-    if (tab !== "AI Usage") return;
-    setUsage(null);
-    setUsageError(null);
-    api
-      .get(`/admin/users/${userId}/usage`, { params: { days } })
-      .then((r) => setUsage(r.data))
-      .catch((e) => setUsageError(getErrorMessage(e, "Failed to load usage")));
-  }, [tab, days, userId]);
-
   const runAction = async (fn: () => Promise<unknown>, successMsg: string) => {
     setBusy(true);
     try {
       await fn();
       toast.success(successMsg);
-      await load();
+      await profile.refetch();
     } catch (e) {
       toast.error(getErrorMessage(e, "Action failed"));
     } finally {
