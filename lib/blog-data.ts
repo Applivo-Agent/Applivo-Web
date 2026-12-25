@@ -63,8 +63,8 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
     date: "2026-12-08",
     author: BLOG_AUTHOR.name,
     featured: true,
-    coverImage: "/blog/covers/meet-the-applivo-agent.png",
-    altText: "The Applivo logo on a dark background",
+    coverImage: "/blog/covers/c-silk-1.jpg",
+    altText: "Soft silk-like particle folds lit from above",
     summary:
       "One run, four clear stages, and your choice of Review mode or Authorised auto-submit. Here is what happens from discovery to submission.",
     cta: { label: "Read automation overview", href: "/docs/automation-overview" },
@@ -140,8 +140,8 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
     publishedAt: "Dec 2, 2026",
     date: "2026-12-02",
     author: BLOG_AUTHOR.name,
-    coverImage: "/blog/covers/how-we-score-a-listing-against-your-resume.png",
-    altText: "82% above a progress bar that is mostly filled",
+    coverImage: "/blog/covers/c-ridges-3.jpg",
+    altText: "Rolling landscape of fine particle contour lines",
     summary:
       "A match score is only useful if you can trust it. We break listings and resumes into comparable parts, weigh them transparently (60% skills, 40% experience), and keep the explanation next to the number.",
     cta: { label: "Explore match scoring guide", href: "/docs/job-match-scores" },
@@ -212,8 +212,8 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
     publishedAt: "Nov 24, 2026",
     date: "2026-11-24",
     author: BLOG_AUTHOR.name,
-    coverImage: "/blog/covers/filling-forms-in-your-own-chrome.png",
-    altText: "A simple browser window with a form field being typed in",
+    coverImage: "/blog/covers/c-ribbon-3.jpg",
+    altText: "Twisting ribbon of light particles",
     summary:
       "Applications are filled in the Chrome window you already use, signed in as you. Here is why we chose local Chrome execution over remote server logins.",
     cta: { label: "Install Chrome Companion", href: "/docs/install-extension" },
@@ -276,8 +276,8 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
     publishedAt: "Nov 18, 2026",
     date: "2026-11-18",
     author: BLOG_AUTHOR.name,
-    coverImage: "/blog/covers/review-before-submit.png",
-    altText: "A switch with Review selected and Auto next to it",
+    coverImage: "/blog/covers/c-dots-3.webp",
+    altText: "Sphere made of glowing particle dots",
     summary:
       "Choose Review mode when you want to inspect every answer before sending, or enable Authorised auto-submit to process eligible high-match runs automatically.",
     cta: { label: "Compare plans and limits", href: "/pricing" },
@@ -349,8 +349,8 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
     publishedAt: "Nov 12, 2026",
     date: "2026-11-12",
     author: BLOG_AUTHOR.name,
-    coverImage: "/blog/covers/screening-answers-that-sound-like-you.png",
-    altText: "Three speech bubbles, with the middle one in white",
+    coverImage: "/blog/covers/c-ridges-1.jpg",
+    altText: "Layered particle ridges fading into the dark",
     cta: { label: "Explore AI features", href: "/docs/ai-overview" },
     summary:
       "Recruiters read a lot of identical answers. A short, specific answer that could only have come from you stands out more than a long, polished one.",
@@ -419,8 +419,8 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
     publishedAt: "Nov 5, 2026",
     date: "2026-11-05",
     author: BLOG_AUTHOR.name,
-    coverImage: "/blog/covers/one-page-internship-resume.png",
-    altText: "A one-page resume",
+    coverImage: "/blog/covers/c-ribbon-1.jpg",
+    altText: "Ribbon of light particles curving across the frame",
     summary:
       "One page, a clear order and evidence over adjectives. A resume that a recruiter can scan in under a minute.",
     cta: { label: "Manage your resumes", href: "/docs/resume-management" },
@@ -500,8 +500,8 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
     publishedAt: "Oct 30, 2026",
     date: "2026-10-30",
     author: BLOG_AUTHOR.name,
-    coverImage: "/blog/covers/why-we-built-applivo.png",
-    altText: "A grid of grey squares with one white square in the middle",
+    coverImage: "/blog/covers/c-dots-2.jpg",
+    altText: "Field of glowing particle dots",
     summary:
       "Your job search. On autopilot. We built Applivo to remove repetitive application busywork while keeping candidates in command of facts and risk.",
     cta: { label: "Read quick-start guide", href: "/docs/quick-start" },
@@ -575,8 +575,8 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
     publishedAt: "Oct 27, 2026",
     date: "2026-10-27",
     author: BLOG_AUTHOR.name,
-    coverImage: "/blog/covers/reading-an-internship-listing.png",
-    altText: "Four rows of a listing, with the last one flagged",
+    coverImage: "/blog/covers/c-ridges-2.webp",
+    altText: "Particle ridges stacked like a landscape",
     summary:
       "Not every listing deserves an application. A quick checklist to spot the good ones and avoid the ones that waste your time.",
     cta: { label: "Finding jobs in Applivo", href: "/docs/finding-jobs" },
@@ -653,8 +653,8 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
     publishedAt: "Nov 28, 2026",
     date: "2026-11-28",
     author: BLOG_AUTHOR.name,
-    coverImage: "/blog/covers/follow-ups-that-dont-feel-awkward.png",
-    altText: "Six grey dots followed by a white circle with the number 7",
+    coverImage: "/blog/covers/c-dots-1.jpg",
+    altText: "Sphere of particle dots on a dark background",
     summary:
       "A short, well-timed follow-up shows interest without pressure. Here are the timings and templates we recommend.",
     cta: { label: "Set up follow-up reminders", href: "/docs/follow-ups" },
@@ -726,8 +726,8 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
     publishedAt: "Oct 6, 2026",
     date: "2026-10-06",
     author: BLOG_AUTHOR.name,
-    coverImage: "/blog/covers/build-a-smarter-job-search-workflow.png",
-    altText: "Five bars for Monday to Friday, with Wednesday in white",
+    coverImage: "/blog/covers/c-silk-4.jpg",
+    altText: "Silk-like particle sheet folding in soft light",
     summary:
       "Replace panic-applying with a process: fewer target roles, ranked opportunities and a weekly funnel you can measure.",
     cta: { label: "Explore supported integrations", href: "/integrations" },
@@ -824,8 +824,8 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
     publishedAt: "Oct 14, 2026",
     date: "2026-10-14",
     author: BLOG_AUTHOR.name,
-    coverImage: "/blog/covers/how-ai-can-improve-your-applications.png",
-    altText: "A flat line that turns into a voice wave",
+    coverImage: "/blog/covers/c-ribbon-2.jpg",
+    altText: "Ribbon of light arching across the frame",
     summary:
       "How to use language models to analyse listings, spot missing keywords and draft answers responsibly, grounded in your verified profile.",
     cta: { label: "Compare plans & AI budgets", href: "/pricing" },
@@ -911,8 +911,8 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
     publishedAt: "Oct 22, 2026",
     date: "2026-10-22",
     author: BLOG_AUTHOR.name,
-    coverImage: "/blog/covers/from-application-tracking-to-career-progress.png",
-    altText: "Columns of three, two and one blocks, with the last one in white",
+    coverImage: "/blog/covers/c-silk-3.jpg",
+    altText: "Silk-like particle waves in soft light",
     summary:
       "Use a lightweight pipeline, an interview log and a few numbers to decide where to spend your time next.",
     cta: { label: "Applications tracker docs", href: "/docs/applications-overview" },
@@ -1003,7 +1003,12 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
 ];
 
 /** All articles, newest first. */
-export const BLOG_ARTICLES: BlogArticle[] = [...BLOG_ARTICLES_UNSORTED].sort((a, b) => b.date.localeCompare(a.date));
+export const BLOG_ARTICLES: BlogArticle[] = [...BLOG_ARTICLES_UNSORTED]
+  .map((a) => ({
+    ...a,
+    coverVideo: a.coverVideo ?? (a.coverImage.startsWith("/blog/covers/") ? a.coverImage.replace(/\.(jpg|webp)$/, ".mp4") : undefined),
+  }))
+  .sort((a, b) => b.date.localeCompare(a.date));
 
 export const BLOG_CATEGORIES = ["Product", "Engineering", "Guides", "Company"] as const;
 
