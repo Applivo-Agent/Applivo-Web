@@ -113,7 +113,7 @@ export function Footer({ showCta = false, className = "" }: FooterProps) {
                 <span className="brand-name text-white">Applivo</span>
               </Link>
               <p className="mt-4 max-w-[290px] text-[13px] leading-[1.6] text-zinc-400">
-                Internship applications for students and recent graduates. Applivo fills the form, you decide what gets sent.
+                Auto apply to internships 25x faster. Applivo finds your matches, writes the answers and fills the form for you.
               </p>
             </div>
             {FOOTER_COLUMNS.map((col) => (
