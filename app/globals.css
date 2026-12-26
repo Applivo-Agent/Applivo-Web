@@ -59,39 +59,39 @@
   --admin-header-h: 56px;
   --admin-pad-x: 24px;
   --admin-pad-y: 24px;
-  --admin-title-size: 19px;
-  --admin-section-heading-size: 16px;
-  --admin-card-title-size: 13.5px;
+  --admin-title-size: var(--fs-title);
+  --admin-section-heading-size: var(--fs-heading);
+  --admin-card-title-size: var(--fs-card-title);
   --admin-subtitle-size: 12px;
-  --admin-nav-label-size: 14px;
-  --admin-body-size: 13px;
-  --admin-table-head-size: 11.5px;
-  --admin-table-cell-size: 13px;
+  --admin-nav-label-size: var(--fs-base);
+  --admin-body-size: var(--fs-base);
+  --admin-table-head-size: var(--fs-meta);
+  --admin-table-cell-size: var(--fs-base);
   --admin-input-btn-size: 12.5px;
-  --admin-kpi-size: 21px;
+  --admin-kpi-size: var(--fs-metric);
   --admin-control-h: 32px;
 }
 
 /* Admin Design Utilities - Matching User App Proportions */
 .admin-page-title {
-  font-size: 19px;
-  font-weight: 600;
+  font-size: var(--fs-title);
+  font-weight: var(--fw-title);
   letter-spacing: -0.01em;
   color: #ffffff;
   line-height: 1.25;
 }
 
 .admin-section-heading {
-  font-size: 16px;
-  font-weight: 500;
+  font-size: var(--fs-heading);
+  font-weight: var(--fw-heading);
   letter-spacing: -0.01em;
   color: #ffffff;
   line-height: 1.3;
 }
 
 .admin-card-title {
-  font-size: 13.5px;
-  font-weight: 600;
+  font-size: var(--fs-card-title);
+  font-weight: var(--fw-heading);
   color: #ffffff;
   line-height: 1.35;
 }
@@ -104,13 +104,13 @@
 }
 
 .admin-cell {
-  font-size: 13px;
+  font-size: var(--fs-base);
   font-weight: 400;
   color: #d4d4d8;
 }
 
 .admin-th {
-  font-size: 11.5px;
+  font-size: var(--fs-meta);
   font-weight: 500;
   color: #a1a1aa;
   text-transform: none;
@@ -118,8 +118,8 @@
 }
 
 .admin-kpi {
-  font-size: 21px;
-  font-weight: 600;
+  font-size: var(--fs-metric);
+  font-weight: var(--fw-title);
   font-variant-numeric: tabular-nums;
   color: #ffffff;
 }
@@ -533,7 +533,6 @@ body {
 }
 
 svg.animate-spin {
-  color: rgba(255, 255, 255, 0.95) !important;
   filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.28));
 }
 
@@ -1439,6 +1438,24 @@ html.light {
 
 .dashboard-typography .italic {
   font-style: normal;
+}
+
+/* Admin tables: every column heading looks the same, whatever a page wrote (browsers make them bold by themselves). */
+/* The admin panel is one step smaller than the customer pages: more fits on a screen. */
+.admin-app {
+  --fs-base: 12px;
+  --fs-meta: 11px;
+  line-height: 18px;
+}
+
+.admin-app th {
+  font-size: 11px;
+  font-weight: var(--fw-ui);
+  color: var(--app-text-dim);
+}
+
+.admin-app code {
+  font-family: inherit;
 }
 
 /* Shared app controls */

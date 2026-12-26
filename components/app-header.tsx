@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  PanelLeft, Settings, CreditCard, UserRound, Shield, LogOut, ArrowUpRight, Plus, History,
+  PanelLeft, Settings, CreditCard, UserRound, LogOut, ArrowUpRight, Plus, History,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useSubscription } from "@/lib/subscription";
@@ -32,7 +32,6 @@ const TITLES: [string, string][] = [
   ["/subscription", "Subscription & Billing"],
   ["/refer", "Refer & Earn"],
   ["/settings", "Settings"],
-  ["/security", "Security & Privacy"],
   ["/admin", "Admin Panel"],
 ];
 
@@ -89,7 +88,6 @@ export function AppHeader() {
     { href: "/profile", label: "Profile", icon: UserRound },
     { href: "/subscription", label: "Subscription", icon: CreditCard },
     { href: "/settings", label: "Settings", icon: Settings },
-    { href: "/security", label: "Security", icon: Shield },
   ];
 
   const onMenuKey = (e: React.KeyboardEvent) => {

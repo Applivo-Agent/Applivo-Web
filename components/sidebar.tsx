@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import {
   Gift, Home, LayoutDashboard, Briefcase, FileText, BarChart2,
   MessageSquare, BotMessageSquare, Settings, LogOut, Crown, Zap,
-  Users, Shield, ChevronRight, BookOpen,
+  Users, ChevronRight, BookOpen,
   TrendingUp, Mail, Bell, Link2, CreditCard,
   Layers, Target, Star, RefreshCw, Search, Send, PanelLeft
 } from "lucide-react";
@@ -63,7 +63,6 @@ const navGroups = [
       { href: "/subscription", icon: CreditCard, label: "Subscription" },
       { href: "/refer", icon: Gift, label: "Refer & Earn" },
       { href: "/settings", icon: Settings, label: "Settings" },
-      { href: "/security", icon: Shield, label: "Security" },
     ],
   },
 ];

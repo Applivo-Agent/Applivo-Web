@@ -147,14 +147,14 @@ export function ChartCard({ title, hint, loading, empty, children, right, height
     <div className="rounded-lg border border-[var(--app-border-strong,rgba(255,255,255,0.08))] bg-[var(--app-card)] p-3.5">
       <div className="flex items-start justify-between gap-2 mb-2">
         <div className="min-w-0">
-          <h3 className="text-[13.5px] font-semibold text-white truncate">{title}</h3>
-          {hint && <p className="text-[12px] text-zinc-400 truncate">{hint}</p>}
+          <h3 className="text-[13px] font-semibold text-white truncate">{title}</h3>
+          {hint && <p className="text-[11px] text-zinc-400 truncate">{hint}</p>}
         </div>
         {right}
       </div>
       <div style={{ height }} className="w-full">
         {loading ? <div className="h-full flex items-center justify-center"><Loader2 className="h-4 w-4 animate-spin text-zinc-500" /></div>
-          : empty ? <div className="h-full flex items-center justify-center text-[12px] text-zinc-500 text-center px-6">No data for this selection</div>
+          : empty ? <div className="h-full flex items-center justify-center text-[11px] text-zinc-500 text-center px-6">No data for this selection</div>
           : <ResponsiveContainer width="100%" height="100%">{children as React.ReactElement}</ResponsiveContainer>}
       </div>
     </div>
@@ -164,8 +164,8 @@ export function ChartCard({ title, hint, loading, empty, children, right, height
 export function axes(g: "hour" | "day", yFmt: (n: number) => string, extra?: { width?: number }) {
   return [
     <CartesianGrid key="g" stroke={CHART_THEME.colors.grid} strokeDasharray="2 4" vertical={false} />,
-    <XAxis key="x" dataKey="bucket" tickFormatter={tickFor(g)} stroke={CHART_THEME.colors.axisText} fontSize={10.5} tickLine={false} axisLine={false} minTickGap={24} />,
-    <YAxis key="y" tickFormatter={yFmt} stroke={CHART_THEME.colors.axisText} fontSize={10.5} tickLine={false} axisLine={false} width={extra?.width ?? 44} />,
+    <XAxis key="x" dataKey="bucket" tickFormatter={tickFor(g)} stroke={CHART_THEME.colors.axisText} fontSize={11} tickLine={false} axisLine={false} minTickGap={24} />,
+    <YAxis key="y" tickFormatter={yFmt} stroke={CHART_THEME.colors.axisText} fontSize={11} tickLine={false} axisLine={false} width={extra?.width ?? 44} />,
   ];
 }
 export const tooltip = (g: "hour" | "day", fmt: (v: unknown, name?: string) => string) => (
@@ -174,11 +174,11 @@ export const tooltip = (g: "hour" | "day", fmt: (v: unknown, name?: string) => s
 export const legend = <Legend key="l" iconType="circle" iconSize={6} wrapperStyle={{ fontSize: 11, color: "rgb(var(--tw-zinc-400))", paddingTop: 2 }} />;
 
 // ── small shared controls ──────────────────────────────────────────────────────────────
-export const selectCls = "h-8 rounded-md bg-[var(--app-nested,#18181b)] border border-[var(--app-border-strong,rgba(255,255,255,0.08))] px-2.5 text-[12px] text-zinc-200 outline-none focus:border-zinc-500 max-w-[170px]";
+export const selectCls = "h-8 rounded-md bg-[var(--app-nested,#18181b)] border border-[var(--app-border-strong,rgba(255,255,255,0.08))] px-2.5 text-[11px] text-zinc-200 outline-none focus:border-zinc-500 max-w-[170px]";
 export function Delta({ pct, invert }: { pct: number | null | undefined; invert?: boolean }) {
-  if (pct == null) return <span className="text-[10.5px] text-zinc-600">no prior data</span>;
+  if (pct == null) return <span className="text-[11px] text-zinc-600">no prior data</span>;
   const good = invert ? pct <= 0 : pct >= 0;
-  return <span className={cn("text-[10.5px] tabular-nums font-medium", Math.abs(pct) < 0.05 ? "text-zinc-500" : good ? "text-emerald-400" : "text-rose-400")}>{pct > 0 ? "▲" : pct < 0 ? "▼" : "•"} {Math.abs(pct).toFixed(1)}%</span>;
+  return <span className={cn("text-[11px] tabular-nums font-medium", Math.abs(pct) < 0.05 ? "text-zinc-500" : good ? "text-emerald-400" : "text-rose-400")}>{pct > 0 ? "▲" : pct < 0 ? "▼" : "•"} {Math.abs(pct).toFixed(1)}%</span>;
 }
 
 

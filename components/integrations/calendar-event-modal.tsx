@@ -1,26 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import {
-  Globe,
-  ExternalLink,
-  Loader2,
-  CheckCircle2,
-} from "lucide-react";
+import { ConnectionDialog, PrimaryButton, QuietButton, box, choice, field, hint, label } from "@/components/integrations/connection-dialog";
+import { Globe, ExternalLink, CheckCircle2 } from "lucide-react";
 import { integrationsApi } from "@/lib/api";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 
 interface CreatedEvent {
   event_id?: string;
@@ -104,68 +89,60 @@ export function CalendarEventModal({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[520px] bg-[var(--sx-bg-121215)] border border-zinc-800 text-white p-6 shadow-2xl">
-        <DialogHeader className="space-y-1.5">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-zinc-800 border border-zinc-700 flex items-center justify-center p-1.5 shrink-0">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logos/google-calendar.png" alt="Google Calendar" className="w-full h-full object-contain" />
-            </div>
-            <div>
-              <DialogTitle className="text-base font-semibold text-white">
-                Schedule Interview or Reminder
-              </DialogTitle>
-              <DialogDescription className="text-xs text-zinc-400">
-                Create verified calendar events with duplicate prevention and timezone sync.
-              </DialogDescription>
-            </div>
-          </div>
-        </DialogHeader>
+    <ConnectionDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      logo="/logos/google-calendar.png"
+      title="Google Calendar"
+      description="Add an interview or a reminder. The same event is never added twice."
+      size="md"
+      footer={
+        <>
+          <QuietButton onClick={() => onOpenChange(false)} disabled={submitting}>Close</QuietButton>
+          <PrimaryButton type="submit" form="calendar-event" busy={submitting} disabled={!title.trim()}>Add to calendar</PrimaryButton>
+        </>
+      }
+    >
 
-        <form onSubmit={handleSchedule} className="space-y-3.5 mt-2">
+        <form id="calendar-event" onSubmit={handleSchedule} className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="event-title" className="text-xs text-zinc-300">
-              Event Title <span className="text-red-400">*</span>
-            </Label>
-            <Input
+            <label htmlFor="event-title" className={cn(label, "block")}>
+              Title <span className="text-[var(--app-text-dim)]">*</span>
+            </label>
+            <input
               id="event-title"
               placeholder="e.g. Technical Screening with Acme Corp"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="bg-zinc-900 border-zinc-700 text-xs text-white placeholder:text-zinc-500"
+              className={field}
               required
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="event-datetime" className="text-xs text-zinc-300">
-                Date &amp; Time <span className="text-red-400">*</span>
-              </Label>
-              <Input
+              <label htmlFor="event-datetime" className={cn(label, "block")}>
+                Date and time <span className="text-[var(--app-text-dim)]">*</span>
+              </label>
+              <input
                 id="event-datetime"
                 type="datetime-local"
                 value={startDateTime}
                 onChange={(e) => setStartDateTime(e.target.value)}
-                className="bg-zinc-900 border-zinc-700 text-xs text-white"
+                className={field}
                 required
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs text-zinc-300">Duration</Label>
+              <p className={label}>Duration</p>
               <div className="grid grid-cols-3 gap-1.5">
                 {[30, 45, 60].map((mins) => (
                   <button
                     key={mins}
                     type="button"
                     onClick={() => setDuration(mins)}
-                    className={`py-2 rounded-md border text-xs font-medium transition-colors ${
-                      duration === mins
-                        ? "bg-zinc-800 border-white/20 text-white"
-                        : "bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-white"
-                    }`}
+                    className={cn(choice(duration === mins), "h-9")}
                   >
                     {mins}m
                   </button>
@@ -175,46 +152,46 @@ export function CalendarEventModal({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="event-link" className="text-xs text-zinc-300">
-              Meeting Link or Location (Optional)
-            </Label>
-            <Input
+            <label htmlFor="event-link" className={cn(label, "block")}>
+              Meeting link or place (optional)
+            </label>
+            <input
               id="event-link"
               placeholder="https://meet.google.com/xyz or Zoom link"
               value={meetingLink}
               onChange={(e) => setMeetingLink(e.target.value)}
-              className="bg-zinc-900 border-zinc-700 text-xs text-white placeholder:text-zinc-500 font-mono text-[11px]"
+              className={field}
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="event-notes" className="text-xs text-zinc-300">
-              Interview Notes &amp; Preparation (Optional)
-            </Label>
-            <Textarea
+            <label htmlFor="event-notes" className={cn(label, "block")}>
+              Notes (optional)
+            </label>
+            <textarea
               id="event-notes"
               placeholder="Prep notes, topics to review, questions to ask the interviewer..."
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={3}
-              className="bg-zinc-900 border-zinc-700 text-xs text-white placeholder:text-zinc-500 resize-none"
+              className={cn(field, "h-auto resize-none py-2")}
             />
           </div>
 
-          <div className="flex items-center gap-2 text-[11px] text-zinc-400">
-            <Globe className="w-3 h-3 text-zinc-500 shrink-0" />
+          <div className={cn(hint, "flex items-center gap-2")}>
+            <Globe className="w-3.5 h-3.5 shrink-0" />
             <span>
-              Timezone: <strong className="text-zinc-300 font-medium">{timezone}</strong>
+              Timezone: <strong className="font-medium text-[var(--app-text)]">{timezone}</strong>
             </span>
           </div>
 
           {createdEvent && (
-            <div className="p-3 rounded-lg bg-zinc-900 border border-white/20 flex items-center justify-between gap-2.5 text-xs text-white">
+            <div className={cn(box, "flex items-center justify-between gap-2.5 p-3 text-[13px]")}>
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-zinc-300 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 shrink-0 text-[var(--app-text-dim)]" />
                 <div>
-                  <span className="font-medium text-white">{createdEvent.summary}</span>
-                  <span className="text-zinc-400 block text-[11px]">
+                  <span className="font-medium">{createdEvent.summary}</span>
+                  <span className="block text-[12px] text-[var(--app-text-dim)]">
                     {createdEvent.is_duplicate ? "Existing event verified" : "Event successfully added to Google Calendar"}
                   </span>
                 </div>
@@ -224,7 +201,7 @@ export function CalendarEventModal({
                   href={createdEvent.html_link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-xs text-zinc-200 hover:text-white underline shrink-0"
+                  className="inline-flex items-center gap-1 shrink-0 text-[13px] underline"
                 >
                   <span>Open in Calendar</span>
                   <ExternalLink className="w-3 h-3" />
@@ -233,33 +210,7 @@ export function CalendarEventModal({
             </div>
           )}
 
-          <DialogFooter className="flex items-center justify-end gap-2.5 pt-2">
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => onOpenChange(false)}
-              disabled={submitting}
-              className="text-xs text-zinc-400 hover:text-white hover:bg-zinc-800/60"
-            >
-              Close
-            </Button>
-            <Button
-              type="submit"
-              disabled={submitting || !title.trim()}
-              className="text-xs bg-white text-zinc-900 hover:bg-zinc-200 font-medium px-4"
-            >
-              {submitting ? (
-                <>
-                  <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
-                  Creating Event...
-                </>
-              ) : (
-                "Schedule on Calendar"
-              )}
-            </Button>
-          </DialogFooter>
         </form>
-      </DialogContent>
-    </Dialog>
+    </ConnectionDialog>
   );
 }

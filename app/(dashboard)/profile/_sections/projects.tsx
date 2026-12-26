@@ -290,7 +290,7 @@ export function ProjectsSection({
                     </div>
 
                     {/* Short Description */}
-                    {project.short_description && (
+                    {project.short_description && !(project.description ?? "").startsWith(project.short_description.replace(/[\s,;:.…–—-]+$/, "")) && (
                       <p className="text-[12.5px] font-medium text-zinc-300 mb-2">
                         {project.short_description}
                       </p>
@@ -365,11 +365,11 @@ export function ProjectsSection({
 
       {/* Add / Edit Project Dialog */}
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent className="max-w-lg border-[var(--app-border-strong)] bg-[var(--app-menu)] text-white">
+        <DialogContent className="max-w-lg">
           <form onSubmit={handleSave}>
             <DialogHeader>
               <DialogTitle>{editingIndex !== null ? "Edit Project" : "Add Technical Project"}</DialogTitle>
-              <DialogDescription className="text-zinc-400 text-[13px]">
+              <DialogDescription>
                 Add details about your application, tech stack, and repository links.
               </DialogDescription>
             </DialogHeader>

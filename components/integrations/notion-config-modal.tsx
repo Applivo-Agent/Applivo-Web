@@ -1,19 +1,11 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import { ConnectionDialog, Loading, PrimaryButton, QuietButton, box, field as fieldStyle, hint, label, row } from "@/components/integrations/connection-dialog";
 import { integrationsApi, type NotionMappingView } from "@/lib/api";
-import { getErrorMessage } from "@/lib/utils";
+import { cn, getErrorMessage } from "@/lib/utils";
 import { toast } from "sonner";
-import { Loader2, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 
 interface NotionDatabase {
   id: string;
@@ -121,17 +113,6 @@ export function NotionConfigModal({
     }
   };
 
-  const disconnect = async () => {
-    try {
-      await integrationsApi.disconnect("notion");
-      toast.success(`${itemName} disconnected`);
-      onOpenChange(false);
-      onSuccess?.();
-    } catch (err) {
-      toast.error(getErrorMessage(err, "Failed to disconnect."));
-    }
-  };
-
   // Existing columns that can hold the field, plus the one Applivo would add if it is not there yet.
   const options = (field: NotionMappingView["fields"][number]) => {
     const columns = view?.columns ?? [];
@@ -144,48 +125,32 @@ export function NotionConfigModal({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[460px] max-h-[90vh] overflow-y-auto bg-[var(--sx-bg-121215)] border border-[var(--app-border-strong)] text-white p-6 shadow-2xl">
-        <DialogHeader className="space-y-1.5">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[var(--app-nested)] border border-[var(--app-border-strong)] flex items-center justify-center p-1.5 shrink-0">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logos/notion.svg" alt={itemName} className="w-full h-full object-contain" />
-            </div>
-            <div>
-              <DialogTitle className="text-base font-semibold text-white">
-                {itemName} Configuration
-              </DialogTitle>
-              <DialogDescription className="text-xs text-zinc-400">
-                Choose a database and where each detail goes. Changes then sync on their own.
-              </DialogDescription>
-            </div>
-          </div>
-        </DialogHeader>
+    <ConnectionDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      logo="/logos/notion.svg"
+      title={itemName}
+      description="Choose a database and where each detail goes. Changes then sync on their own."
+      size="md"
+    >
 
         {loading ? (
-          <div className="flex items-center justify-center py-8">
-            <Loader2 className="w-5 h-5 animate-spin text-zinc-400" />
-          </div>
+          <Loading />
         ) : (
           <div className="space-y-5">
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <Label className="text-xs text-zinc-300">Database</Label>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
+                <p className={label}>Database</p>
+                <QuietButton
                   aria-label="Reload databases"
                   onClick={() => void load()}
-                  className="h-7 px-2 text-xs text-zinc-400 hover:text-white"
-                >
+                  className="h-8 px-2.5">
                   <RefreshCw className="w-3.5 h-3.5" />
-                </Button>
+                </QuietButton>
               </div>
-              <div className="max-h-40 overflow-y-auto border border-[var(--app-border-strong)] rounded-lg bg-[var(--app-nested)]">
+              <div className={cn(box, "max-h-40 overflow-y-auto")}>
                 {databases.length === 0 ? (
-                  <p className="p-3 text-xs text-zinc-400">
+                  <p className={cn(hint, "p-3")}>
                     No databases are shared with Applivo yet. In Notion, open the database, choose ••• → Connections, add your
                     Applivo connection, then reload.
                   </p>
@@ -193,14 +158,14 @@ export function NotionConfigModal({
                   databases.map((database) => (
                     <label
                       key={database.id}
-                      className="flex items-center gap-2 p-2 text-xs text-zinc-300 hover:text-white hover:bg-white/[0.02] cursor-pointer border-b border-[var(--app-border-strong)] last:border-0"
+                      className={cn(row, "flex cursor-pointer items-center gap-2.5")}
                     >
                       <input
                         type="radio"
                         name="notion-db"
                         checked={selectedDb === database.id}
                         onChange={() => void chooseDatabase(database)}
-                        className="accent-white"
+                        className="accent-[var(--app-text)]"
                       />
                       <span className="truncate">{database.title || database.id}</span>
                     </label>
@@ -211,16 +176,16 @@ export function NotionConfigModal({
 
             {view && (
               <div className="space-y-2">
-                <Label className="text-xs text-zinc-300">Field mapping</Label>
-                <div className="space-y-2 border border-[var(--app-border-strong)] rounded-lg p-3 bg-[var(--app-nested)]">
+                <p className={label}>Field mapping</p>
+                <div className={cn(box, "space-y-2 p-3")}>
                   {view.fields.map((field) => (
-                    <label key={field.key} className="grid grid-cols-[130px_1fr] items-center gap-2 text-xs text-zinc-300">
+                    <label key={field.key} className="grid grid-cols-[130px_1fr] items-center gap-2 text-[13px] text-[var(--app-text)]">
                       <span>{field.label}</span>
                       <select
                         value={mapping[field.key] ?? ""}
                         disabled={field.kind === "title"}
                         onChange={(e) => setMapping({ ...mapping, [field.key]: e.target.value })}
-                        className="h-8 min-w-0 rounded-md border border-[var(--app-border-strong)] bg-[var(--app-card)] px-2 text-xs text-white disabled:opacity-60"
+                        className={cn(fieldStyle, "bg-[var(--app-card)]")}
                       >
                         {options(field).map((o) => (
                           <option key={o.value} value={o.value}>
@@ -231,49 +196,23 @@ export function NotionConfigModal({
                     </label>
                   ))}
                 </div>
-                <p className="text-[11px] text-zinc-500">
+                <p className={hint}>
                   Applivo only writes the columns mapped here. The job ID column is how it finds a row again.
                 </p>
-                <Button
-                  type="button"
-                  onClick={saveMapping}
-                  disabled={saving}
-                  className="h-8 text-xs bg-white text-black hover:bg-zinc-200 font-semibold"
-                >
-                  {saving && <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />}
-                  Save mapping
-                </Button>
+                <PrimaryButton onClick={saveMapping} busy={saving}>Save mapping</PrimaryButton>
               </div>
             )}
 
             <div className="space-y-2 pt-3 border-t border-[var(--app-border-strong)]">
-              <Button
-                type="button"
-                onClick={syncNow}
-                disabled={syncing || !view}
-                className="h-8 text-xs border border-[var(--app-border-strong)] bg-transparent text-zinc-300 hover:bg-white/[0.04] hover:text-white"
-              >
-                {syncing && <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />}
-                {syncing ? "Syncing..." : "Sync now"}
-              </Button>
-              {syncResult && <p className="text-xs text-zinc-400">{syncResult}</p>}
+              <QuietButton onClick={syncNow} busy={syncing} disabled={!view}>Sync now</QuietButton>
+              {syncResult && <p className={hint}>{syncResult}</p>}
               {!syncResult && view?.last_sync_error && (
-                <p className="text-xs text-red-300">Last automatic sync failed: {view.last_sync_error}</p>
+                <p className="text-xs text-[var(--app-text)]">Last automatic sync failed: {view.last_sync_error}</p>
               )}
             </div>
 
-            <div className="pt-3 border-t border-[var(--app-border-strong)]">
-              <Button
-                type="button"
-                onClick={disconnect}
-                className="h-8 text-xs border border-red-500/20 bg-red-500/10 text-red-300 hover:bg-red-500/15"
-              >
-                Disconnect
-              </Button>
-            </div>
           </div>
         )}
-      </DialogContent>
-    </Dialog>
+    </ConnectionDialog>
   );
 }

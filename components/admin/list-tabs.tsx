@@ -5,13 +5,16 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import {
-  Download, Loader2, RefreshCw, ArrowUpDown, ArrowUp, ArrowDown
+  Download, Loader2, RefreshCw, ArrowUpDown, ArrowUp, ArrowDown,
+  UserRound,
 } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { InviteUserButton } from "@/components/admin/invite-user-dialog";
 import { cn, getErrorMessage } from "@/lib/utils";
 import { Card } from "./ui/card";
+import { PageHeader } from "./ui/page-header";
+import { ScraperHealth } from "./scraper-health";
 import { StatusChip } from "./ui/status-chip";
 import { CopyId } from "./ui/copy-id";
 import { ConfirmDialog } from "./ui/confirm-dialog";
@@ -99,7 +102,7 @@ function Toolbar({
           value={list.filters[s.key]}
           onChange={(e) => list.setFilter(s.key, e.target.value)}
           aria-label={s.label}
-          className="h-8 px-2.5 rounded-md bg-[var(--app-nested,#18181b)] border border-[var(--app-border-strong,rgba(255,255,255,0.08))] text-[12px] font-medium text-zinc-300 outline-none focus:border-zinc-500 transition-colors"
+          className="h-8 px-2.5 rounded-md bg-[var(--app-nested,#18181b)] border border-[var(--app-border-strong,rgba(255,255,255,0.08))] text-[11px] font-medium text-zinc-300 outline-none focus:border-zinc-500 transition-colors"
         >
           <option value="">{s.label}</option>
           {s.options.map(([v, l]) => (
@@ -131,7 +134,7 @@ function TablePaginationFooter({ list }: { list: ReturnType<typeof useServerList
   const to = d ? Math.min(d.total, list.page * list.q.data!.page_size) : 0;
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 pt-2.5 mt-2.5 border-t border-white/[0.04] text-[12px] text-zinc-400">
+    <div className="flex flex-wrap items-center justify-between gap-3 pt-2.5 mt-2.5 border-t border-white/[0.04] text-[11px] text-zinc-400">
       <span className="tabular-nums">
         {d ? `Showing ${from}–${to} of ${d.total.toLocaleString()} records` : ""}
       </span>
@@ -139,17 +142,17 @@ function TablePaginationFooter({ list }: { list: ReturnType<typeof useServerList
         <button
           disabled={list.page <= 1}
           onClick={() => list.setPage(list.page - 1)}
-          className="h-8 px-3 rounded-md bg-[var(--app-card)] hover:bg-[var(--sx-bg-202022)] border border-[var(--app-border-strong,rgba(255,255,255,0.08))] text-zinc-300 text-[12px] font-medium disabled:opacity-40 transition-colors"
+          className="h-8 px-3 rounded-md bg-[var(--app-card)] hover:bg-[var(--sx-bg-202022)] border border-[var(--app-border-strong,rgba(255,255,255,0.08))] text-zinc-300 text-[11px] font-medium disabled:opacity-40 transition-colors"
         >
           Previous
         </button>
-        <span className="tabular-nums text-zinc-300 text-[12px] px-1.5 font-medium">
+        <span className="tabular-nums text-zinc-300 text-[11px] px-1.5 font-medium">
           {list.page} / {pages}
         </span>
         <button
           disabled={list.page >= pages}
           onClick={() => list.setPage(list.page + 1)}
-          className="h-8 px-3 rounded-md bg-[var(--app-card)] hover:bg-[var(--sx-bg-202022)] border border-[var(--app-border-strong,rgba(255,255,255,0.08))] text-zinc-300 text-[12px] font-medium disabled:opacity-40 transition-colors"
+          className="h-8 px-3 rounded-md bg-[var(--app-card)] hover:bg-[var(--sx-bg-202022)] border border-[var(--app-border-strong,rgba(255,255,255,0.08))] text-zinc-300 text-[11px] font-medium disabled:opacity-40 transition-colors"
         >
           Next
         </button>
@@ -168,9 +171,12 @@ function Shell<T>({
   empty,
   children,
   toolbar,
+  above,
 }: {
   title: string;
   subtitle?: string;
+  /** Between the page title and the list. */
+  above?: React.ReactNode;
   list: ReturnType<typeof useServerList<T>>;
   headers: Header[];
   empty: string;
@@ -178,26 +184,24 @@ function Shell<T>({
   toolbar: React.ReactNode;
 }) {
   return (
-    <Card>
-      <div className="mb-3">
-        <h2 className="text-[13.5px] font-semibold text-white tracking-tight">{title}</h2>
-        {subtitle && <p className="text-[12px] text-zinc-400 font-normal mt-0.5 truncate">{subtitle}</p>}
-      </div>
-
+    <div className="space-y-4">
+      <PageHeader title={title} description={subtitle} className="mb-0" />
+      {above}
+      <Card>
       {toolbar}
 
       {list.q.isLoading ? (
         <div className="py-16 text-center text-zinc-500">
           <Loader2 className="h-5 w-5 animate-spin mx-auto mb-2 text-zinc-500" />
-          <p className="text-[12px]">Loading records...</p>
+          <p className="text-[11px]">Loading records...</p>
         </div>
       ) : list.q.isError ? (
-        <p className="p-4 text-[13px] text-rose-400">{getErrorMessage(list.q.error, "Failed to load")}</p>
+        <p className="p-4 text-[12px] text-rose-400">{getErrorMessage(list.q.error, "Failed to load")}</p>
       ) : (
         <div className={cn("overflow-x-auto", list.q.isPlaceholderData && "opacity-60")}>
-          <table className="w-full text-left text-[13px] border-collapse">
+          <table className="w-full text-left text-[12px] border-collapse">
             <thead>
-              <tr className="border-b border-white/[0.06] h-8 text-[11.5px] font-medium text-zinc-400 normal-case">
+              <tr className="border-b border-white/[0.06] h-8 text-[11px] font-medium text-zinc-400">
                 {headers.map((h) =>
                   typeof h === "string" ? (
                     <th key={h} className="py-1 px-3 first:pl-0 last:pr-0 font-medium">
@@ -223,7 +227,7 @@ function Shell<T>({
                         )}
                       >
                         <span>{h.label}</span>
-                        <span aria-hidden className="text-[10px]">
+                        <span aria-hidden className="text-[11px]">
                           {list.sort?.key === h.sort ? (
                             list.sort.dir === "asc" ? (
                               <ArrowUp className="h-3 w-3" />
@@ -244,7 +248,7 @@ function Shell<T>({
               {children(list.q.data!.items)}
               {list.q.data!.items.length === 0 && (
                 <tr>
-                  <td colSpan={headers.length} className="py-8 text-center text-[13px] text-zinc-500">
+                  <td colSpan={headers.length} className="py-8 text-center text-[12px] text-zinc-500">
                     {empty}
                   </td>
                 </tr>
@@ -255,7 +259,8 @@ function Shell<T>({
       )}
 
       <TablePaginationFooter list={list} />
-    </Card>
+      </Card>
+    </div>
   );
 }
 
@@ -362,13 +367,6 @@ export function UsersList() {
     >
       {(rows) =>
         rows.map((u) => {
-          const initials = (u.full_name || u.email)
-            .split(/[\s@]/)
-            .filter(Boolean)
-            .slice(0, 2)
-            .map((s) => s[0].toUpperCase())
-            .join("");
-
           const msgPct =
             u.ai_credits_limit > 0
               ? Math.min(100, Math.round((u.ai_credits_used / u.ai_credits_limit) * 100))
@@ -376,16 +374,16 @@ export function UsersList() {
 
           return (
             <tr key={u.id} className="h-9 hover:bg-white/[0.02] transition-colors">
-              {/* User info with initials avatar */}
+              {/* User info with a user icon */}
               <td className="py-1 px-3 first:pl-0">
                 <div className="flex items-center gap-2.5">
-                  <div className="h-6 w-6 rounded-full bg-gradient-to-tr from-zinc-700 to-zinc-500 text-white text-[10px] font-semibold flex items-center justify-center shrink-0 border border-white/10">
-                    {initials}
+                  <div className="h-7 w-7 rounded-full bg-white/[0.06] border border-white/10 text-zinc-400 flex items-center justify-center shrink-0">
+                    <UserRound className="h-3.5 w-3.5" />
                   </div>
                   <div className="min-w-0">
                     <Link
                       href={`/admin/users/detail/?id=${u.id}`}
-                      className="font-medium text-white hover:underline truncate block max-w-[180px] text-[13px]"
+                      className="font-medium text-white hover:underline truncate block max-w-[180px] text-[12px]"
                     >
                       {u.full_name || u.email}
                     </Link>
@@ -401,7 +399,7 @@ export function UsersList() {
                 <div className="flex items-center gap-1.5">
                   <span
                     className={cn(
-                      "px-1.5 py-0.5 rounded text-[10.5px] font-medium border",
+                      "px-1.5 py-0.5 rounded text-[11px] font-medium border",
                       u.plan
                         ? "bg-white/[0.04] text-zinc-300 border-[var(--app-border-strong)]"
                         : "bg-white/[0.02] text-zinc-400 border-white/[0.05]"
@@ -410,7 +408,7 @@ export function UsersList() {
                     {u.plan ? titleCase(u.plan) : "None"}
                   </span>
                   {u.is_superuser && (
-                    <span className="px-1.5 py-0.5 rounded text-[10px] bg-white text-black font-semibold">
+                    <span className="px-1.5 py-0.5 rounded text-[11px] bg-white text-black font-semibold">
                       Admin
                     </span>
                   )}
@@ -426,14 +424,15 @@ export function UsersList() {
               </td>
 
               {/* Applications count */}
-              <td className="py-1 px-3 tabular-nums text-zinc-300 text-[13px]">{u.applications_count}</td>
+              <td className="py-1 px-3 tabular-nums text-zinc-300 text-[12px]">{u.applications_count}</td>
 
               {/* AI Chat Messages mini-progress bar */}
               <td className="py-1 px-3 w-44">
+                {u.ai_credits_limit > 0 ? (
                 <div className="space-y-1">
-                  <div className="flex justify-between text-[10.5px] tabular-nums">
+                  <div className="flex justify-between text-[11px] tabular-nums">
                     <span className="text-zinc-300">{u.ai_credits_used}</span>
-                    <span className="text-zinc-500">{u.ai_credits_limit > 0 ? u.ai_credits_limit : "∞"}</span>
+                    <span className="text-zinc-500">{u.ai_credits_limit}</span>
                   </div>
                   <div className="h-1 w-full rounded-full bg-white/[0.05] overflow-hidden">
                     <div
@@ -445,20 +444,23 @@ export function UsersList() {
                     />
                   </div>
                 </div>
+                ) : (
+                  <span className="text-[12px] tabular-nums text-zinc-300">{u.ai_credits_used}</span>
+                )}
               </td>
 
               {/* Tokens */}
-              <td className="py-1 px-3 tabular-nums text-zinc-400 text-[13px]">
+              <td className="py-1 px-3 tabular-nums text-zinc-400 text-[12px]">
                 {u.total_tokens.toLocaleString()}
               </td>
 
               {/* Last login */}
-              <td className="py-1 px-3 text-[11.5px] tabular-nums text-zinc-500">
+              <td className="py-1 px-3 text-[11px] tabular-nums text-zinc-500">
                 {date(u.last_login_at)}
               </td>
 
               {/* Joined */}
-              <td className="py-1 px-3 text-[11.5px] tabular-nums text-zinc-500">
+              <td className="py-1 px-3 text-[11px] tabular-nums text-zinc-500">
                 {date(u.created_at)}
               </td>
 
@@ -471,7 +473,7 @@ export function UsersList() {
                       action: u.is_active ? "deactivate" : "reactivate",
                     })
                   }
-                  className="h-8 px-2.5 rounded-md text-[12px] text-zinc-400 hover:text-white hover:bg-white/[0.05] transition-colors"
+                  className="h-8 px-2.5 rounded-md text-[11px] text-zinc-400 hover:text-white hover:bg-white/[0.05] transition-colors"
                 >
                   {u.is_active ? "Deactivate" : "Reactivate"}
                 </button>
@@ -538,7 +540,7 @@ export function SubscriptionsList() {
       toolbar={
         <Toolbar
           list={list}
-          placeholder="Search by user email…"
+          placeholder="Subscription ID, Razorpay subscription ID, user ID or email…"
           selects={[
             {
               key: "status",
@@ -564,7 +566,7 @@ export function SubscriptionsList() {
           extra={
             <Link
               href="/admin/subscriptions/duplicates"
-              className="flex items-center gap-1.5 h-8 px-3 rounded-md bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 text-[12px] font-medium border border-amber-500/20 transition-colors"
+              className="flex items-center gap-1.5 h-8 px-3 rounded-md bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 text-[11px] font-medium border border-amber-500/20 transition-colors"
             >
               <span>Review Duplicates</span>
             </Link>
@@ -578,12 +580,12 @@ export function SubscriptionsList() {
             <td className="py-1 px-3 first:pl-0">
               <Link
                 href={`/admin/users/detail/?id=${s.user_id}`}
-                className="font-medium text-white hover:underline truncate block max-w-[200px] text-[13px]"
+                className="font-medium text-white hover:underline truncate block max-w-[200px] text-[12px]"
               >
                 {s.user_email}
               </Link>
             </td>
-            <td className="py-1 px-3 font-medium text-zinc-200 text-[13px]">{titleCase(s.plan)}</td>
+            <td className="py-1 px-3 font-medium text-zinc-200 text-[12px]">{titleCase(s.plan)}</td>
             <td className="py-1 px-3">
               <div className="flex items-center gap-2">
                 <StatusChip
@@ -593,22 +595,22 @@ export function SubscriptionsList() {
                 {s.duplicate_active && (
                   <Link
                     href="/admin/subscriptions/duplicates"
-                    className="text-[10.5px] font-medium text-amber-400 hover:underline"
+                    className="text-[11px] font-medium text-amber-400 hover:underline"
                   >
                     duplicate
                   </Link>
                 )}
               </div>
             </td>
-            <td className="py-1 px-3 text-[11.5px] text-zinc-400">
+            <td className="py-1 px-3 text-[11px] text-zinc-400">
               {s.razorpay_subscription_id ? <CopyId id={s.razorpay_subscription_id} /> : "—"}
             </td>
-            <td className="py-1 px-3 text-zinc-400 text-[11.5px]">
+            <td className="py-1 px-3 text-zinc-400 text-[11px]">
               {s.is_trial ? `Trial → ${date(s.trial_end_date)}` : "Standard"}
             </td>
-            <td className="py-1 px-3 tabular-nums text-zinc-300 text-[13px]">{s.linked_payments}</td>
-            <td className="py-1 px-3 tabular-nums text-zinc-400 text-[11.5px]">{date(s.start_date)}</td>
-            <td className="py-1 px-3 last:pr-0 tabular-nums text-zinc-400 text-[11.5px]">
+            <td className="py-1 px-3 tabular-nums text-zinc-300 text-[12px]">{s.linked_payments}</td>
+            <td className="py-1 px-3 tabular-nums text-zinc-400 text-[11px]">{date(s.start_date)}</td>
+            <td className="py-1 px-3 last:pr-0 tabular-nums text-zinc-400 text-[11px]">
               {s.end_date ? date(s.end_date) : "Open-ended"}
             </td>
           </tr>
@@ -678,7 +680,7 @@ export function PaymentsList() {
       toolbar={
         <Toolbar
           list={list}
-          placeholder="Email, payment ID, Razorpay order/payment ID…"
+          placeholder="Payment, order or Razorpay payment ID, invoice number, user ID or email…"
           selects={[
             {
               key: "status",
@@ -700,14 +702,14 @@ export function PaymentsList() {
               <button
                 type="button"
                 onClick={exportPage}
-                className="flex items-center gap-1.5 h-8 px-3 rounded-md bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-white text-[12px] font-medium transition-colors"
+                className="flex items-center gap-1.5 h-8 px-3 rounded-md bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-white text-[11px] font-medium transition-colors"
               >
                 <Download className="h-3.5 w-3.5" />
                 <span>Export CSV</span>
               </button>
               <Link
                 href="/admin/payments/reconciliation"
-                className="flex items-center gap-1.5 h-8 px-3 rounded-md text-[12px] font-medium bg-white/[0.04] border border-[var(--app-border-strong)] text-zinc-200 hover:bg-white/[0.08] transition-colors"
+                className="flex items-center gap-1.5 h-8 px-3 rounded-md text-[11px] font-medium bg-white/[0.04] border border-[var(--app-border-strong)] text-zinc-200 hover:bg-white/[0.08] transition-colors"
               >
                 <span>Reconcile Razorpay</span>
               </Link>
@@ -729,7 +731,7 @@ export function PaymentsList() {
                 <Link
                   href={`/admin/payments/detail/?id=${p.id}`}
                   onClick={(e) => e.stopPropagation()}
-                  className="font-medium text-white hover:underline block max-w-[220px] truncate text-[13px]"
+                  className="font-medium text-white hover:underline block max-w-[220px] truncate text-[12px]"
                 >
                   {p.user_email}
                 </Link>
@@ -737,10 +739,11 @@ export function PaymentsList() {
                   <CopyId id={p.razorpay_payment_id || p.razorpay_order_id || p.id} />
                 </div>
               </td>
-              <td className="py-1 px-3 font-medium text-zinc-300 text-[13px]">
+              <td className="py-1 px-3 font-medium text-zinc-300 text-[12px]">
                 {p.plan ? titleCase(p.plan) : "—"}
+                {p.amount === 500 && <div className="text-[11px] font-normal text-zinc-500">Trial card check · refunded</div>}
               </td>
-              <td className="py-1 px-3 tabular-nums font-semibold text-white text-[13px]">
+              <td className="py-1 px-3 tabular-nums font-semibold text-white text-[12px]">
                 {inr(p.amount)}
               </td>
               <td className="py-1 px-3">
@@ -755,7 +758,7 @@ export function PaymentsList() {
                   />
                 )}
               </td>
-              <td className="py-1 px-3 last:pr-0 tabular-nums text-[11.5px] text-zinc-400">
+              <td className="py-1 px-3 last:pr-0 tabular-nums text-[11px] text-zinc-400">
                 {new Date(p.created_at).toLocaleString()}
               </td>
             </tr>
@@ -805,14 +808,14 @@ export function ApplicationsList() {
   return (
     <Shell
       title="Applications"
-      subtitle="Automated candidate submissions processed by background browser automation"
+      subtitle="Applications filled and sent by the Chrome extension in the user's own browser"
       list={list}
       headers={["Applicant User", "Job Opportunity", "Company", "Submission Status", "Execution Error", "Logged Date"]}
       empty="No applications match query"
       toolbar={
         <Toolbar
           list={list}
-          placeholder="User email, job title, company…"
+          placeholder="Application or job ID, title, company, user ID or email…"
           selects={[
             {
               key: "status",
@@ -839,28 +842,28 @@ export function ApplicationsList() {
 
           return (
             <tr key={a.id} className="h-9 hover:bg-white/[0.02] transition-colors">
-              <td className="py-1 px-3 first:pl-0 font-medium text-white text-[13px]">
+              <td className="py-1 px-3 first:pl-0 font-medium text-white text-[12px]">
                 <span className="truncate block max-w-[200px]">{a.user_email}</span>
                 <CopyId id={a.id} />
               </td>
-              <td className="py-1 px-3 text-zinc-200 font-medium max-w-[220px] truncate text-[13px]">
+              <td className="py-1 px-3 text-zinc-200 font-medium max-w-[220px] truncate text-[12px]">
                 {a.job_title}
               </td>
-              <td className="py-1 px-3 text-zinc-300 text-[13px]">{a.company}</td>
+              <td className="py-1 px-3 text-zinc-300 text-[12px]">{a.company}</td>
               <td className="py-1 px-3">
                 <StatusChip
                   status={isSuccess ? "success" : isFail ? "danger" : "warning"}
                   label={titleCase(a.status)}
                 />
               </td>
-              <td className="py-1 px-3 text-zinc-400 max-w-[240px] truncate text-[11.5px]" title={a.error ?? undefined}>
+              <td className="py-1 px-3 text-zinc-400 max-w-[240px] truncate text-[11px]" title={a.error ?? undefined}>
                 {a.error ? (
-                  <span className="text-rose-400 font-mono text-[11px]">{a.error}</span>
+                  <span className="text-rose-400 tabular-nums text-[11px]">{a.error}</span>
                 ) : (
                   "—"
                 )}
               </td>
-              <td className="py-1 px-3 last:pr-0 tabular-nums text-[11.5px] text-zinc-500">
+              <td className="py-1 px-3 last:pr-0 tabular-nums text-[11px] text-zinc-500">
                 {date(a.created_at)}
               </td>
             </tr>
@@ -879,6 +882,8 @@ interface JobRow {
   source: string;
   status: string;
   scraped_at: string | null;
+  shared: boolean;
+  users: number;
 }
 
 export function JobsList() {
@@ -887,14 +892,15 @@ export function JobsList() {
   return (
     <Shell
       title="Jobs &amp; Scraper Feed"
-      subtitle="Ingested job openings discovered from configured scraper sources"
+      above={<ScraperHealth />}
+      subtitle="Each job once, however many users have it"
       list={list}
-      headers={["Job Title", "Company", "Portal Source", "Status", "Scraped Date"]}
+      headers={["Job Title", "Company", "Portal Source", "Shared", "Users", "Status", "Scraped Date"]}
       empty="No job listings found"
       toolbar={
         <Toolbar
           list={list}
-          placeholder="Title or company…"
+          placeholder="Title, company, job ID or source job ID…"
           selects={[
             {
               key: "status",
@@ -929,22 +935,24 @@ export function JobsList() {
       {(rows) =>
         rows.map((j) => (
           <tr key={j.id} className="h-9 hover:bg-white/[0.02] transition-colors">
-            <td className="py-1 px-3 first:pl-0 font-medium text-white max-w-[280px] truncate text-[13px]">
+            <td className="py-1 px-3 first:pl-0 font-medium text-white max-w-[280px] truncate text-[12px]">
               {j.title}
             </td>
-            <td className="py-1 px-3 text-zinc-300 text-[13px]">{j.company}</td>
+            <td className="py-1 px-3 text-zinc-300 text-[12px]">{j.company}</td>
             <td className="py-1 px-3">
-              <span className="px-1.5 py-0.5 rounded text-[10.5px] font-mono bg-white/[0.03] text-zinc-300 border border-white/[0.06] capitalize">
+              <span className="px-1.5 py-0.5 rounded text-[11px] tabular-nums bg-white/[0.03] text-zinc-300 border border-white/[0.06] capitalize">
                 {j.source}
               </span>
             </td>
+            <td className="py-1 px-3 text-zinc-300 text-[12px]" title={j.shared ? "In the shared pool" : "Only in users' own lists"}>{j.shared ? "Yes" : "No"}</td>
+            <td className="py-1 px-3 text-zinc-300 text-[12px] tabular-nums">{j.users}</td>
             <td className="py-1 px-3">
               <StatusChip
                 status={j.status === "active" ? "active" : "neutral"}
                 label={titleCase(j.status)}
               />
             </td>
-            <td className="py-1 px-3 last:pr-0 tabular-nums text-[11.5px] text-zinc-500">
+            <td className="py-1 px-3 last:pr-0 tabular-nums text-[11px] text-zinc-500">
               {date(j.scraped_at)}
             </td>
           </tr>

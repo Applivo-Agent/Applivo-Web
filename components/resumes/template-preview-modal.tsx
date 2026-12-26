@@ -1,5 +1,6 @@
 "use client";
 
+import { modalCard, modalOverlay } from "@/components/ui/dialog";
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { X, Check, Lock, FileText, Download } from "lucide-react";
@@ -41,11 +42,11 @@ export function TemplatePreviewModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 dark:bg-black/75 backdrop-blur-md animate-in fade-in duration-150"
+      className={modalOverlay}
       onClick={onClose}
     >
       <div
-        className="relative bg-[var(--app-card)] border border-[var(--app-border-strong)] rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden shadow-2xl flex flex-col md:flex-row"
+        className={cn(modalCard, "max-w-2xl max-h-[90vh] flex flex-col md:flex-row")}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close Button */}
@@ -53,14 +54,14 @@ export function TemplatePreviewModal({
           type="button"
           aria-label="Close"
           onClick={onClose}
-          className="absolute top-3 right-3 z-30 p-1.5 rounded-full bg-[var(--app-card)]/80 text-[var(--app-label)] hover:text-[var(--app-text)] border border-[var(--app-border)] backdrop-blur-xs transition-colors cursor-pointer"
+          className="absolute right-3 top-3 z-30 flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[var(--app-text-dim)] transition-colors hover:bg-[var(--app-nested)] hover:text-[var(--app-text)]"
         >
           <X className="w-4 h-4" />
         </button>
 
         {/* Left: Big Document Canvas */}
         <div className="w-full md:w-3/5 p-4 sm:p-6 bg-[var(--app-inset)] flex items-center justify-center border-b md:border-b-0 md:border-r border-[var(--app-border)]">
-          <div className="w-full max-w-xs aspect-[3/4] shadow-md rounded-xl overflow-hidden">
+          <div className="w-full max-w-xs aspect-[3/4] shadow-md rounded-lg overflow-hidden">
             <TemplatePreviewCanvas
               templateKey={template.name}
               isLocked={isLocked}
@@ -85,10 +86,10 @@ export function TemplatePreviewModal({
                   </span>
                 )}
               </div>
-              <h2 className="text-[18px] font-bold text-[var(--app-text)]">
+              <h2 className="pr-8 text-[15px] font-semibold leading-5 tracking-tight text-[var(--app-text)]">
                 {template.displayName}
               </h2>
-              <p className="text-[12.5px] text-[var(--app-text-dim)] mt-0.5">
+              <p className="text-[13px] text-[var(--app-text-dim)] mt-0.5">
                 {template.publishedText || template.creator || "Professionally designed template"}
               </p>
             </div>
@@ -127,11 +128,11 @@ export function TemplatePreviewModal({
                 onClose();
               }}
               className={cn(
-                "w-full h-9 rounded-xl text-[13px] font-semibold transition-all flex items-center justify-center gap-2 shadow-sm cursor-pointer",
+                "w-full h-9 rounded-lg text-[13px] font-semibold transition-all flex items-center justify-center gap-2 shadow-sm cursor-pointer",
                 isLocked
-                  ? "bg-zinc-300 dark:bg-zinc-800 text-zinc-500 cursor-not-allowed"
+                  ? "bg-[var(--app-nested)] text-[var(--app-text-dim)] cursor-not-allowed"
                   : isSelected
-                  ? "bg-[#0f172a] text-[#ffffff] dark:bg-[#ffffff] dark:text-[#0f172a]"
+                  ? "bg-[var(--app-text)] text-[var(--app-bg)]"
                   : "bg-[var(--app-text)] text-[var(--app-bg)] hover:opacity-90"
               )}
             >

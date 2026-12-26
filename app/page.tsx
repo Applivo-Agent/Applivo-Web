@@ -45,6 +45,7 @@ import { Insights } from "@/components/ainest/Insights";
 import { Footer } from "@/components/Footer";
 import { MiniDashboardPreview } from "@/components/landing/MiniDashboardPreview";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { SOCIALS } from "@/components/SocialLinks";
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://applivo.in").replace(/\/$/, "");
 
@@ -55,12 +56,7 @@ const HOME_SCHEMA = {
       "@type": "Organization",
       name: "Applivo",
       url: SITE_URL,
-      sameAs: [
-        "https://x.com/applivo_agent",
-        "https://www.linkedin.com/company/applivo-agent/",
-        "https://www.instagram.com/applivo.in/",
-        "https://github.com/Applivo-Agent",
-      ],
+      sameAs: SOCIALS.map((s) => s.href),
     },
     {
       "@type": "SoftwareApplication",

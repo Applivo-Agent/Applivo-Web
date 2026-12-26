@@ -30,18 +30,18 @@ export function ModelsTable({ filters, limit, onSelect }: { filters: Filters; li
     if (x == null) return 1; if (y == null) return -1;
     return (Number(x) - Number(y)) * sort.dir;
   }).slice(0, limit);
-  const th = "px-2.5 py-1.5 text-[11.5px] font-medium text-zinc-400 text-right whitespace-nowrap";
+  const th = "px-2.5 py-1.5 text-[11px] font-medium text-zinc-400 text-right whitespace-nowrap";
   return (
     <div className="rounded-lg border border-[var(--app-border-strong,rgba(255,255,255,0.08))] bg-[var(--app-card)] overflow-hidden">
       <div className="px-3.5 pt-3 pb-2 flex items-center justify-between">
-        <h3 className="text-[13.5px] font-semibold text-white">Models</h3>
-        <span className="text-[12px] text-zinc-400">{data ? `${data.length} model${data.length === 1 ? "" : "s"}` : ""}</span>
+        <h3 className="text-[13px] font-semibold text-white">Models</h3>
+        <span className="text-[11px] text-zinc-400">{data ? `${data.length} model${data.length === 1 ? "" : "s"}` : ""}</span>
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full text-[13px]">
+        <table className="w-full text-[12px]">
           <thead className="h-8 border-y border-white/[0.06]">
             <tr>
-              <th className="px-3.5 py-1.5 text-[11.5px] font-medium text-zinc-400 text-left">Model</th>
+              <th className="px-3.5 py-1.5 text-[11px] font-medium text-zinc-400 text-left">Model</th>
               {COLS.map((c) => (
                 <th key={c.key} className={th}>
                   <button onClick={() => setSort((s) => ({ key: c.key, dir: s.key === c.key ? (s.dir === 1 ? -1 : 1) : -1 }))} className="hover:text-zinc-200">
@@ -53,8 +53,8 @@ export function ModelsTable({ filters, limit, onSelect }: { filters: Filters; li
             </tr>
           </thead>
           <tbody className="divide-y divide-white/[0.04]">
-            {isLoading && <tr><td colSpan={COLS.length + 2} className="px-3.5 py-6 text-center text-[13px] text-zinc-500">Loading…</td></tr>}
-            {!isLoading && rows.length === 0 && <tr><td colSpan={COLS.length + 2} className="px-3.5 py-6 text-center text-[13px] text-zinc-500">No model activity for this selection</td></tr>}
+            {isLoading && <tr><td colSpan={COLS.length + 2} className="px-3.5 py-6 text-center text-[12px] text-zinc-500">Loading…</td></tr>}
+            {!isLoading && rows.length === 0 && <tr><td colSpan={COLS.length + 2} className="px-3.5 py-6 text-center text-[12px] text-zinc-500">No model activity for this selection</td></tr>}
             {rows.map((r) => (
               <tr key={`${r.provider}/${r.model}`} className="h-9 hover:bg-white/[0.02] transition-colors cursor-pointer" onClick={() => onSelect?.(r)}>
                 <td className="px-3.5 py-2 min-w-0">
@@ -63,7 +63,7 @@ export function ModelsTable({ filters, limit, onSelect }: { filters: Filters; li
                 </td>
                 {COLS.map((c) => <td key={c.key} className="px-2.5 py-2 text-right tabular-nums text-zinc-300">{c.render(r)}</td>)}
                 <td className="px-2.5 py-2 text-right">
-                  <Link onClick={(e) => e.stopPropagation()} href={logsHref({ ...filters, provider: r.provider, model: r.model })} className="text-[12px] text-zinc-400 hover:text-white">Logs</Link>
+                  <Link onClick={(e) => e.stopPropagation()} href={logsHref({ ...filters, provider: r.provider, model: r.model })} className="text-[11px] text-zinc-400 hover:text-white">Logs</Link>
                 </td>
               </tr>
             ))}

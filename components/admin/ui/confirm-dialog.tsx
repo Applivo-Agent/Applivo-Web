@@ -14,6 +14,7 @@ interface ConfirmDialogProps {
   reasonPlaceholder?: string;
   destructive?: boolean;
   confirmationWord?: string; // e.g. "PURGE"
+  children?: React.ReactNode; // extra detail shown under the description
 }
 
 export function ConfirmDialog({
@@ -27,6 +28,7 @@ export function ConfirmDialog({
   reasonPlaceholder = "Reason for this action (recorded in audit log)…",
   destructive = false,
   confirmationWord,
+  children,
 }: ConfirmDialogProps) {
   const [reason, setReason] = useState("");
   const [typedWord, setTypedWord] = useState("");
@@ -65,12 +67,12 @@ export function ConfirmDialog({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150"
+      className="fixed inset-0 !m-0 z-50 flex items-center justify-center p-4 bg-[rgba(0,0,0,0.6)] backdrop-blur-sm animate-in fade-in duration-150"
       onClick={onClose}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-lg bg-[var(--app-card)] border border-[var(--app-border-strong,rgba(255,255,255,0.08))] shadow-2xl p-4 space-y-3 animate-in zoom-in-95 duration-150"
+        className="w-full max-w-md rounded-xl bg-[var(--app-card)] border border-[var(--app-border-strong,rgba(255,255,255,0.08))] shadow-2xl p-5 space-y-3 animate-in zoom-in-95 duration-150"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
@@ -79,7 +81,7 @@ export function ConfirmDialog({
                 <AlertTriangle className="w-4 h-4" />
               </div>
             )}
-            <h3 className="text-[13.5px] font-semibold text-white tracking-normal">
+            <h3 className="text-[13px] font-semibold leading-5 text-[var(--app-text)]">
               {title}
             </h3>
           </div>
@@ -91,22 +93,23 @@ export function ConfirmDialog({
           </button>
         </div>
 
-        <p className="text-[12px] text-zinc-400 leading-normal">
+        <p className="text-[12px] leading-[18px] text-[var(--app-text-dim)]">
           {description}
         </p>
+        {children}
 
         <form onSubmit={handleSubmit} className="space-y-3 pt-0.5">
           {confirmationWord && (
             <div className="space-y-1">
-              <label className="text-[11.5px] font-normal text-zinc-400">
-                Type <span className="font-mono text-white font-medium">{confirmationWord}</span> to confirm:
+              <label className="text-[11px] font-normal text-zinc-400">
+                Type <span className="tabular-nums text-white font-medium">{confirmationWord}</span> to confirm:
               </label>
               <input
                 type="text"
                 value={typedWord}
                 onChange={(e) => setTypedWord(e.target.value)}
                 placeholder={confirmationWord}
-                className="w-full h-8 rounded-md bg-[var(--app-nested,#18181b)] border border-[var(--app-border-strong,rgba(255,255,255,0.08))] px-3 text-[13px] text-white outline-none focus:border-zinc-400 font-mono"
+                className="w-full h-8 rounded-md bg-[var(--app-nested,#18181b)] border border-[var(--app-border-strong,rgba(255,255,255,0.08))] px-3 text-[12px] text-white outline-none focus:border-zinc-400 tabular-nums"
                 required
               />
             </div>
@@ -114,7 +117,7 @@ export function ConfirmDialog({
 
           {requireReason && (
             <div className="space-y-1">
-              <label className="text-[11.5px] font-normal text-zinc-400">
+              <label className="text-[11px] font-normal text-zinc-400">
                 Audit Reason <span className="text-rose-400">*</span>
               </label>
               <textarea
@@ -122,7 +125,7 @@ export function ConfirmDialog({
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 placeholder={reasonPlaceholder}
-                className="w-full rounded-md bg-[var(--app-nested,#18181b)] border border-[var(--app-border-strong,rgba(255,255,255,0.08))] p-2.5 text-[13px] text-white outline-none focus:border-zinc-400 resize-none"
+                className="w-full rounded-md bg-[var(--app-nested,#18181b)] border border-[var(--app-border-strong,rgba(255,255,255,0.08))] p-2.5 text-[12px] text-white outline-none focus:border-zinc-400 resize-none"
                 required
               />
             </div>
@@ -133,7 +136,7 @@ export function ConfirmDialog({
               type="button"
               disabled={loading}
               onClick={onClose}
-              className="h-8 px-3 rounded-md text-[12px] font-medium text-zinc-400 hover:text-white hover:bg-white/5 transition-colors"
+              className="h-8 px-3 rounded-md text-[11px] font-medium text-zinc-400 hover:text-white hover:bg-white/5 transition-colors"
             >
               Cancel
             </button>
@@ -141,7 +144,7 @@ export function ConfirmDialog({
               type="submit"
               disabled={!canSubmit}
               className={cn(
-                "inline-flex items-center justify-center gap-1.5 h-8 px-3.5 rounded-md text-[12px] font-medium text-white transition-all duration-150 disabled:opacity-40 disabled:cursor-not-allowed",
+                "inline-flex items-center justify-center gap-1.5 h-8 px-3.5 rounded-md text-[11px] font-medium text-white transition-all duration-150 disabled:opacity-40 disabled:cursor-not-allowed",
                 destructive
                   ? "bg-rose-600 hover:bg-rose-500"
                   : "bg-white text-black hover:bg-zinc-200"

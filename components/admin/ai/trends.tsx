@@ -27,10 +27,10 @@ export function Trends({ filters }: { filters: Filters }) {
   return (
     <div className="space-y-3">
       <div className="rounded-lg border border-[var(--app-border-strong,rgba(255,255,255,0.08))] bg-[var(--app-card)] overflow-hidden">
-        <div className="px-3.5 pt-3 pb-2"><h3 className="text-[13.5px] font-semibold text-white">Period over period</h3>
-          <p className="text-[12px] text-zinc-400">{sum.data ? `${sum.data.window.since?.slice(0, 10)} → ${sum.data.window.until?.slice(0, 10)} vs the equal-length period before` : ""}</p></div>
-        <table className="w-full text-[13px]">
-          <thead className="h-8 border-y border-white/[0.06] text-[11.5px] font-medium text-zinc-400 normal-case"><tr>
+        <div className="px-3.5 pt-3 pb-2"><h3 className="text-[13px] font-semibold text-white">Period over period</h3>
+          <p className="text-[11px] text-zinc-400">{sum.data ? `${sum.data.window.since?.slice(0, 10)} → ${sum.data.window.until?.slice(0, 10)} vs the equal-length period before` : ""}</p></div>
+        <table className="w-full text-[12px]">
+          <thead className="h-8 border-y border-white/[0.06] text-[11px] font-medium text-zinc-400"><tr>
             <th className="px-3.5 py-1.5 text-left font-medium">Metric</th><th className="px-2.5 py-1.5 text-right font-medium">This period</th>
             <th className="px-2.5 py-1.5 text-right font-medium">Previous</th><th className="px-3.5 py-1.5 text-right font-medium">Change</th></tr></thead>
           <tbody className="divide-y divide-white/[0.04]">
@@ -44,7 +44,7 @@ export function Trends({ filters }: { filters: Filters }) {
             ))}
           </tbody>
         </table>
-        <p className="px-3.5 py-2 text-[11.5px] text-zinc-500">Success and cache rates change by relative %, not percentage points. Change is blank when the previous period has no data.</p>
+        <p className="px-3.5 py-2 text-[11px] text-zinc-500">Success and cache rates change by relative %, not percentage points. Change is blank when the previous period has no data.</p>
       </div>
       <div className="grid gap-3 lg:grid-cols-2">
         <ChartPanel title="Spend trend" subtitle="Applivo-funded cost"

@@ -25,7 +25,7 @@ export const INTEGRATION_GUIDES: Record<string, IntegrationGuide> = {
       "Open Resumes to import or export documents",
     ],
     privacy: [
-      "Applivo only sees files you pick (drive.file access), not your whole Drive",
+      "Applivo only sees files you pick, not your whole Drive",
       "PDFs up to 10 MB are accepted",
     ],
   },
@@ -72,7 +72,7 @@ export const INTEGRATION_GUIDES: Record<string, IntegrationGuide> = {
       "Select the public repositories you want Applivo to use",
     ],
     privacy: [
-      "Read-only access to your public profile (read:user)",
+      "Read-only access to your public profile",
       "Only the repositories you select are used",
     ],
   },

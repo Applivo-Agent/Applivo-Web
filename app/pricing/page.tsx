@@ -29,18 +29,17 @@ export default function PricingPage() {
         />
 
         {/* ─── 1. PAGE HEADER (RECORD-INSPIRED CENTERED LAYOUT) ─── */}
-        <div className="text-center mb-10 sm:mb-12 md:mb-14 relative z-10 max-w-2xl mx-auto px-4">
-          <h1 className="text-[32px] sm:text-[36px] md:text-[38px] font-semibold tracking-tight mb-3 leading-[1.2]">
-            <span className="text-[var(--sx-tx-a1a1a1)] block">Start for less than</span>
-            <span className="text-white font-semibold block">₹7 a day.</span>
+        <div className="text-center mb-8 sm:mb-9 relative z-10 max-w-2xl mx-auto px-4">
+          <h1 className="text-[28px] sm:text-[32px] md:text-[34px] font-semibold tracking-tight mb-2 leading-[1.2]">
+            <span className="text-white">Get Started</span> <span className="text-[#77777d] [html.light_&]:text-[#a1a1aa]">Free</span>
           </h1>
           <p className="text-[12.5px] sm:text-[13px] text-[var(--sx-tx-a1a1aa)] leading-[1.6] max-w-lg mx-auto">
-            Try Starter with a 7-day web trial, unlock Internshala Chrome runs at ₹199/month, or move up to Pro and Premium for cover letters, interview prep, and follow-ups.
+            Try Starter free for 7 days, with automatic applying on Internshala, then ₹199/month, or move up to Pro and Premium for cover letters, interview prep, and follow-ups.
           </p>
         </div>
 
         {/* ─── 2. THREE COMPACT PLAN CARDS (980px Container, Single Row on Desktop) ─── */}
-        <div className="w-full max-w-[940px] mx-auto grid grid-cols-1 md:grid-cols-3 gap-3.5 lg:gap-4 relative z-10 mb-14 sm:mb-16 items-stretch">
+        <div className="w-full max-w-[1000px] mx-auto grid grid-cols-1 md:grid-cols-3 gap-4 relative z-10 mb-14 sm:mb-16 items-stretch">
           {PRICING_PLANS.map((plan) => (
             <PlanCard key={plan.id} plan={plan} isLoggedIn={isLoggedIn} />
           ))}

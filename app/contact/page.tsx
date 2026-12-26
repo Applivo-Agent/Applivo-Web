@@ -5,87 +5,8 @@ import Link from "next/link";
 import { NavBar } from "@/components/NavBar";
 import { contactApi, ContactPayload } from "@/lib/api";
 import { Loader2, Check, AlertCircle, RotateCcw } from "lucide-react";
-import { siGithub, siInstagram, siX } from "simple-icons";
+import { SocialLinks } from "@/components/SocialLinks";
 import { Footer } from "@/components/Footer";
-
-/* ─── SVG BRAND ICONS ─────────────────────────────────────── */
-function XIcon({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg
-      role="img"
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      className={className}
-      aria-hidden="true"
-    >
-      <path d={siX.path} />
-    </svg>
-  );
-}
-
-function InstagramIcon({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg
-      role="img"
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      className={className}
-      aria-hidden="true"
-    >
-      <path d={siInstagram.path} />
-    </svg>
-  );
-}
-
-function LinkedInIcon({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg
-      role="img"
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      className={className}
-      aria-hidden="true"
-    >
-      <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
-    </svg>
-  );
-}
-
-function GitHubIcon({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg role="img" viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-      <path d={siGithub.path} />
-    </svg>
-  );
-}
-
-/* ─── VERIFIED OFFICIAL SOCIAL CHANNELS ────────────────────── */
-const OFFICIAL_CHANNELS = [
-  {
-    name: "X",
-    href: "https://x.com/applivo_agent",
-    tooltip: "Follow @applivo_agent on X",
-    icon: XIcon,
-  },
-  {
-    name: "Instagram",
-    href: "https://www.instagram.com/applivo.in/",
-    tooltip: "Follow @applivo.in on Instagram",
-    icon: InstagramIcon,
-  },
-  {
-    name: "LinkedIn",
-    href: "https://www.linkedin.com/company/applivo-agent/",
-    tooltip: "Connect with Applivo on LinkedIn",
-    icon: LinkedInIcon,
-  },
-  {
-    name: "GitHub",
-    href: "https://github.com/Applivo-Agent",
-    tooltip: "Applivo on GitHub",
-    icon: GitHubIcon,
-  },
-];
 
 const FIELD =
   "w-full rounded-[10px] border bg-[#ffffff]/[0.03] px-3.5 text-[13.5px] text-[#f4f4f5] placeholder:text-[#5f5f66] outline-none transition-colors focus:border-[#ffffff]/[0.25] focus:bg-[#ffffff]/[0.05] [html.light_&]:bg-[#ffffff] [html.light_&]:text-[#18181b] [html.light_&]:placeholder:text-[#a1a1aa] [html.light_&]:focus:border-[#0f0f11]/[0.3]";
@@ -224,24 +145,7 @@ export default function ContactPage() {
               Questions about your account, Razorpay billing, privacy/data requests, integrations, or an application run? Include your account email and the page URL so we can help quickly.
             </p>
 
-            <div className="mt-8 flex items-center gap-4">
-              {OFFICIAL_CHANNELS.map((c) => {
-                const Icon = c.icon;
-                return (
-                  <a
-                    key={c.name}
-                    href={c.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={c.tooltip}
-                    title={c.name}
-                    className="rounded text-zinc-500 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/40 [html.light_&]:hover:text-[#18181b]"
-                  >
-                    <Icon className="h-[17px] w-[17px]" />
-                  </a>
-                );
-              })}
-            </div>
+            <SocialLinks className="mt-8" />
 
             <p className="mt-6 text-[12.5px] text-zinc-500">
               Looking for setup help? Read the{" "}

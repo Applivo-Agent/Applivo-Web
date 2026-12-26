@@ -176,7 +176,7 @@ export function UserDetail({ userId }: { userId: string }) {
 
   if (error) {
     return (
-      <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-300 text-[13px]">
+      <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-300 text-[12px]">
         {error}
       </div>
     );
@@ -186,7 +186,7 @@ export function UserDetail({ userId }: { userId: string }) {
     return (
       <div className="py-20 text-center text-zinc-500">
         <Loader2 className="h-6 w-6 animate-spin mx-auto mb-2 text-zinc-500" />
-        <p className="text-[13px]">Loading user profile...</p>
+        <p className="text-[12px]">Loading user profile...</p>
       </div>
     );
   }
@@ -203,7 +203,7 @@ export function UserDetail({ userId }: { userId: string }) {
       {/* Back button */}
       <Link
         href="/admin/users"
-        className="inline-flex items-center gap-1.5 text-[11.5px] text-zinc-400 hover:text-white transition-colors"
+        className="inline-flex items-center gap-1.5 text-[11px] text-zinc-400 hover:text-white transition-colors"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
         <span>Back to Users</span>
@@ -214,28 +214,28 @@ export function UserDetail({ userId }: { userId: string }) {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           {/* Avatar & User Details */}
           <div className="flex items-center gap-3">
-            <div className="h-8 w-8 rounded-lg bg-gradient-to-tr from-zinc-700 to-zinc-600 text-white text-[12px] font-semibold flex items-center justify-center shrink-0 border border-white/10 shadow-sm">
+            <div className="h-8 w-8 rounded-lg bg-gradient-to-tr from-zinc-700 to-zinc-600 text-white text-[11px] font-semibold flex items-center justify-center shrink-0 border border-white/10 shadow-sm">
               {initials}
             </div>
             <div className="space-y-0.5 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-[length:var(--fs-title)] font-normal leading-7 text-white tracking-[-0.01em] truncate">
+                <h1 className="text-[16px] font-semibold leading-6 tracking-tight text-white truncate">
                   {d.full_name || d.email}
                 </h1>
                 <StatusChip
                   status={d.is_active ? "active" : "neutral"}
                   label={d.is_active ? "Active" : "Deactivated"}
                 />
-                <span className="px-1.5 py-0.5 rounded text-[10.5px] font-medium bg-white/[0.04] text-zinc-300 border border-[var(--app-border-strong)]">
+                <span className="px-1.5 py-0.5 rounded text-[11px] font-medium bg-white/[0.04] text-zinc-300 border border-[var(--app-border-strong)]">
                   {d.plan ? titleCase(d.plan) : "Free / No Plan"}
                 </span>
                 {d.is_superuser && (
-                  <span className="px-1.5 py-0.5 rounded text-[10px] bg-white text-black font-semibold">
+                  <span className="px-1.5 py-0.5 rounded text-[11px] bg-white text-black font-semibold">
                     Admin
                   </span>
                 )}
               </div>
-              <div className="text-[13px] text-zinc-400">{d.email}</div>
+              <div className="text-[12px] text-zinc-400">{d.email}</div>
               <div className="flex items-center gap-1.5 pt-0.5">
                 <span className="text-[11px] text-zinc-500">ID:</span>
                 <CopyId id={d.id} />
@@ -249,7 +249,7 @@ export function UserDetail({ userId }: { userId: string }) {
               <button
                 disabled={busy}
                 onClick={() => setDeactivateOpen(true)}
-                className="h-8 px-3 rounded-md border border-rose-500/30 text-rose-300 hover:bg-rose-500/10 text-[12px] font-medium transition-colors"
+                className="h-8 px-3 rounded-md border border-rose-500/30 text-rose-300 hover:bg-rose-500/10 text-[11px] font-medium transition-colors"
               >
                 Deactivate
               </button>
@@ -257,7 +257,7 @@ export function UserDetail({ userId }: { userId: string }) {
               <button
                 disabled={busy}
                 onClick={handleReactivate}
-                className="h-8 px-3 rounded-md border border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/10 text-[12px] font-medium transition-colors"
+                className="h-8 px-3 rounded-md border border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/10 text-[11px] font-medium transition-colors"
               >
                 Reactivate
               </button>
@@ -267,7 +267,7 @@ export function UserDetail({ userId }: { userId: string }) {
               <select
                 value={plan}
                 onChange={(e) => setPlan(e.target.value)}
-                className="h-8 px-2 rounded-md bg-[var(--app-card)] border border-[var(--app-border-strong)] text-[12px] text-zinc-200 outline-none"
+                className="h-8 px-2 rounded-md bg-[var(--app-card)] border border-[var(--app-border-strong)] text-[11px] text-zinc-200 outline-none"
               >
                 {PLANS.map((p) => (
                   <option key={p} value={p}>
@@ -278,7 +278,7 @@ export function UserDetail({ userId }: { userId: string }) {
               <button
                 disabled={busy}
                 onClick={handleChangePlan}
-                className="h-8 px-2.5 rounded-md bg-[var(--app-card)] hover:bg-white/[0.08] border border-[var(--app-border-strong)] text-white text-[12px] font-medium transition-colors"
+                className="h-8 px-2.5 rounded-md bg-[var(--app-card)] hover:bg-white/[0.08] border border-[var(--app-border-strong)] text-white text-[11px] font-medium transition-colors"
               >
                 Set Plan
               </button>
@@ -287,7 +287,7 @@ export function UserDetail({ userId }: { userId: string }) {
             <button
               disabled={busy}
               onClick={() => setGrantPlanOpen(true)}
-              className="flex items-center gap-1.5 h-8 px-2.5 rounded-md bg-white/[0.04] border border-[var(--app-border-strong)] text-zinc-200 hover:bg-white/[0.08] text-[12px] font-medium transition-colors"
+              className="flex items-center gap-1.5 h-8 px-2.5 rounded-md bg-white/[0.04] border border-[var(--app-border-strong)] text-zinc-200 hover:bg-white/[0.08] text-[11px] font-medium transition-colors"
             >
               <Gift className="h-3.5 w-3.5" />
               <span>Grant Free...</span>
@@ -318,18 +318,18 @@ export function UserDetail({ userId }: { userId: string }) {
               return (
                 <div className="p-3.5 rounded-lg bg-[var(--app-card)] border border-[var(--app-border-strong)] space-y-1">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11.5px] text-zinc-400 font-medium">
+                    <span className="text-[11px] text-zinc-400 font-medium">
                       Applications submitted
                     </span>
                     {rate !== null && (
-                      <span className="text-[10.5px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium">
+                      <span className="text-[11px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium">
                         {rate}% finished rate
                       </span>
                     )}
                   </div>
-                  <div className="text-[20px] font-semibold text-white tabular-nums flex items-baseline gap-2">
+                  <div className="text-[18px] font-semibold text-white tabular-nums flex items-baseline gap-2">
                     {d.applications_count}
-                    <span className="text-[12px] font-normal text-zinc-500">
+                    <span className="text-[11px] font-normal text-zinc-500">
                       / {d.applications_total} total
                     </span>
                   </div>
@@ -353,33 +353,33 @@ export function UserDetail({ userId }: { userId: string }) {
             })()}
 
             <div className="p-3.5 rounded-lg bg-[var(--app-card)] border border-[var(--app-border-strong)] space-y-0.5">
-              <span className="text-[11.5px] text-zinc-400 font-medium">
+              <span className="text-[11px] text-zinc-400 font-medium">
                 AI messages (month)
               </span>
-              <div className="text-[20px] font-semibold text-white tabular-nums">
+              <div className="text-[18px] font-semibold text-white tabular-nums">
                 {d.ai_credits_used} / {d.ai_credits_limit || "∞"}
               </div>
-              <span className="text-[11.5px] text-zinc-500">Consumed against tier limit</span>
+              <span className="text-[11px] text-zinc-500">Consumed against tier limit</span>
             </div>
 
             <div className="p-3.5 rounded-lg bg-[var(--app-card)] border border-[var(--app-border-strong)] space-y-0.5">
-              <span className="text-[11.5px] text-zinc-400 font-medium">
+              <span className="text-[11px] text-zinc-400 font-medium">
                 Lifetime AI tokens
               </span>
-              <div className="text-[20px] font-semibold text-white tabular-nums">
+              <div className="text-[18px] font-semibold text-white tabular-nums">
                 {d.total_tokens.toLocaleString()}
               </div>
-              <span className="text-[11.5px] text-zinc-500">Across all provider calls</span>
+              <span className="text-[11px] text-zinc-500">Across all provider calls</span>
             </div>
 
             <div className="p-3.5 rounded-lg bg-[var(--app-card)] border border-[var(--app-border-strong)] space-y-0.5">
-              <span className="text-[11.5px] text-zinc-400 font-medium">
+              <span className="text-[11px] text-zinc-400 font-medium">
                 Profile completeness
               </span>
-              <div className="text-[20px] font-semibold text-white">
+              <div className="text-[18px] font-semibold text-white">
                 {d.profile_complete ? "Complete" : "Incomplete"}
               </div>
-              <span className="text-[11.5px] text-zinc-500">CV and credentials uploaded</span>
+              <span className="text-[11px] text-zinc-500">CV and credentials uploaded</span>
             </div>
           </div>
 
@@ -387,13 +387,13 @@ export function UserDetail({ userId }: { userId: string }) {
           <Card className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5">
             <div className="space-y-0.5">
               <div className="flex items-center gap-2">
-                <span className="text-[13.5px] font-semibold text-white">AI Engine Access:</span>
+                <span className="text-[13px] font-semibold text-white">AI Engine Access:</span>
                 <StatusChip
                   status={d.ai_disabled ? "danger" : "success"}
                   label={d.ai_disabled ? "Access Paused" : "Access Active"}
                 />
               </div>
-              <p className="text-[12px] text-zinc-400">
+              <p className="text-[11px] text-zinc-400">
                 {d.ai_disabled
                   ? `Reason: "${d.ai_disabled_reason ?? "Administrative hold"}"${
                       d.ai_disabled_until ? ` · Paused until ${fmtDate(d.ai_disabled_until)}` : ""
@@ -406,7 +406,7 @@ export function UserDetail({ userId }: { userId: string }) {
               <button
                 disabled={busy}
                 onClick={handleResumeAi}
-                className="flex items-center gap-1.5 h-8 px-3 rounded-md bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/20 text-[12px] font-medium transition-colors shrink-0"
+                className="flex items-center gap-1.5 h-8 px-3 rounded-md bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/20 text-[11px] font-medium transition-colors shrink-0"
               >
                 <Play className="h-3.5 w-3.5" />
                 <span>Resume AI Access</span>
@@ -415,7 +415,7 @@ export function UserDetail({ userId }: { userId: string }) {
               <button
                 disabled={busy}
                 onClick={() => setPauseAiOpen(true)}
-                className="flex items-center gap-1.5 h-8 px-3 rounded-md bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 border border-white/10 text-[12px] font-medium transition-colors shrink-0"
+                className="flex items-center gap-1.5 h-8 px-3 rounded-md bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 border border-white/10 text-[11px] font-medium transition-colors shrink-0"
               >
                 <Pause className="h-3.5 w-3.5" />
                 <span>Pause AI Access</span>
@@ -426,7 +426,7 @@ export function UserDetail({ userId }: { userId: string }) {
           {/* User Details Grid */}
           <Card>
             <CardHeader title="Account Details" description="System timestamps and profile attributes" />
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2 text-[13px]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2 text-[12px]">
               <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/[0.04] flex justify-between">
                 <span className="text-zinc-500 font-medium">Joined:</span>
                 <span className="text-zinc-200 tabular-nums">{fmtDate(d.created_at)}</span>
@@ -457,12 +457,18 @@ export function UserDetail({ userId }: { userId: string }) {
       {tab === "AI Usage" && (
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-[12px] text-zinc-400">Analysis window:</span>
+            <span className="text-[11px] text-zinc-400">Analysis window:</span>
             <div className="flex items-center gap-2">
+              <Link
+                href={`/admin/ai/traces?search=${encodeURIComponent(userId)}`}
+                className="h-8 px-2.5 inline-flex items-center rounded-md border border-[var(--app-border-strong)] text-[11px] text-zinc-300 hover:text-white"
+              >
+                View AI traces
+              </Link>
               <select
                 value={days}
                 onChange={(e) => setDays(Number(e.target.value))}
-                className="h-8 px-2 rounded-md bg-[var(--app-card)] border border-[var(--app-border-strong)] text-white text-[12px] outline-none"
+                className="h-8 px-2 rounded-md bg-[var(--app-card)] border border-[var(--app-border-strong)] text-white text-[11px] outline-none"
               >
                 <option value={7}>Last 7 Days</option>
                 <option value={30}>Last 30 Days</option>
@@ -471,11 +477,11 @@ export function UserDetail({ userId }: { userId: string }) {
             </div>
           </div>
 
-          {usageError && <p className="text-[13px] text-rose-400">{usageError}</p>}
+          {usageError && <p className="text-[12px] text-rose-400">{usageError}</p>}
           {!usage && !usageError && (
             <div className="py-10 text-center text-zinc-500">
               <Loader2 className="h-5 w-5 animate-spin mx-auto mb-2 text-zinc-500" />
-              <p className="text-[13px]">Compiling user usage ledger...</p>
+              <p className="text-[12px]">Compiling user usage ledger...</p>
             </div>
           )}
 
@@ -483,37 +489,37 @@ export function UserDetail({ userId }: { userId: string }) {
             <>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="p-3.5 rounded-lg bg-[var(--app-card)] border border-[var(--app-border-strong)] space-y-0.5">
-                  <span className="text-[11.5px] text-zinc-400 font-medium">
+                  <span className="text-[11px] text-zinc-400 font-medium">
                     Requests made
                   </span>
-                  <div className="text-[20px] font-semibold text-white tabular-nums">
+                  <div className="text-[18px] font-semibold text-white tabular-nums">
                     {usage.totals.requests.toLocaleString()}
                   </div>
-                  <span className="text-[11.5px] text-zinc-500">
+                  <span className="text-[11px] text-zinc-500">
                     {usage.totals.calls} attempts ({usage.totals.failed_calls} failed)
                   </span>
                 </div>
 
                 <div className="p-3.5 rounded-lg bg-[var(--app-card)] border border-[var(--app-border-strong)] space-y-0.5">
-                  <span className="text-[11.5px] text-zinc-400 font-medium">
+                  <span className="text-[11px] text-zinc-400 font-medium">
                     Tokens consumed
                   </span>
-                  <div className="text-[20px] font-semibold text-white tabular-nums">
+                  <div className="text-[18px] font-semibold text-white tabular-nums">
                     {(usage.totals.input_tokens + usage.totals.output_tokens).toLocaleString()}
                   </div>
-                  <span className="text-[11.5px] text-zinc-500">
+                  <span className="text-[11px] text-zinc-500">
                     {usage.totals.cached_tokens.toLocaleString()} cached tokens
                   </span>
                 </div>
 
                 <div className="p-3.5 rounded-lg bg-[var(--app-card)] border border-[var(--app-border-strong)] space-y-0.5">
-                  <span className="text-[11.5px] text-zinc-400 font-medium">
+                  <span className="text-[11px] text-zinc-400 font-medium">
                     Applivo cost
                   </span>
-                  <div className="text-[20px] font-semibold text-white tabular-nums">
+                  <div className="text-[18px] font-semibold text-white tabular-nums">
                     {formatAdaptiveUsd(usage.totals.reported_cost_usd + usage.totals.estimated_only_cost_usd)}
                   </div>
-                  <span className="text-[11.5px] text-zinc-500">Inference ledger spend</span>
+                  <span className="text-[11px] text-zinc-500">Inference ledger spend</span>
                 </div>
               </div>
 
@@ -521,9 +527,9 @@ export function UserDetail({ userId }: { userId: string }) {
               <Card>
                 <CardHeader title="Usage By Model" description="Inference breakdown for this user" />
                 <div className="overflow-x-auto mt-2">
-                  <table className="w-full text-left text-[13px] border-collapse">
+                  <table className="w-full text-left text-[12px] border-collapse">
                     <thead>
-                      <tr className="h-8 border-b border-white/[0.06] text-[11.5px] font-medium text-zinc-400 normal-case">
+                      <tr className="h-8 border-b border-white/[0.06] text-[11px] font-medium text-zinc-400">
                         <th className="py-1 px-3.5 first:pl-0 font-medium">Model</th>
                         <th className="py-1 px-3.5 font-medium">Calls</th>
                         <th className="py-1 px-3.5 font-medium">Tokens (in / out)</th>
@@ -560,9 +566,9 @@ export function UserDetail({ userId }: { userId: string }) {
             description="Active billing agreements and past subscriptions"
           />
           <div className="overflow-x-auto mt-2">
-            <table className="w-full text-left text-[13px] border-collapse">
+            <table className="w-full text-left text-[12px] border-collapse">
               <thead>
-                <tr className="h-8 border-b border-white/[0.06] text-[11.5px] font-medium text-zinc-400 normal-case">
+                <tr className="h-8 border-b border-white/[0.06] text-[11px] font-medium text-zinc-400">
                   <th className="py-1 px-3.5 first:pl-0 font-medium">Plan tier</th>
                   <th className="py-1 px-3.5 font-medium">Status</th>
                   <th className="py-1 px-3.5 font-medium">Subscription ID</th>
@@ -607,9 +613,9 @@ export function UserDetail({ userId }: { userId: string }) {
         <Card>
           <CardHeader title="Payment History" description="Transactional receipts and Razorpay orders" />
           <div className="overflow-x-auto mt-2">
-            <table className="w-full text-left text-[13px] border-collapse">
+            <table className="w-full text-left text-[12px] border-collapse">
               <thead>
-                <tr className="h-8 border-b border-white/[0.06] text-[11.5px] font-medium text-zinc-400 normal-case">
+                <tr className="h-8 border-b border-white/[0.06] text-[11px] font-medium text-zinc-400">
                   <th className="py-1 px-3.5 first:pl-0 font-medium">Amount</th>
                   <th className="py-1 px-3.5 font-medium">Plan</th>
                   <th className="py-1 px-3.5 font-medium">Status</th>
@@ -671,7 +677,7 @@ export function UserDetail({ userId }: { userId: string }) {
       {/* Grant Plan Dialog */}
       {grantPlanOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 animate-in fade-in"
+          className="fixed inset-0 !m-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 animate-in fade-in"
           onClick={() => setGrantPlanOpen(false)}
         >
           <div
@@ -679,8 +685,8 @@ export function UserDetail({ userId }: { userId: string }) {
             onClick={(e) => e.stopPropagation()}
           >
             <div>
-              <h2 className="text-[13.5px] font-semibold text-white tracking-[-0.01em]">Grant Complimentary Plan</h2>
-              <p className="text-[12px] text-zinc-400 mt-0.5 truncate">
+              <h2 className="text-[13px] font-semibold text-white">Grant Complimentary Plan</h2>
+              <p className="text-[11px] text-zinc-400 mt-0.5 truncate">
                 Assign a free {plan} plan to {d.email} with an explicit validity period.
               </p>
             </div>
@@ -695,7 +701,7 @@ export function UserDetail({ userId }: { userId: string }) {
               className="space-y-3 pt-1"
             >
               <div className="space-y-1">
-                <label className="text-[11.5px] font-medium text-zinc-300">Duration (days, 1–365)</label>
+                <label className="text-[11px] font-medium text-zinc-300">Duration (days, 1–365)</label>
                 <input
                   type="number"
                   min={1}
@@ -703,18 +709,18 @@ export function UserDetail({ userId }: { userId: string }) {
                   required
                   value={grantDays}
                   onChange={(e) => setGrantDays(e.target.value)}
-                  className="w-full h-8 px-2.5 rounded-md bg-[var(--app-card)] border border-[var(--app-border-strong)] text-white tabular-nums text-[13px] outline-none"
+                  className="w-full h-8 px-2.5 rounded-md bg-[var(--app-card)] border border-[var(--app-border-strong)] text-white tabular-nums text-[12px] outline-none"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="text-[11.5px] font-medium text-zinc-300">Audit reason (required)</label>
+                <label className="text-[11px] font-medium text-zinc-300">Audit reason (required)</label>
                 <textarea
                   name="reason"
                   required
                   rows={2}
                   placeholder="Reason for granting complimentary tier..."
-                  className="w-full p-2.5 rounded-md bg-[var(--app-card)] border border-[var(--app-border-strong)] text-white text-[13px] outline-none resize-none"
+                  className="w-full p-2.5 rounded-md bg-[var(--app-card)] border border-[var(--app-border-strong)] text-white text-[12px] outline-none resize-none"
                 />
               </div>
 
@@ -722,13 +728,13 @@ export function UserDetail({ userId }: { userId: string }) {
                 <button
                   type="button"
                   onClick={() => setGrantPlanOpen(false)}
-                  className="h-8 px-3 rounded-md text-[12px] text-zinc-400 hover:text-white transition-colors"
+                  className="h-8 px-3 rounded-md text-[11px] text-zinc-400 hover:text-white transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="h-8 px-3 rounded-md bg-white text-black text-[12px] font-semibold hover:bg-zinc-200 transition-colors"
+                  className="h-8 px-3 rounded-md bg-white text-black text-[11px] font-semibold hover:bg-zinc-200 transition-colors"
                 >
                   Grant Plan
                 </button>
@@ -741,7 +747,7 @@ export function UserDetail({ userId }: { userId: string }) {
       {/* Pause AI Dialog */}
       {pauseAiOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 animate-in fade-in"
+          className="fixed inset-0 !m-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 animate-in fade-in"
           onClick={() => setPauseAiOpen(false)}
         >
           <div
@@ -749,8 +755,8 @@ export function UserDetail({ userId }: { userId: string }) {
             onClick={(e) => e.stopPropagation()}
           >
             <div>
-              <h2 className="text-[13.5px] font-semibold text-white tracking-[-0.01em]">Pause AI Access</h2>
-              <p className="text-[12px] text-zinc-400 mt-0.5 truncate">
+              <h2 className="text-[13px] font-semibold text-white">Pause AI Access</h2>
+              <p className="text-[11px] text-zinc-400 mt-0.5 truncate">
                 Block {d.email} from executing automated AI model requests.
               </p>
             </div>
@@ -765,24 +771,24 @@ export function UserDetail({ userId }: { userId: string }) {
               className="space-y-3 pt-1"
             >
               <div className="space-y-1">
-                <label className="text-[11.5px] font-medium text-zinc-300">Pause until date (optional)</label>
+                <label className="text-[11px] font-medium text-zinc-300">Pause until date (optional)</label>
                 <input
                   type="datetime-local"
                   value={pauseUntil}
                   onChange={(e) => setPauseUntil(e.target.value)}
-                  className="w-full h-8 px-2.5 rounded-md bg-[var(--app-card)] border border-[var(--app-border-strong)] text-white tabular-nums text-[13px] outline-none"
+                  className="w-full h-8 px-2.5 rounded-md bg-[var(--app-card)] border border-[var(--app-border-strong)] text-white tabular-nums text-[12px] outline-none"
                 />
                 <span className="text-[11px] text-zinc-500">Leave empty for indefinite pause</span>
               </div>
 
               <div className="space-y-1">
-                <label className="text-[11.5px] font-medium text-zinc-300">Audit reason (required)</label>
+                <label className="text-[11px] font-medium text-zinc-300">Audit reason (required)</label>
                 <textarea
                   name="reason"
                   required
                   rows={2}
                   placeholder="Explain why AI access is being suspended..."
-                  className="w-full p-2.5 rounded-md bg-[var(--app-card)] border border-[var(--app-border-strong)] text-white text-[13px] outline-none resize-none"
+                  className="w-full p-2.5 rounded-md bg-[var(--app-card)] border border-[var(--app-border-strong)] text-white text-[12px] outline-none resize-none"
                 />
               </div>
 
@@ -790,13 +796,13 @@ export function UserDetail({ userId }: { userId: string }) {
                 <button
                   type="button"
                   onClick={() => setPauseAiOpen(false)}
-                  className="h-8 px-3 rounded-md text-[12px] text-zinc-400 hover:text-white transition-colors"
+                  className="h-8 px-3 rounded-md text-[11px] text-zinc-400 hover:text-white transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="h-8 px-3 rounded-md bg-rose-500 text-white text-[12px] font-semibold hover:bg-rose-600 transition-colors"
+                  className="h-8 px-3 rounded-md bg-rose-500 text-white text-[11px] font-semibold hover:bg-rose-600 transition-colors"
                 >
                   Pause Access
                 </button>

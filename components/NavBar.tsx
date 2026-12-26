@@ -42,7 +42,6 @@ const NAV: NavEntry[] = [
         title: "Resources",
         items: [
           { label: "Getting started", sub: "Set up in minutes", href: "/docs/quick-start" },
-          { label: "FAQ", sub: "Common questions", href: "/docs/faq" },
           { label: "Blog", sub: "Latest insights", href: "/blog" },
           { label: "Gallery", sub: "Films, posters and clips", href: "/gallery" },
         ],

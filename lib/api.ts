@@ -2,7 +2,7 @@ import axios from "axios";
 import { nextQuery, safeNext } from "./safe-redirect";
 
 import { resolveApiBase } from "./url-config";
-import { currentArea, tokenKey, userKey } from "./session-keys";
+import { currentArea, refreshKey, tokenKey, userKey, type SessionArea } from "./session-keys";
 
 // One rule for every call: NEXT_PUBLIC_API_URL (without "/api"); empty in production = same origin.
 export const API_BASE = resolveApiBase({ NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL, NODE_ENV: process.env.NODE_ENV });
@@ -23,14 +23,75 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// Handle 401 globally
+// One refresh at a time per area: parallel 401s wait for the same renewal instead of each spending the refresh token
+// (only the newest refresh token is valid, so a second concurrent refresh would fail and sign the user out).
+/** Only the server saying "not signed in" ends a session. Lost Wi-Fi, a busy server or a restart does not. */
+export function meansSignedOut(error: unknown): boolean {
+  const status = (error as { response?: { status?: number } } | null)?.response?.status;
+  return status === 401 || status === 403;
+}
+
+const refreshing: Partial<Record<SessionArea, Promise<string | null>>> = {};
+
+async function renewAccessToken(area: SessionArea): Promise<string | null> {
+  const pending = refreshing[area];
+  if (pending) return pending;
+  const run = (async () => {
+    const stored = localStorage.getItem(refreshKey(area));
+    if (!stored) return null;
+    try {
+      // A bare axios call: going through `api` would re-enter this interceptor.
+      const res = await axios.post(`${API_BASE}/api/auth/refresh`, { refresh_token: stored }, { timeout: 15000 });
+      localStorage.setItem(tokenKey(area), res.data.access_token);
+      if (res.data.refresh_token) localStorage.setItem(refreshKey(area), res.data.refresh_token);
+      return res.data.access_token as string;
+    } catch (err) {
+      // Another tab may have renewed first with the same refresh token: use what it stored.
+      const latest = localStorage.getItem(refreshKey(area));
+      if (latest && latest !== stored) return localStorage.getItem(tokenKey(area));
+      if (!meansSignedOut(err)) throw err;
+      return null;
+    } finally {
+      delete refreshing[area];
+    }
+  })();
+  refreshing[area] = run;
+  return run;
+}
+
+// Handle 401 globally: renew the access token once, retry the request, and only then sign out.
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
+    // Maintenance Mode: the user app shows the maintenance page; the admin panel is never blocked.
+    if (error.response?.status === 503 && error.response?.data?.detail?.code === "maintenance" && typeof window !== "undefined") {
+      const path = window.location.pathname;
+      if (currentArea() !== "admin" && !path.startsWith("/maintenance")) {
+        window.location.href = "/maintenance?next=" + encodeURIComponent(path + window.location.search);
+      }
+      return Promise.reject(error);
+    }
     if (error.response?.status === 401) {
       if (typeof window !== "undefined") {
         const area = currentArea();
+        const original = error.config as (typeof error.config & { _retried?: boolean }) | undefined;
+        const isAuthCall = typeof original?.url === "string" && /\/auth\/(login|register|refresh|logout)/.test(original.url);
+        if (original && !original._retried && !isAuthCall) {
+          original._retried = true;
+          let fresh: string | null;
+          try {
+            fresh = await renewAccessToken(area);
+          } catch (renewError) {
+            return Promise.reject(renewError);          // could not ask: keep the session, the next request tries again
+          }
+          if (fresh) {
+            original.headers = original.headers ?? {};
+            original.headers.Authorization = `Bearer ${fresh}`;
+            return api.request(original);
+          }
+        }
         localStorage.removeItem(tokenKey(area));
+        localStorage.removeItem(refreshKey(area));
         localStorage.removeItem(userKey(area));
         const path = window.location.pathname.replace(/(.)\/+$/, "$1");      // the static site serves /login/ with a slash
         if (area === "admin") {
@@ -188,8 +249,6 @@ export const agentApi = {
   tasks: (params?: Record<string, unknown>) => api.get("/agent/tasks", { params }),
   run: (data: { task_type: string; payload?: Record<string, unknown> }) =>
     api.post("/agent/run", data),
-  pause: () => api.post("/agent/pause"),
-  resume: () => api.post("/agent/resume"),
   applyOne: (applicationId: string) => api.post(`/agent/apply/${applicationId}`),
 };
 
@@ -267,7 +326,6 @@ export const paymentsApi = {
     api.get(`/payments/${encodeURIComponent(paymentId)}/invoice${view ? "?view=true" : ""}`, { responseType: "blob" }),
   startTrialWithAutopay: (data: { plan: string }) =>
     api.post("/payments/start-trial-with-autopay", data),
-  getAutopayManageUrl: () => api.get("/payments/autopay-manage-url"),
   cancelAutopay: () => api.post("/payments/cancel-autopay"),
 };
 
@@ -299,22 +357,6 @@ export const quotasApi = {
 
 // ─── Platform ─────────────────────────────────────────────────────────────
 export const platformApi = {
-  status: () => api.get("/platform/status"),
-  connect: (data: { platform: string; cookies: string | Record<string, unknown> | unknown[] }) =>
-    api.post("/platform/connect", data),
-  uploadCookies: (data: { platform: string; cookies: string | Record<string, unknown> | unknown[] }) =>
-    api.post("/platform/upload-cookies", data),
-  login: (platform: string, data: { email: string; password: string }) =>
-    api.post(`/platform/login/${platform}`, data, { timeout: 30000 }),
-  loginStatus: (platform: string, taskId: string) =>
-    api.get(`/platform/login/${platform}/status/${taskId}`),
-  validate: (data: Record<string, unknown>) => api.post("/platform/validate", data),
-  disconnect: (platform: string) => api.delete(`/platform/disconnect/${platform}`),
-  invalidate: (platform: string) => api.post(`/platform/invalidate/${platform}`),
-  messages: (platform: string = "internshala", limit: number = 50) =>
-    api.get(`/platform/messages?platform=${platform}&limit=${limit}`),
-  scanMessages: (platform: string = "internshala") =>
-    api.post(`/platform/scan/messages/${platform}`),
   requestIntegration: (data: {
     service_name: string;
     service_url?: string;
@@ -354,8 +396,6 @@ export const settingsV2Api = {
   updateNotifications: (data: Record<string, unknown>) => api.put("/settings/v2/notifications", data),
   notificationStatus: () => api.get("/settings/v2/notifications/status"),
   testNotification: (channel: string) => api.post("/settings/v2/notifications/test", { channel }),
-  updateAutomation: (data: Record<string, unknown>) => api.put("/settings/v2/automation", data),
-  updateStrategy: (data: Record<string, unknown>) => api.put("/settings/v2/strategy", data),
   updateAI: (data: Record<string, unknown>) => api.put("/settings/v2/ai", data),
   getAIModels: () => api.get("/settings/v2/ai/models"),
   getPlatformStatus: () => api.get("/settings/v2/platforms/status"),
@@ -600,38 +640,6 @@ export const integrationsApi = {
 };
 
 
-
-// ─── Communications (user preferences + admin center) ─────────────────────
-export type CommCategory = "announcement" | "newsletter" | "promo" | "service_notice";
-export const commsApi = {
-  getPreferences: () =>
-    api.get<{ preferences: Record<CommCategory, { email: boolean; telegram: boolean }>; categories: CommCategory[]; telegram_linked: boolean; note: string }>("/comms/preferences"),
-  updatePreferences: (preferences: Partial<Record<CommCategory, { email?: boolean; telegram?: boolean }>>) =>
-    api.put("/comms/preferences", { preferences }),
-};
-
-export interface AdminCampaign {
-  id: string; category: CommCategory; title: string; subject: string; body_text: string; channels: string[];
-  audience_filter: { plans: string[]; verified_only: boolean }; status: string;
-  previewed_counts: { email: number; telegram: number; total_messages: number; matching_users: number } | null;
-  created_at: string | null; confirmed_at: string | null; completed_at: string | null;
-}
-export const adminCommsApi = {
-  status: () => api.get<{ environment: string; email_provider: string; bulk_send_enabled: boolean; dev_allowlist_only: boolean; telegram_ready: boolean; config_issues: string[] }>("/admin/comms/status"),
-  list: () => api.get<AdminCampaign[]>("/admin/comms/campaigns"),
-  get: (id: string) => api.get<AdminCampaign & { progress: Record<string, unknown> }>(`/admin/comms/campaigns/${id}`),
-  create: (data: { category: CommCategory; title: string; subject: string; body_text: string; channels: string[]; audience_filter: { plans: string[]; verified_only: boolean } }) =>
-    api.post<AdminCampaign>("/admin/comms/campaigns", data),
-  patch: (id: string, data: Partial<{ title: string; subject: string; body_text: string; channels: string[]; category: CommCategory }>) =>
-    api.patch<AdminCampaign>(`/admin/comms/campaigns/${id}`, data),
-  preview: (id: string) =>
-    api.post<{ counts: Record<string, unknown> & { total_messages: number; email: number; telegram: number }; confirm_hash: string; rendered: { subject: string; html: string; text: string }; bulk_send_enabled: boolean; environment: string; dev_allowlist_only: boolean }>(`/admin/comms/campaigns/${id}/preview`),
-  testSend: (id: string) => api.post(`/admin/comms/campaigns/${id}/test-send`),
-  confirm: (id: string, confirm_hash: string) => api.post(`/admin/comms/campaigns/${id}/confirm`, { confirm_hash }),
-  cancel: (id: string) => api.post(`/admin/comms/campaigns/${id}/cancel`),
-  retry: (id: string) => api.post<{ requeued: number }>(`/admin/comms/campaigns/${id}/retry`),
-  progress: (id: string) => api.get<{ status: string; total: number; done: number; by_channel: Record<string, Record<string, number>>; failures: { recipient_id: string; channel: string; status: string; error: string | null }[]; note: string }>(`/admin/comms/campaigns/${id}/progress`),
-};
 
 // ─── Referral & Earn System ───────────────────────────────────────────────
 export interface ReferralOverview {

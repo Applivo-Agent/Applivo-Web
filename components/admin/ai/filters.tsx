@@ -23,7 +23,7 @@ export function FilterBar({ filters, onChange }: { filters: Filters; onChange: (
       <div className="inline-flex rounded-md border border-[var(--app-border-strong,rgba(255,255,255,0.08))] bg-[var(--app-card)] p-0.5 h-8 items-center">
         {RANGES.map((r) => (
           <button key={r.id} onClick={() => onChange({ range: r.id })}
-            className={cn("h-7 px-2.5 rounded text-[12px] font-medium transition-colors", filters.range === r.id ? "bg-zinc-800 text-white shadow-xs font-semibold" : "text-zinc-400 hover:text-zinc-200")}>
+            className={cn("h-7 px-2.5 rounded text-[11px] font-medium transition-colors", filters.range === r.id ? "bg-zinc-800 text-white shadow-xs font-semibold" : "text-zinc-400 hover:text-zinc-200")}>
             {r.label}
           </button>
         ))}
@@ -31,7 +31,7 @@ export function FilterBar({ filters, onChange }: { filters: Filters; onChange: (
       {filters.range === "custom" && (
         <>
           <input type="date" aria-label="From (UTC)" className={selectCls} value={filters.since} max={filters.until || undefined} onChange={(e) => onChange({ since: e.target.value })} />
-          <span className="text-zinc-600 text-[12px]">→</span>
+          <span className="text-zinc-600 text-[11px]">→</span>
           <input type="date" aria-label="To (UTC, inclusive)" className={selectCls} value={filters.until} min={filters.since || undefined} onChange={(e) => onChange({ until: e.target.value })} />
         </>
       )}
@@ -49,15 +49,15 @@ export function FilterBar({ filters, onChange }: { filters: Filters; onChange: (
       </select>
       <button type="button" aria-pressed={filters.compare} onClick={() => onChange({ compare: !filters.compare })}
         title="Overlay the previous period of the same length on supported charts"
-        className={cn("h-7 px-2.5 rounded-lg border text-[12px] transition-colors", filters.compare ? "bg-white/[0.08] border-white/25 text-white" : "border-[var(--app-border)] text-zinc-400 hover:text-zinc-200")}>
+        className={cn("h-7 px-2.5 rounded-lg border text-[11px] transition-colors", filters.compare ? "bg-white/[0.08] border-white/25 text-white" : "border-[var(--app-border)] text-zinc-400 hover:text-zinc-200")}>
         Compare previous period
       </button>
       {dirty && (
-        <button onClick={() => onChange(DEFAULT_FILTERS)} className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-md border border-[var(--app-border-strong,rgba(255,255,255,0.08))] bg-[var(--app-card)] hover:bg-[var(--sx-bg-202022)] text-[12px] text-zinc-400 hover:text-white transition-colors">
+        <button onClick={() => onChange(DEFAULT_FILTERS)} className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-md border border-[var(--app-border-strong,rgba(255,255,255,0.08))] bg-[var(--app-card)] hover:bg-[var(--sx-bg-202022)] text-[11px] text-zinc-400 hover:text-white transition-colors">
           <RotateCcw className="h-3.5 w-3.5" /> Reset
         </button>
       )}
-      <span className="ml-auto text-[11.5px] text-zinc-500">Times in UTC</span>
+      <span className="ml-auto text-[11px] text-zinc-500">Times in UTC</span>
     </div>
   );
 }

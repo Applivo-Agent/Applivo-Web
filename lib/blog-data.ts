@@ -80,7 +80,7 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
       {
         heading: "System architecture and execution boundary",
         body: [
-          "Applivo splits responsibilities cleanly between cloud orchestration and local browser execution. Ingestion, skill extraction, deterministic scoring math, quota metering, and answer synthesis happen on the FastAPI/Celery backend powered by OpenRouter (openai/gpt-oss-20b with data_collection: deny), while every DOM interaction runs locally inside your signed-in Chrome browser via the Manifest V3 Companion extension.",
+          "Applivo splits responsibilities cleanly between cloud orchestration and local browser execution. Ingestion, skill extraction, deterministic scoring math, quota metering, and answer synthesis happen on Applivo's cloud servers powered by OpenRouter (with data collection disabled), while every form interaction runs locally inside your signed-in Chrome browser via the Applivo extension.",
         ],
         figure: {
           kind: "agent-pipeline",
@@ -92,8 +92,8 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
         body: ["Every run advances through four observable lifecycle stages synced between the dashboard and the extension:"],
         list: [
           "Scan & Filter: Worker ingestion collects Internshala listings and removes roles that fail your stipend, remote/on-site, or exclusion filters before scoring.",
-          "Deterministic Score: Each remaining listing is scored 0–100% using 60% skill overlap (70% required, 30% preferred) plus 40% experience alignment; listings at >= 75% become High Matches.",
-          "Grounded Drafting: Screening questions extracted from the form DOM are answered at /api/ext/answers strictly from facts in your parsed resume and project entries.",
+          "Deterministic Score: Each remaining listing is scored 0–100% using 60% skill overlap (70% required, 30% preferred) plus 40% experience alignment; listings at >= 60% become High Matches.",
+          "Grounded Drafting: Screening questions detected in the application form are answered strictly from verified facts in your parsed resume and project entries.",
           "In-Browser Execution: Forms open one tab at a time inside your signed-in Chrome session, holding for inspection or submitting automatically under run-level authorization.",
         ],
       },
@@ -101,7 +101,7 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
         heading: "Review mode vs Authorised auto-submit",
         body: [
           "In Review mode, the agent completes fields and holds each application as Ready for review so you can edit screening drafts, switch resume templates, or skip the role before clicking submit.",
-          "In Authorised auto-submit mode, you explicitly authorise automated submission for that batch (up to 30 queued applications per run, bounded by your plan's daily UTC quota). Whenever Chrome Companion encounters a CAPTCHA, expired login session, missing required field, or unrecognized DOM widget, it halts cleanly instead of guessing.",
+          "In Authorised auto-submit mode, you explicitly authorise automated submission for that batch (up to 30 queued applications per run, bounded by your plan's daily UTC quota). Whenever the Applivo extension encounters a CAPTCHA, expired login session, missing required field, or unrecognized DOM widget, it halts cleanly instead of guessing.",
         ],
         table: {
           caption: "Table 1 — Operational comparison of Applivo execution modes",
@@ -118,14 +118,14 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
       {
         heading: "Internshala automation, assisted workflows beyond",
         body: [
-          "On Internshala, active paid Starter (₹199/mo), Pro (₹399/mo), and Premium (₹599/mo) subscribers execute the complete discovery-to-submission pipeline in Chrome. On additional boards such as LinkedIn, Indeed, Naukri, and Wellfound (Pro and Premium), Applivo runs job description audits, prepares tailored resumes and answers, and keeps every record tracked while you complete portal submission.",
+          "On Internshala, Starter (₹199/mo), Pro (₹399/mo), and Premium (₹599/mo) subscribers execute the complete discovery-to-submission pipeline in Chrome. On additional boards such as LinkedIn, Indeed, Naukri, and Wellfound (Pro and Premium), Applivo runs job description audits, prepares tailored resumes and answers, and keeps every record tracked while you complete portal submission.",
           "Every application state—from PENDING_APPROVAL and QUEUED to APPLIED, SKIPPED, FAILED, or REJECTED—lands cleanly on one Kanban and Data Table view.",
         ],
       },
       {
         heading: "Getting started cleanly",
         body: [
-          "Register at /register, upload your base resume during onboarding, inspect the extracted profile fields (especially projects, graduation dates, and notice period), connect Chrome Companion via PKCE pairing at /extension/connect, and start with 3 to 5 listings in Review mode before running larger batches.",
+          "Register at /register, upload your base resume during onboarding, inspect the extracted profile fields (especially projects, graduation dates, and notice period), connect the Applivo extension via PKCE pairing at /extension/connect, and start with 3 to 5 listings in Review mode before running larger batches.",
         ],
       },
     ],
@@ -160,7 +160,7 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
         ],
         list: [
           "Catalogue normalization: Aliases like ReactJS, React.js, and react collapse into a canonical identifier so exact wording differences never penalize valid skills.",
-          "Required vs preferred separation: OpenRouter extraction (openai/gpt-oss-20b) partitions skills into mandatory prerequisites and nice-to-have bonuses.",
+          "Required vs preferred separation: OpenRouter AI extraction partitions skills into mandatory prerequisites and nice-to-have bonuses.",
           "Seniority classification: Role level is parsed from title and descriptions so student internships are scored appropriately relative to full-time senior roles.",
           "Hard pre-filters: Location, remote/hybrid eligibility, duration, and minimum stipend run outside the ranking math so disqualifying mismatches do not burn queue slots.",
         ],
@@ -173,7 +173,7 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
         heading: "The exact 60 / 40 mathematical formulation",
         body: [
           "Once extraction finishes, the backend runs pure deterministic math: Final Score = (0.60 * Skill Overlap) + (0.40 * Experience Alignment). Inside the 60% skill term, required skills carry a 70% weight and preferred skills carry 30% (if a posting lists no required skills, preferred skills drive the full 60%).",
-          "Inside the 40% experience term, aligned level scores baseline 70, rising to 80 when a stronger candidate targets an entry/mid role and stepping down to 40 when an entry-level profile targets senior/lead roles. Listings hitting >= 75% are classified as High Match.",
+          "Inside the 40% experience term, aligned level scores baseline 70, rising to 80 when a stronger candidate targets an entry/mid role and stepping down to 40 when an entry-level profile targets senior/lead roles. Listings hitting >= 60% are classified as High Match.",
         ],
         table: {
           caption: "Table 1 — Compatibility score component weights and match bands",
@@ -181,8 +181,8 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
           rows: [
             ["Skill Overlap (Primary)", "60% of total score", "70% Required Skill hits + 30% Preferred Skill hits"],
             ["Experience Alignment", "40% of total score", "70 baseline; 80 senior->junior; 40 junior->senior"],
-            ["High Match Band", "75% – 100%", "Badged High Match on Dashboard KPI & Auto-Queue threshold"],
-            ["Moderate / Low Band", "0% – 74%", "Visible in Jobs feed; review missing skills before applying"],
+            ["High Match Band", "60% – 100%", "Counted as High Match on the Dashboard"],
+            ["Moderate / Low Band", "0% – 59%", "Visible in Jobs feed; review missing skills before applying"],
           ],
         },
         callout: "60% skills overlap plus 40% experience alignment — transparent math, never a black-box guess.",
@@ -216,13 +216,13 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
     altText: "Twisting ribbon of light particles",
     summary:
       "Applications are filled in the Chrome window you already use, signed in as you. Here is why we chose local Chrome execution over remote server logins.",
-    cta: { label: "Install Chrome Companion", href: "/docs/install-extension" },
+    cta: { label: "Install Applivo", href: "/docs/install-extension" },
     content: [
       {
         heading: "The cloud bot shortcut vs local browser security",
         body: [
           "Most bulk-apply automation services run headless Chrome instances inside AWS or DigitalOcean datacenters. To submit a form on your behalf, those services force you to hand over your plaintext account passwords or long-lived session cookies to remote infrastructure.",
-          "From a security and reliability standpoint, cloud browsers create two immediate failures: datacenter IP ranges trigger instant CAPTCHA and Cloudflare walls, and sharing credentials breaks account custody. Applivo took the harder engineering path: executing form fills inside your own signed-in Chrome browser via the Chrome Companion Manifest V3 extension.",
+          "From a security and reliability standpoint, cloud browsers create two immediate failures: datacenter IP ranges trigger instant CAPTCHA and Cloudflare walls, and sharing credentials breaks account custody. Applivo took the harder engineering path: executing form fills inside your own signed-in Chrome browser via the Applivo Manifest V3 extension.",
         ],
         figure: {
           kind: "chrome-extension",
@@ -230,27 +230,27 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
         },
       },
       {
-        heading: "How the Manifest V3 companion executes a run",
-        body: ["Once an active paid plan is verified, Chrome Companion coordinates four strict stages locally:"],
+        heading: "How the extension executes a run",
+        body: ["Once a plan or free trial is verified, the Applivo extension coordinates four strict stages locally:"],
         list: [
-          "PKCE Pairing Handshake: /extension/connect establishes a scoped ext_token saved in chrome.storage.local; no raw password ever enters extension code.",
+          "PKCE Pairing Handshake: Connecting your extension establishes a scoped, revocable pairing token stored locally in Chrome; no account password ever enters the extension.",
           "Sequential Single-Tab Control: When a run starts, the extension navigates one active tab per listing rather than spawning dozens of parallel background tabs.",
-          "DOM Label Extraction & /api/ext/answers: Content scripts read visible form questions, textareas, and radio choices, requesting profile-grounded drafts over HTTPS.",
-          "Human-Paced Input & Verification Gate: Answers are typed with realistic event dispatch; forms either hold in Review mode or submit and verify the portal receipt (#internshala_resume_success).",
+          "Question Detection & Grounded Drafting: The extension reads visible form questions, text fields, and multiple-choice options, requesting profile-grounded drafts over encrypted HTTPS.",
+          "Human-Paced Input & Verification Gate: Answers are entered naturally; forms either pause in Review mode or submit and verify the portal's official confirmation receipt.",
         ],
       },
       {
         heading: "Bounded permissions and zero credential custody",
         body: [
-          "Applivo Companion requests only four core Chrome permissions (storage, alarms, activeTab, and scripting) scoped to declared hosts. It holds zero permission to read bookmarks, banking sessions, unrelated tabs, or saved Chrome passwords.",
+          "The Applivo extension requests only four core Chrome permissions (storage, alarms, activeTab, and scripting) scoped to declared hosts. It holds zero permission to read bookmarks, banking sessions, unrelated tabs, or saved Chrome passwords.",
           "When a portal challenges your identity—through a CAPTCHA, one-time email OTP, or session expiry—Applivo refuses to brute-force or bypass it. The run pauses automatically so you solve the prompt directly in your own browser before resuming.",
         ],
         table: {
           caption: "Table 1 — Cloud headless automation vs Applivo local Chrome architecture",
-          head: ["Security Property", "Cloud Datacenter Bots", "Applivo Chrome Companion"],
+          head: ["Security Property", "Cloud Datacenter Bots", "Applivo extension"],
           rows: [
             ["Network Origin", "Shared cloud / proxy IP addresses", "Candidate's own residential connection"],
-            ["Credential Custody", "Requires password or full cookie upload", "PKCE ext_token; zero stored passwords"],
+            ["Credential Custody", "Requires password or full cookie upload", "Scoped pairing credential; zero stored passwords"],
             ["Anti-Bot Inspection", "Invisible headless DOM execution", "Standard Chrome tab inspectable anytime"],
             ["Challenge Handling", "Often fails or attempts risky bypasses", "Pauses run for candidate intervention"],
           ],
@@ -260,8 +260,8 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
       {
         heading: "Operational trade-offs you should understand",
         body: [
-          "Because Chrome Companion acts in your live browser session, Google Chrome needs to stay open while a run executes (typically taking a few seconds per application). Job discovery scraping and match scoring continue independently on the backend.",
-          "Employer forms can also change markup without notice or embed unrecognized custom file widgets. When required answers cannot be filled confidently, Chrome Companion halts that item as needs_attention or failed rather than submitting broken data under your name.",
+          "Because the Applivo extension acts in your live browser session, Google Chrome needs to stay open while a run executes (typically taking a few seconds per application). Job discovery scraping and match scoring continue independently on the backend.",
+          "Employer forms can also change markup without notice or embed unrecognized custom file widgets. When required answers cannot be filled confidently, the Applivo extension halts that item as needs_attention or failed rather than submitting broken data under your name.",
         ],
       },
     ],
@@ -292,7 +292,7 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
       {
         heading: "State machine: Review hold vs Authorised auto-submit",
         body: [
-          "Both modes share identical AI screening synthesis, pre-submit field validation, and Chrome Companion keystroke dispatch. They diverge strictly at the final submission trigger based on your explicit run policy:",
+          "Both modes share identical AI screening synthesis, pre-submit field validation, and Chrome extension keystroke dispatch. They diverge strictly at the final submission trigger based on your explicit run policy:",
         ],
         figure: {
           kind: "review-vs-autosubmit",
@@ -301,8 +301,8 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
         list: [
           "Match Context: Displays compatibility score, required skills matched, and missing competencies before you spend a daily slot.",
           "Inline Screening Drafts: Every question prompt and generated answer sits side by side so you can swap generic phrasing for specific project metrics.",
-          "Pre-Submit Integrity Check: /api/ext/runs/{id}/submit-check validates remaining UTC quota, required checkboxes, and character counts.",
-          "Uncertain Outcome Guard: If confirmation does not appear cleanly within timeout, the application enters uncertain_outcome rather than retrying blindly.",
+          "Pre-Submit Integrity Check: Server-side validation confirms your remaining UTC daily quota, required checkboxes, and character counts before submission.",
+          "Uncertain Outcome Guard: If a clear confirmation receipt does not appear within timeout, the application pauses as Uncertain Outcome rather than retrying blindly.",
         ],
       },
       {
@@ -333,7 +333,7 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
       {
         heading: "Handling pauses, CAPTCHAs, and uncertain outcomes",
         body: [
-          "Automated runs prioritize safety over blind throughput. Whenever Chrome Companion encounters a CAPTCHA challenge, an expired login cookie redirect, or a custom required form control outside known templates, the stage immediately transitions to needs_attention instead of submitting broken data.",
+          "Automated runs prioritize safety over blind throughput. Whenever the Applivo extension encounters a CAPTCHA challenge, an expired login cookie redirect, or a custom required form control outside known templates, the stage immediately transitions to needs_attention instead of submitting broken data.",
           "Similarly, if a submit click triggers a slow portal spinner without a verifiable receipt banner within timeout, Applivo marks the record as uncertain_outcome and blocks automatic retries so you never submit a duplicate application accidentally.",
         ],
       },
@@ -365,7 +365,7 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
       {
         heading: "Grounded answer synthesis architecture",
         body: [
-          "Applivo never invents fake internships, inflated durations, or unverified tools to score points. When Chrome Companion detects questions in a form, /api/ext/answers combines strictly verified fields from your profile and parsed resume before calling OpenRouter (openai/gpt-oss-20b with data collection disabled).",
+          "Applivo never invents fake internships, inflated durations, or unverified tools to score points. When the Applivo extension detects questions in a form, Applivo combines strictly verified fields from your profile and parsed resume before generating drafts via OpenRouter (with data collection disabled).",
         ],
         figure: {
           kind: "screening-grounding",
@@ -473,7 +473,7 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
       {
         heading: "Master profile + role-tailored LaTeX variants",
         body: [
-          "Maintain up to three baseline resumes in Applivo (for example, Backend/Systems, Full-Stack/Frontend, or Data/ML) or compile one of the seven built-in LaTeX templates (academic, harshibar, iiit, mteck, professional, puneet, clean) with one-click Overleaf source export.",
+          "Maintain up to three baseline resumes in Applivo (for example, Backend/Systems, Full-Stack/Frontend, or Data/ML) or compile one of the six built-in LaTeX templates (academic, harshibar, iiit, professional, puneet, clean) with one-click Overleaf source export.",
         ],
       },
       {
@@ -538,9 +538,9 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
           caption: "Table 1 — Verified Applivo subscription plan specifications (INR)",
           head: ["Tier", "Daily App Cap", "Analyze Token Cap", "Key Capabilities"],
           rows: [
-            ["Starter (₹199/mo)", "50 / day", "25k/run · 120k/mo", "Internshala Chrome automation (post-trial) + Tracker"],
-            ["Pro (₹399/mo)", "100 / day", "60k/run · 600k/mo", "Cover letters, Interviews, Follow-ups & 7 assisted boards"],
-            ["Premium (₹599/mo)", "150 / day", "120k/run · 1.2M/mo", "Advanced analytics, Market insights & priority queue"],
+            ["Starter (₹199/mo)", "50 / day", "25k/run · 600k/mo", "Internshala Chrome automation + Tracker"],
+            ["Pro (₹399/mo)", "100 / day", "60k/run · 1.2M/mo", "Cover letters, Interviews, Follow-ups & 7 assisted boards"],
+            ["Premium (₹599/mo)", "150 / day", "120k/run · 1.8M/mo", "Advanced analytics, Market insights & priority queue"],
           ],
         },
       },
@@ -786,8 +786,8 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
           caption: "Table 1 — Recommended weekly execution cadence for students & graduates",
           head: ["Day Block", "Operational Focus", "Applivo Tools Used"],
           rows: [
-            ["Monday", "Scrape, filter & triage Tier 1/2/3 roles", "Jobs Feed + 60/40 Match Score >= 75%"],
-            ["Tue – Wed", "Tailor resumes & run application queues", "LaTeX Templates + Chrome Companion Runs"],
+            ["Monday", "Scrape, filter & triage Tier 1/2/3 roles", "Jobs Feed + 60/40 Match Score >= 60%"],
+            ["Tue – Wed", "Tailor resumes & run application queues", "LaTeX Templates + extension runs"],
             ["Thursday", "Send 7-day follow-ups & prep calls", "Follow-ups Tracker + Interview Prep (Pro)"],
             ["Friday", "Review conversion funnel & fix gaps", "Analytics + Skill Gaps Roadmap"],
           ],
@@ -842,7 +842,7 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
         heading: "2. Resume-to-Job Matching and Skill-Gap Analysis",
         body: [
           "Applicant Tracking Systems and deterministic resume scorers parse explicit skills and project context before a hiring team reads your file. When your profile states 'backend development' instead of naming FastAPI, PostgreSQL, or Redis directly, matching scores understate your real suitability.",
-          "Combining AI term extraction via OpenRouter (openai/gpt-oss-20b) with a strict human verification gate resolves vocabulary mismatches without letting models hallucinate unverified credentials:",
+          "Combining AI term extraction via OpenRouter with a strict human verification gate resolves vocabulary mismatches without letting models hallucinate unverified credentials:",
         ],
         figure: {
           kind: "responsible-ai-loop",
@@ -939,7 +939,7 @@ export const BLOG_ARTICLES_UNSORTED: BlogArticle[] = [
           head: ["Status State", "Trigger Condition", "Recommended Action"],
           rows: [
             ["PENDING_APPROVAL", "Waiting for your approval before it is queued", "Check the role, then approve or skip it"],
-            ["QUEUED", "Staged cleanly for Chrome Companion run", "Launch Review or Authorised auto-submit batch"],
+            ["QUEUED", "Staged for the next extension run", "Launch Review or Authorised auto-submit batch"],
             ["APPLIED", "DOM submission confirmation verified", "Set 7-day follow-up reminder & save JD snapshot"],
             ["SKIPPED / FAILED", "Closed posting, duplicate, or DOM error", "Skip gracefully or fix missing profile detail"],
           ],

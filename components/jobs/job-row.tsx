@@ -111,9 +111,9 @@ export function JobRow({
         {matchScore != null && (
           <span
             className="hidden xs:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border tabular-nums bg-[var(--app-nested)] text-[var(--app-text)] border-[var(--app-border)] shrink-0"
-            title={`Calculated Match Score: ${matchScore}%`}
+            title={job.analysis?.analysis_basis === "title_only" ? "Based on title only: this posting had no description" : `Calculated Match Score: ${matchScore}%`}
           >
-            {matchScore}%
+            {matchScore}%{job.analysis?.analysis_basis === "title_only" && " · title only"}
           </span>
         )}
 

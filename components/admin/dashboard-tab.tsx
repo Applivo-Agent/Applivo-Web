@@ -130,7 +130,7 @@ export function DashboardTab({
     setActiveDialog({
       action: "run-scraper",
       title: "Run Scraper Now",
-      description: "Trigger the automated job discovery cycle. This will discover and ingest new job postings immediately.",
+      description: "Collects Internshala jobs for the roles your active users want, and gives them the new ones. Roles collected in the last 3 hours are not collected again. It can take a minute or two.",
       requireReason: false,
     });
   };
@@ -201,7 +201,7 @@ export function DashboardTab({
       id: "failed-apps",
       label: "Failed Applications",
       value: botStats ? botStats.failed.toLocaleString() : "—",
-      subtext: botStats?.queue_size ? `${botStats.queue_size} in queue (${botStats.stale_queued_applications ?? 0} stale >24h)` : "All-time failure count",
+      subtext: botStats?.queue_size ? `All time · ${botStats.queue_size} in queue (${botStats.stale_queued_applications ?? 0} stale >24h)` : "All time",
       tone: botStats && botStats.failed > 0 ? "warn" : undefined,
     },
   ];
@@ -210,9 +210,9 @@ export function DashboardTab({
   const PILLS: [string, string][] = [
     ["PostgreSQL", "Database"],
     ["Redis", "Redis"],
-    ["Celery workers", "Celery"],
-    ["Celery Beat scheduler", "Scheduler"],
-    ["Application queue", "Companion Queue"],
+    ["Celery workers", "Workers"],
+    ["Celery Beat scheduler", "Beat"],
+    ["Application queue", "Queue"],
     ["AI router", "AI Router"],
     ["Razorpay", "Razorpay"],
   ];
@@ -226,18 +226,18 @@ export function DashboardTab({
     } else if (key === "Celery workers") {
       const wc = (c as HealthComponentExtra).worker_count;
       const act = (c as HealthComponentExtra).active_tasks ?? 0;
-      badgeText = wc ? `${wc} online${act > 0 ? ` (${act} active)` : " (idle)"}` : c.status === "healthy" ? "online" : "offline";
+      badgeText = wc ? (act > 0 ? `${act} busy` : `${wc} idle`) : c.status === "healthy" ? "online" : "offline";
     } else if (key === "Celery Beat scheduler") {
       const age = (c as HealthComponentExtra).heartbeat_age_seconds;
       badgeText = c.status === "healthy" ? (age != null ? `beat ${Math.round(age)}s` : "running") : c.status === "unknown" ? "unknown" : "stopped";
     } else if (key === "Application queue") {
       const qd = (c as HealthComponentExtra).queue_depth ?? 0;
       const stale = (c as HealthComponentExtra).stale_items ?? 0;
-      badgeText = stale > 0 ? `${stale} stale (>24h)` : qd > 0 ? `${qd} queued` : "empty";
+      badgeText = stale > 0 ? `${stale} stale` : qd > 0 ? `${qd} queued` : "empty";
     } else if (key === "AI router") {
       badgeText = c.status === "healthy" ? "ready" : c.status === "down" ? "offline" : "standby";
     } else if (key === "Razorpay") {
-      badgeText = c.status === "healthy" ? "ready" : c.status === "not_configured" ? "not set" : "offline";
+      badgeText = c.status === "healthy" ? "ready" : c.status === "not_configured" ? "not set" : c.status === "down" ? "offline" : c.status;
     } else if (c.latency_ms != null) {
       badgeText = `${c.latency_ms}ms`;
     } else {
@@ -267,12 +267,12 @@ export function DashboardTab({
   if ((botStats?.stale_queued_applications ?? 0) > 0) {
     attention.push({
       id: "stale-queue",
-      tag: "Companion Queue",
+      tag: "Extension Queue",
       severity: "warning",
-      title: `${botStats!.stale_queued_applications} Chrome Companion applications queued > 24h`,
+      title: `${botStats!.stale_queued_applications} Chrome extension applications queued > 24h`,
       detail: companionTelemetry
         ? `${companionTelemetry.queue.older_than_30d} older than 30d · ${companionTelemetry.connectivity.connected_users} companion user(s) currently connected.`
-        : "Queued applications await user Chrome Companion runs (Celery does not submit them).",
+        : "Queued applications await user Chrome extension runs (Celery does not submit them).",
       action: { label: "Inspect queue", href: "/admin/queue" }
     });
   }
@@ -295,7 +295,7 @@ export function DashboardTab({
         description={
           stats ? (
             <span>
-              {stats.total_users.toLocaleString()} users · {(stats.trial_users ?? 0).toLocaleString()} trial · {(stats.paid_users ?? 0).toLocaleString()} paid
+              {stats.total_users.toLocaleString()} {stats.total_users === 1 ? "user" : "users"} · {(stats.trial_users ?? 0).toLocaleString()} trial · {(stats.paid_users ?? 0).toLocaleString()} paid
               {botStats ? <> · <span className={botStats.failed > 0 ? "text-amber-400" : "text-emerald-400"}>{botStats.failed.toLocaleString()} failed applications</span></> : null}
               {(stats.duplicate_active_subscriptions ?? 0) > 0 ? <> · <span className="text-amber-400">{stats.duplicate_active_subscriptions} duplicate subscriptions</span></> : null}
             </span>
@@ -313,7 +313,7 @@ export function DashboardTab({
           valueLabel="Confirmed revenue"
           value={`₹${revTotal.toLocaleString("en-IN")}`}
           stats={[{ label: "Avg / day", value: `₹${Math.round(revStat.avg).toLocaleString("en-IN")}` }, { label: "Best day", value: `₹${Math.round(revStat.peak).toLocaleString("en-IN")}` }]}
-          right={<Link href="/admin/analytics" className="text-[11.5px] text-[var(--app-text-dim)] hover:text-white inline-flex items-center gap-1">Analytics <ChevronRight className="h-3 w-3" /></Link>}
+          right={<Link href="/admin/analytics" className="text-[11px] text-[var(--app-text-dim)] hover:text-white inline-flex items-center gap-1">Analytics <ChevronRight className="h-3 w-3" /></Link>}
           loading={pending.analytics} empty={revenueChartData.length === 0 || revTotal === 0} emptyText="No confirmed payments in the last 7 days">
           <TimeArea data={revenueChartData.map((x) => ({ bucket: x.date, revenue: x.revenue })) as never} peak xFmt={(v) => v} labelFmt={(v) => v} yFmt={(n) => `₹${n.toLocaleString("en-IN")}`} yWidth={52}
             valueFmt={(v) => `₹${v.toLocaleString("en-IN")}`} series={[{ key: "revenue", name: "Revenue", color: KIT.good }]} />
@@ -322,7 +322,7 @@ export function DashboardTab({
           valueLabel="Bot submissions"
           value={appTotal.toLocaleString()}
           stats={[{ label: "Avg / day", value: appStat.avg.toFixed(1) }, { label: "Best day", value: appStat.peak.toLocaleString() }]}
-          right={<Link href="/admin/applications" className="text-[11.5px] text-[var(--app-text-dim)] hover:text-white inline-flex items-center gap-1">View all <ChevronRight className="h-3 w-3" /></Link>}
+          right={<Link href="/admin/applications" className="text-[11px] text-[var(--app-text-dim)] hover:text-white inline-flex items-center gap-1">View all <ChevronRight className="h-3 w-3" /></Link>}
           loading={pending.analytics} empty={applicationsChartData.length === 0 || appTotal === 0} emptyText="No applications in the last 7 days">
           <TimeBars data={applicationsChartData.map((x) => ({ bucket: x.date, count: x.count })) as never} xFmt={(v) => v} labelFmt={(v) => v} yFmt={(n) => n.toLocaleString()} valueFmt={(v) => v.toLocaleString()}
             series={[{ key: "count", name: "Applications", color: KIT.info }]} />
@@ -333,19 +333,19 @@ export function DashboardTab({
       <Card>
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 mb-2.5">
           <div>
-            <h3 className="text-[13.5px] font-semibold text-white">Infrastructure Health Probes</h3>
-            <p className="text-[12px] text-zinc-400">Live operational latency and component readiness</p>
+            <h3 className="text-[13px] font-semibold text-white">Infrastructure Health Probes</h3>
+            <p className="text-[11px] text-zinc-400">Live operational latency and component readiness</p>
           </div>
           <Link
             href="/admin/health"
-            className="text-[12px] text-zinc-400 hover:text-white flex items-center gap-1"
+            className="text-[11px] text-zinc-400 hover:text-white flex items-center gap-1"
           >
             <span>Detailed probes</span>
             <ExternalLink className="h-3 w-3" />
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2 sm:gap-2.5">
+        <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-2 sm:gap-2.5">
           {healthPills.map((p) => {
             const isOk = p.status === "healthy";
             const isDown = p.status === "down";
@@ -362,9 +362,9 @@ export function DashboardTab({
                       isOk ? "bg-emerald-400" : isDown ? "bg-rose-400 animate-pulse" : isDegraded ? "bg-amber-400" : "bg-zinc-500"
                     )}
                   />
-                  <span className="text-[12.5px] font-medium text-zinc-200 truncate">{p.name}</span>
+                  <span className="text-[12px] font-medium text-zinc-200 truncate">{p.name}</span>
                 </div>
-                <span className="text-[10.5px] font-mono tabular-nums text-zinc-400 shrink-0 ml-1.5" title={p.detail}>{p.badgeText}</span>
+                <span className="text-[11px] tabular-nums text-zinc-400 shrink-0 ml-1.5" title={p.detail}>{p.badgeText}</span>
               </div>
             );
           })}
@@ -381,7 +381,7 @@ export function DashboardTab({
             action={
               <Link
                 href="/admin/applications"
-                className="text-[12px] text-zinc-400 hover:text-white flex items-center gap-1"
+                className="text-[11px] text-zinc-400 hover:text-white flex items-center gap-1"
               >
                 <span>View all</span>
                 <ArrowRight className="h-3 w-3" />
@@ -390,9 +390,9 @@ export function DashboardTab({
           />
 
           <div className="overflow-x-auto mt-1">
-            <table className="w-full text-left border-collapse text-[13px]">
+            <table className="w-full text-left border-collapse text-[12px]">
               <thead>
-                <tr className="h-8 border-b border-white/[0.08] text-[11.5px] font-medium text-zinc-400 normal-case">
+                <tr className="h-8 border-b border-white/[0.08] text-[11px] font-medium text-zinc-400">
                   <th className="py-2 px-3 first:pl-0">Job title / Company</th>
                   <th className="py-2 px-3">Applicant email</th>
                   <th className="py-2 px-3">Status</th>
@@ -402,7 +402,7 @@ export function DashboardTab({
               <tbody className="divide-y divide-white/[0.04]">
                 {recentApplications.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="py-5 text-center text-zinc-500 text-[13px]">
+                    <td colSpan={4} className="py-5 text-center text-zinc-500 text-[12px]">
                       {pending.applications ? "Loading…" : "No recent applications logged"}
                     </td>
                   </tr>
@@ -415,7 +415,7 @@ export function DashboardTab({
                         </div>
                         <div className="text-[11px] text-zinc-500 truncate">{app.company || "Direct company"}</div>
                       </td>
-                      <td className="py-2 px-3 text-zinc-300 text-[13px] truncate max-w-[200px]">
+                      <td className="py-2 px-3 text-zinc-300 text-[12px] truncate max-w-[200px]">
                         {app.user_email || "—"}
                       </td>
                       <td className="py-2 px-3">
@@ -432,7 +432,7 @@ export function DashboardTab({
                           label={app.status}
                         />
                       </td>
-                      <td className="py-2 px-3 last:pr-0 text-right text-[11.5px] text-zinc-500 tabular-nums">
+                      <td className="py-2 px-3 last:pr-0 text-right text-[11px] text-zinc-500 tabular-nums">
                         {timeAgo(app.created_at)}
                       </td>
                     </tr>
@@ -451,7 +451,7 @@ export function DashboardTab({
             action={
               <Link
                 href="/admin/audit"
-                className="text-[11.5px] text-zinc-400 hover:text-white flex items-center gap-1"
+                className="text-[11px] text-zinc-400 hover:text-white flex items-center gap-1"
               >
                 <span>Audit</span>
                 <ChevronRight className="h-3 w-3" />
@@ -459,9 +459,9 @@ export function DashboardTab({
             }
           />
 
-          <div className="mt-2 space-y-2 max-h-[300px] overflow-y-auto no-scrollbar">
+          <div className="mt-2 space-y-2">
             {auditLogs.length === 0 && failedJobs.length === 0 ? (
-              <div className="py-8 text-center text-zinc-500 text-[12px]">
+              <div className="py-8 text-center text-zinc-500 text-[11px]">
                 {pending.activity ? "Loading…" : "No recent activity recorded"}
               </div>
             ) : (
@@ -470,14 +470,14 @@ export function DashboardTab({
                 {failedJobs.slice(0, 2).map((job: FailedJobItem) => (
                   <div
                     key={`failed-${job.id}`}
-                    className="p-2 rounded-lg bg-rose-500/[0.06] border border-rose-500/20 text-[12px]"
+                    className="p-2 rounded-lg bg-rose-500/[0.06] border border-rose-500/20 text-[11px]"
                   >
                     <div className="flex items-center justify-between text-rose-300 font-medium">
                       <span className="flex items-center gap-1.5">
                         <AlertCircle className="h-3.5 w-3.5" />
                         <span>Job Failure</span>
                       </span>
-                      <span className="text-[10.5px] tabular-nums text-rose-400">
+                      <span className="text-[11px] tabular-nums text-rose-400">
                         {timeAgo(job.updated_at)}
                       </span>
                     </div>
@@ -491,20 +491,20 @@ export function DashboardTab({
                 ))}
 
                 {/* Audit trail events */}
-                {auditLogs.slice(0, 6).map((log: AuditLogItem) => (
+                {auditLogs.slice(0, failedJobs.length ? 4 : 6).map((log: AuditLogItem) => (
                   <div
                     key={log.id}
-                    className="p-2 rounded-lg bg-white/[0.02] border border-white/[0.04] text-[12px] space-y-0.5 hover:bg-white/[0.04] transition-colors"
+                    className="p-2 rounded-lg bg-white/[0.02] border border-white/[0.04] text-[11px] space-y-0.5 hover:bg-white/[0.04] transition-colors"
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-medium text-zinc-200 capitalize truncate">
                         {log.action?.replace(/[_-]/g, " ") || "Admin Action"}
                       </span>
-                      <span className="text-[10.5px] tabular-nums text-zinc-500 shrink-0 ml-1">
+                      <span className="text-[11px] tabular-nums text-zinc-500 shrink-0 ml-1">
                         {timeAgo(log.timestamp)}
                       </span>
                     </div>
-                    <div className="text-[11.5px] text-zinc-400 truncate">
+                    <div className="text-[11px] text-zinc-400 truncate">
                       {log.user_email || "System Operator"}
                     </div>
                     {log.details?.reason && (
@@ -537,7 +537,7 @@ export function DashboardTab({
               <Briefcase className="h-3.5 w-3.5" />
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-[13px] font-medium text-white truncate">Run Job Scraper</div>
+              <div className="text-[12px] font-medium text-white truncate">Run Job Scraper</div>
               <div className="text-[11px] text-zinc-500 truncate">Initiate discovery cycle</div>
             </div>
           </button>
@@ -551,7 +551,7 @@ export function DashboardTab({
               <RotateCcw className="h-3.5 w-3.5" />
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-[13px] font-medium text-white truncate">Clear Queue</div>
+              <div className="text-[12px] font-medium text-white truncate">Clear Queue</div>
               <div className="text-[11px] text-zinc-500 truncate">Purge waiting background jobs</div>
             </div>
           </button>
@@ -565,7 +565,7 @@ export function DashboardTab({
               <Activity className="h-3.5 w-3.5" />
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-[13px] font-medium text-white truncate">Restart Workers</div>
+              <div className="text-[12px] font-medium text-white truncate">Restart Workers</div>
               <div className="text-[11px] text-zinc-500 truncate">Bounce Celery processes</div>
             </div>
           </button>

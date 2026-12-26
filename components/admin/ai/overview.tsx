@@ -21,17 +21,17 @@ function Insights({ filters }: { filters: Filters }) {
   return (
     <div className="rounded-xl border border-[var(--app-border-strong,rgba(255,255,255,0.08))] bg-[var(--app-card)] p-3.5">
       <div className="flex items-center justify-between mb-2">
-        <h3 className="text-[12.5px] font-medium text-white">Operational insights</h3>
+        <h3 className="text-[13px] font-semibold text-white">Operational insights</h3>
         <span className="text-[11px] text-zinc-400">last 24h vs previous 7d baseline</span>
       </div>
       {items.length === 0 ? (
-        <p className="text-[11.5px] text-zinc-500">Nothing unusual detected. Rules only fire when there is enough data to judge; quiet systems stay quiet.</p>
+        <p className="text-[11px] text-zinc-500">Nothing unusual detected. Rules only fire when there is enough data to judge; quiet systems stay quiet.</p>
       ) : (
         <ul className="space-y-1.5">
           {items.map((i) => (
             <li key={i.id} className="flex gap-2 rounded-md bg-[var(--app-nested)] px-3 py-2 border border-[var(--app-border-strong,rgba(255,255,255,0.08))]">
               {i.severity === "info" ? <Info className="h-3.5 w-3.5 mt-0.5 text-zinc-400 shrink-0" /> : <AlertTriangle className={`h-3.5 w-3.5 mt-0.5 shrink-0 ${i.severity === "critical" ? "text-rose-400" : "text-amber-400"}`} />}
-              <div className="min-w-0"><p className="text-[12px] font-medium text-zinc-100">{i.title}</p><p className="text-[11.5px] text-zinc-400">{i.detail}</p></div>
+              <div className="min-w-0"><p className="text-[11px] font-medium text-zinc-100">{i.title}</p><p className="text-[11px] text-zinc-400">{i.detail}</p></div>
             </li>
           ))}
         </ul>
@@ -135,7 +135,7 @@ export function Overview({ filters }: { filters: Filters }) {
       invertDeltaTone: true,
       sparkline: spark("fallback_rate"),
       tooltip: "Share of requests that failed over to a secondary backup provider or model",
-      sub: c ? `${fmtInt(c.fallback_requests)} fallback calls` : undefined,
+      sub: c ? `${fmtInt(c.fallback_requests)} fallback requests` : undefined,
     },
     {
       label: "Active models",
@@ -248,7 +248,7 @@ export function Overview({ filters }: { filters: Filters }) {
       </div>
       <ModelsTable filters={filters} limit={8} />
       <div className="flex justify-end">
-        <Link href={logsHref(filters)} className="inline-flex items-center gap-1 text-[12px] text-zinc-400 hover:text-white">
+        <Link href={logsHref(filters)} className="inline-flex items-center gap-1 text-[11px] text-zinc-400 hover:text-white">
           Open matching request logs <ExternalLink className="h-3 w-3" />
         </Link>
       </div>

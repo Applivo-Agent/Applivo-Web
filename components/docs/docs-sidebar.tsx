@@ -14,7 +14,6 @@ import {
   MessageSquare,
   ArrowUpRight,
   Plus,
-  Terminal,
 } from "lucide-react";
 import { groups, getArticle, getArticleIcon } from "@/lib/docs/registry";
 
@@ -101,7 +100,7 @@ const SIDEBAR_LABELS: Record<string, string> = {
 
   // Integrations
   "integrations-overview": "Overview & ecosystem",
-  "applivo-companion": "Applivo Companion",
+  "applivo-companion": "Applivo extension",
   "browser-extension": "Browser extension",
   "internshala": "Internshala",
   "connect-internshala": "Connect Internshala",
@@ -131,24 +130,12 @@ const SIDEBAR_LABELS: Record<string, string> = {
   "lumi": "Lumi AI Assistant",
   "integrations-troubleshooting": "Troubleshooting",
 
-  // Developers
-  "developer-overview": "Developer overview",
-  "local-setup": "Local setup",
-  "project-structure": "Project structure",
-  "environment-configuration": "Environment config",
-  "backend-overview": "Backend overview",
-  "frontend-overview": "Frontend overview",
-  "authentication": "Auth & permissions",
-  "api-reference": "API reference",
-  "background-jobs": "Background jobs",
-  "database-and-migrations": "Database & migrations",
-  "testing": "Testing guide",
-  "dev-troubleshooting": "Troubleshooting",
-
   // Resources
   "changelog": "Changelog",
+  "creators-note": "Creator's Note",
   "privacy-policy": "Privacy policy",
   "terms-of-use": "Terms of use",
+  "zero-data-retention": "Zero data retention",
 
   // Troubleshooting
   "faq": "Frequently asked questions",
@@ -196,7 +183,6 @@ export function DocsSidebar({ slug, onNavigate, onSearch, inDrawer = false }: Do
 
   const isBottomActive = (href: string) => {
     if (href === "/contact") return pathname === "/contact";
-    if (href === "/docs/developer-overview") return getArticle(slug ?? "")?.group === "developers";
     if (href === "/docs/quick-start") return slug === "quick-start";
     return false;
   };
@@ -357,7 +343,6 @@ export function DocsSidebar({ slug, onNavigate, onSearch, inDrawer = false }: Do
       <div className="shrink-0 border-t border-[var(--docs-border)] p-2.5 space-y-0.5 bg-[var(--docs-sidebar-bg)]">
         {[
           { href: "/docs", label: "Docs", icon: BookOpen },
-          { href: "/docs/developer-overview", label: "Developers", icon: Terminal },
           { href: "/contact", label: "Contact support", icon: MessageSquare },
         ].map(({ href, label, icon: Icon }) => {
           const isActive = isBottomActive(href);

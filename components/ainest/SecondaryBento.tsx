@@ -144,7 +144,7 @@ function ProfileVisual() {
   );
 }
 
-/* ─── 3. Automation: a team-chat thread with the Companion. New posts arrive one at a time; it fades at the top and right ─── */
+/* ─── 3. Automation: a team-chat thread with Applivo. New posts arrive one at a time; it fades at the top and right ─── */
 const PEOPLE = {
   you: { initials: "SS", bg: "linear-gradient(135deg,#6d5df5,#4338ca)", name: "you" },
   ana: { initials: "AK", bg: "linear-gradient(135deg,#14b8a6,#0f766e)", name: "ananya" },

@@ -97,7 +97,7 @@ export function AdminChartTooltip({
     const isUp = diff >= 0;
     deltaBadge = (
       <div className={`mt-2 pt-1.5 border-t border-white/[0.06] flex items-center gap-1.5 text-[11px] font-medium ${isUp ? "text-emerald-400" : "text-rose-400"}`}>
-        <span className={`inline-flex items-center justify-center w-3.5 h-3.5 rounded-full ${isUp ? "bg-emerald-500/20" : "bg-rose-500/20"} text-[9px]`}>
+        <span className={`inline-flex items-center justify-center w-3.5 h-3.5 rounded-full ${isUp ? "bg-emerald-500/20" : "bg-rose-500/20"} text-[11px]`}>
           {isUp ? "▲" : "▼"}
         </span>
         <span>{diff >= 0 ? "+" : ""}{valueFormatter ? valueFormatter(diff) : diff.toLocaleString()}{pct != null ? ` (${diff >= 0 ? "+" : ""}${pct}%)` : ""}</span>
@@ -130,7 +130,7 @@ export function AdminChartTooltip({
           }
 
           return (
-            <div key={idx} className="flex items-center justify-between gap-3 text-[11.5px]">
+            <div key={idx} className="flex items-center justify-between gap-3 text-[11px]">
               <div className="flex items-center gap-1.5">
                 <span
                   className="w-1 h-3 rounded-full shrink-0"

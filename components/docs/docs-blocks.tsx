@@ -1,12 +1,35 @@
 import { Block, slugify, Heading } from "@/lib/docs/types";
-import { DocsCallout, DocsFigure, DocsVideoPlaceholder, DocsDiagramPlaceholder, KNOWN_DOC_IMAGES } from "./docs-media";
+import { DocsFigure, DocsVideoPlaceholder, DocsDiagramPlaceholder, KNOWN_DOC_IMAGES } from "./docs-media";
 import { DocsCodeBlock } from "./docs-code";
 import { DocsIntroVideo } from "./docs-intro-video";
 import Link from "next/link";
 import { getArticle } from "@/lib/docs/registry";
 
-function Inline({ text }: { text: string }) {
-  return <>{text}</>;
+/** Text from lib/docs/content with **bold**, `code` and [links](/docs/..). Everything else is printed as it is. */
+const MARKS = /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\((?:\/|https:\/\/)[^)\s]*\))/;
+
+export function Inline({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(MARKS).map((part, i) => {
+        if (i % 2 === 0) return part;
+        if (part.startsWith("**")) return <strong key={i} className="font-semibold text-[var(--docs-text)]">{part.slice(2, -2)}</strong>;
+        if (part.startsWith("`"))
+          return (
+            <code key={i} className="rounded-[5px] border border-[var(--docs-border)] bg-[var(--docs-card)] px-1 py-px font-mono text-[0.88em] text-[var(--docs-text)] [overflow-wrap:anywhere]">
+              {part.slice(1, -1)}
+            </code>
+          );
+        const [, label, href] = part.match(/^\[([^\]]+)\]\(([^)]*)\)$/) as RegExpMatchArray;
+        const style = "font-medium text-[var(--docs-text)] underline decoration-[var(--docs-border)] underline-offset-[3px] transition-colors hover:decoration-current";
+        return href.startsWith("/") ? (
+          <Link key={i} href={href} className={style}>{label}</Link>
+        ) : (
+          <a key={i} href={href} target="_blank" rel="noopener noreferrer" className={style}>{label}</a>
+        );
+      })}
+    </>
+  );
 }
 
 export function DocsBlocks({ blocks }: { blocks: Block[] }) {
@@ -36,7 +59,7 @@ export function DocsBlocks({ blocks }: { blocks: Block[] }) {
             return (
               <ul key={i} className="docs-list list-disc">
                 {b.items.map((t, j) => (
-                  <li key={j}>{t}</li>
+                  <li key={j}><Inline text={t} /></li>
                 ))}
               </ul>
             );
@@ -44,15 +67,9 @@ export function DocsBlocks({ blocks }: { blocks: Block[] }) {
             return (
               <ol key={i} className="docs-list list-decimal">
                 {b.items.map((t, j) => (
-                  <li key={j}>{t}</li>
+                  <li key={j}><Inline text={t} /></li>
                 ))}
               </ol>
-            );
-          case "callout":
-            return (
-              <DocsCallout key={i} tone={b.tone} title={b.title}>
-                {b.text}
-              </DocsCallout>
             );
           case "code":
             return <DocsCodeBlock key={i} code={b.code} lang={b.lang} label={b.label} />;
@@ -118,7 +135,7 @@ export function DocsBlocks({ blocks }: { blocks: Block[] }) {
                           scope="col"
                           className="border-b border-[var(--docs-border)] px-4 py-3 font-medium text-[var(--docs-text)]"
                         >
-                          {h}
+                          <Inline text={h} />
                         </th>
                       ))}
                     </tr>
@@ -135,7 +152,7 @@ export function DocsBlocks({ blocks }: { blocks: Block[] }) {
                                 : "px-4 py-3 align-top text-[var(--docs-secondary)]"
                             }
                           >
-                            {c}
+                            <Inline text={c} />
                           </td>
                         ))}
                       </tr>

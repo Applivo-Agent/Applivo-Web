@@ -1,12 +1,9 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Loading, PrimaryButton, Tick, box, hint, label, row } from "@/components/integrations/connection-dialog";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
-import { getErrorMessage } from "@/lib/utils";
+import { cn, getErrorMessage } from "@/lib/utils";
 
 // Keys are the backend's event names: a different key would be a checkbox that does nothing.
 const ALERTS = [
@@ -53,27 +50,20 @@ export function AlertPrefs({ load, save }: AlertPrefsProps) {
     }
   };
 
-  if (failed) return <p className="text-xs text-zinc-400">Could not load your alert preferences. Close this and try again.</p>;
-  if (!prefs) return <Loader2 className="w-4 h-4 animate-spin text-zinc-400" />;
+  if (failed) return <p className={hint}>Could not load your alert preferences. Close this and try again.</p>;
+  if (!prefs) return <Loading />;
   return (
-    <div className="space-y-2">
-      <Label className="text-xs text-zinc-300">Alerts to send</Label>
-      <div className="space-y-2 border border-[var(--app-border-strong)] rounded-lg p-3 bg-[var(--app-nested)]">
+    <div className="space-y-3">
+      <p className={label}>Alerts to send</p>
+      <div className={box}>
         {ALERTS.map((a) => (
-          <label key={a.key} className="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer hover:text-white">
-            <Checkbox
-              checked={!!prefs[a.key]}
-              onCheckedChange={() => setPrefs({ ...prefs, [a.key]: !prefs[a.key] })}
-              className="border-zinc-600"
-            />
+          <label key={a.key} className={cn(row, "flex cursor-pointer items-center gap-2.5")}>
+            <Tick checked={!!prefs[a.key]} onCheckedChange={() => setPrefs({ ...prefs, [a.key]: !prefs[a.key] })} />
             <span>{a.label}</span>
           </label>
         ))}
       </div>
-      <Button type="button" onClick={onSave} disabled={saving} className="h-8 text-xs bg-white text-black hover:bg-zinc-200 font-semibold">
-        {saving && <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />}
-        Save preferences
-      </Button>
+      <PrimaryButton onClick={onSave} busy={saving}>Save preferences</PrimaryButton>
     </div>
   );
 }

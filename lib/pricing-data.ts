@@ -26,13 +26,14 @@ export const PRICING_PLANS: PricingPlan[] = [
     hasTrial: true,
     trialDays: 7,
     trialNote: "7-day free trial included",
-    billingNote: "7-day web trial · then ₹199/month for Chrome runs",
+    billingNote: "7-day free trial · then ₹199/month",
     isPopular: false,
     features: [
       "Up to 50 applications a day",
       "AI job matching against your resume",
+      "600,000 AI tokens a month for job analysis (about 1,700 jobs)",
       "50 messages a month with Lumi",
-      "Chrome Companion automation on Internshala (paid plan)",
+      "Automatic applying on Internshala with the Chrome extension",
       "One board for every application",
     ],
     notIncluded: [
@@ -54,7 +55,7 @@ export const PRICING_PLANS: PricingPlan[] = [
     badge: "Most Popular",
     features: [
       "Up to 100 applications a day",
-      "5x more AI job analysis than Starter",
+      "1,200,000 AI tokens a month for job analysis (about 3,500 jobs)",
       "100 messages a month with Lumi",
       "Priority queue processing",
       "AI cover letter generator",
@@ -77,7 +78,7 @@ export const PRICING_PLANS: PricingPlan[] = [
     badge: "Best Value",
     features: [
       "Up to 150 applications a day",
-      "10x more AI job analysis than Starter",
+      "1,800,000 AI tokens a month for job analysis (about 5,200 jobs)",
       "150 messages a month with Lumi",
       "Highest priority processing queue",
       "Advanced market & salary benchmarks",
@@ -108,7 +109,7 @@ export const COMPARISON_SECTIONS: ComparisonSection[] = [
     section: "Applications & Automation",
     rows: [
       { label: "Daily application quota (submitted applications, resets 00:00 UTC)", starter: "50 / day", pro: "100 / day", premium: "150 / day" },
-      { label: "Job platforms", starter: "Internshala only", pro: "Internshala, plus autofill on 7 others (in testing)", premium: "Internshala, plus autofill on 7 others (in testing)" },
+      { label: "Job platforms", starter: "Internshala only", pro: "Internshala, plus autofill on 7 others", premium: "Internshala, plus autofill on 7 others" },
       { label: "Internshala listings", starter: true, pro: true, premium: true },
       { label: "Fills applications for you", starter: true, pro: true, premium: true },
       { label: "Application tracker (Kanban & Table)", starter: true, pro: true, premium: true },
@@ -118,10 +119,17 @@ export const COMPARISON_SECTIONS: ComparisonSection[] = [
     ],
   },
   {
+    section: "AI tokens",
+    rows: [
+      { label: "AI tokens for job analysis, per month", starter: "600,000", pro: "1,200,000", premium: "1,800,000" },
+      { label: "Jobs that covers, with full descriptions", starter: "about 1,700 jobs", pro: "about 3,500 jobs", premium: "about 5,200 jobs" },
+      { label: "AI tokens for job analysis, per run", starter: "25,000", pro: "60,000", premium: "120,000" },
+      { label: "Fair use of all AI features together, per month", starter: "8 million tokens", pro: "16 million tokens", premium: "24 million tokens" },
+    ],
+  },
+  {
     section: "AI job analysis",
     rows: [
-      { label: "Analysis in one go", starter: "Standard", pro: "2.4x Starter", premium: "4.8x Starter" },
-      { label: "Analysis per month", starter: "Standard", pro: "5x Starter", premium: "10x Starter" },
       { label: "JD match scoring", starter: true, pro: true, premium: true },
       { label: "Deep requirement analysis", starter: false, pro: true, premium: true },
       { label: "Skill gap analysis", starter: false, pro: true, premium: true },
@@ -168,7 +176,7 @@ export const PRICING_FAQS: PricingFaq[] = [
   {
     question: "How does the 7-day free trial work?",
     answer:
-      "Starter begins with a 7-day web trial so you can upload your resume, score matching internships, draft answers, and test Lumi without being charged upfront. Save a payment method via Razorpay to start; your ₹199/month paid Starter billing begins on day 7 and unlocks live Chrome Companion application runs (up to 50/day). You can cancel anytime from Subscription before day 7.",
+      "Starter is free for 7 days, with everything in the plan: matching, answers, Lumi, and automatic applying on Internshala through the Chrome extension (up to 50 a day). You save a card or UPI through Razorpay, which takes ₹5 to check it. On day 7 the first ₹199 is charged. Cancel on the Subscription page before then and nothing more is charged. If the payment does not go through, the extension stops.",
   },
   {
     question: "Can I upgrade or downgrade my plan at any time?",
@@ -178,7 +186,12 @@ export const PRICING_FAQS: PricingFaq[] = [
   {
     question: "What do the daily limit and AI job analysis mean?",
     answer:
-      "The daily limit caps applications submitted per day (resets 00:00 UTC): 50 on Starter, 100 on Pro, and 150 on Premium. AI job analysis reflects your monthly and per-run token allowance for deep matching: 120k tokens/month on Starter, 600k on Pro (5x Starter), and 1.2M on Premium (10x Starter).",
+      "The daily limit caps applications submitted per day (resets 00:00 UTC): 50 on Starter, 100 on Pro, and 150 on Premium. AI job analysis is counted in AI tokens, small pieces of text the AI reads and writes: 600,000 a month on Starter, 1,200,000 on Pro and 1,800,000 on Premium. A job with a full description takes about 350 tokens, so that is about 1,700, 3,500 and 5,200 jobs. Results that Applivo already has cost you no tokens.",
+  },
+  {
+    question: "What is the fair use limit for all AI features?",
+    answer:
+      "Form answers, Lumi, job analysis, letters and resume reading share one monthly limit against misuse: 8 million AI tokens on Starter, 16 million on Pro and 24 million on Premium. We set it well above what you need to use your full daily applications, all Lumi messages and all job analysis for the whole month. Token limits start again on the 1st of each month at 00:00 UTC.",
   },
   {
     question: "What payment methods are supported?",

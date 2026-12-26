@@ -31,13 +31,15 @@ import {
 } from "recharts";
 import { toast } from "sonner";
 
-import { analyticsApi, applicationsApi, quotasApi, jobsApi } from "@/lib/api";
+import { analyticsApi, applicationsApi, extApi, quotasApi, jobsApi } from "@/lib/api";
 import { useSubscription } from "@/lib/subscription";
 import { useAuth } from "@/lib/auth";
 import { useAgentStatus } from "@/lib/agent-status";
 import { useExtension } from "@/lib/extension";
 import { DeployDialog } from "@/components/deploy-dialog";
-import { RunPanel } from "@/components/run-panel";
+import { limitMessage, resetText } from "@/lib/daily-limit";
+import { RunPanel, isRecentRun } from "@/components/run-panel";
+import { DayBars } from "@/components/dashboard/day-bars";
 import { CompanyLogo } from "@/components/jobs/company-logo";
 import { cn } from "@/lib/utils";
 import { PageIntroHeading } from "@/components/page-intro";
@@ -79,121 +81,10 @@ function formatJobDate(dateStr?: string): string {
   }
 }
 
-/* ─── Subtle Smooth SVG Mini Sparkline (OpenRouter-style side-aligned curve with area fill) ─── */
-function MiniSparkline({
-  data,
-  id,
-  color = "emerald",
-}: {
-  data?: number[];
-  id: string;
-  color?: "emerald" | "rose" | "teal" | "white";
-}) {
-  const width = 76;
-  const height = 32;
-  const pad = 3;
-
-  const validData = useMemo(() => {
-    return data && data.length >= 2 ? data : null;
-  }, [data]);
-
-  const paths = useMemo(() => {
-    if (!validData) return null;
-    // 1. Gentle Gaussian smoothing to produce natural rolling curves without jagged zigzags
-    const smoothed = validData.map((val, i) => {
-      const prev = validData[Math.max(0, i - 1)];
-      const next = validData[Math.min(validData.length - 1, i + 1)];
-      return 0.2 * prev + 0.6 * val + 0.2 * next;
-    });
-
-    const min = Math.min(...smoothed);
-    const max = Math.max(...smoothed);
-    const range = max - min || 1;
-
-    // 2. Normalized points
-    const pts = smoothed.map((v, i) => {
-      const x = (i / (smoothed.length - 1)) * width;
-      const norm = (v - min) / range;
-      const y = height - pad - norm * (height - 2 * pad);
-      return { x, y };
-    });
-
-    // 3. Monotone-preserving cubic Bezier spline
-    let line = `M ${pts[0].x.toFixed(1)},${pts[0].y.toFixed(1)}`;
-    for (let i = 0; i < pts.length - 1; i++) {
-      const p0 = pts[Math.max(0, i - 1)];
-      const p1 = pts[i];
-      const p2 = pts[i + 1];
-      const p3 = pts[Math.min(pts.length - 1, i + 2)];
-
-      const dx = p2.x - p1.x;
-      let dy1 = (p2.y - p0.y) / 4;
-      let dy2 = (p3.y - p1.y) / 4;
-
-      const slope = p2.y - p1.y;
-      if (slope === 0) {
-        dy1 = 0;
-        dy2 = 0;
-      } else {
-        if (dy1 * slope < 0) dy1 = 0;
-        if (dy2 * slope < 0) dy2 = 0;
-      }
-
-      const cp1x = p1.x + dx / 3;
-      const cp1y = p1.y + dy1;
-      const cp2x = p2.x - dx / 3;
-      const cp2y = p2.y - dy2;
-
-      line += ` C ${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)}`;
-    }
-
-    const area = `${line} L ${width},${height} L 0,${height} Z`;
-    return { line, area };
-  }, [validData]);
-
-  const strokeColor =
-    color === "rose"
-      ? "var(--cc-f43f5e)"
-      : color === "teal"
-      ? "var(--cc-14b8a6)"
-      : color === "white"
-      ? "var(--chart-ink)"
-      : "var(--cc-10b981)"; // emerald
-
-  const fillOpacity = color === "white" ? 0.12 : 0.28;
-
-  if (!paths) return null;
-
-  return (
-    <svg
-      width={width}
-      height={height}
-      viewBox={`0 0 ${width} ${height}`}
-      className="overflow-hidden select-none shrink-0"
-    >
-      <defs>
-        <linearGradient id={`spark-${id}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={strokeColor} stopOpacity={fillOpacity} />
-          <stop offset="100%" stopColor={strokeColor} stopOpacity={0.0} />
-        </linearGradient>
-      </defs>
-      <path d={paths.area} fill={`url(#spark-${id})`} />
-      <path
-        d={paths.line}
-        fill="none"
-        stroke={strokeColor}
-        strokeWidth={1.7}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-/* ─── Custom Tooltip for Token Usage Line Chart (Teal & White) ─── */
+/* ─── Tooltip for the Token Usage chart (monochrome readout, as on Analytics) ─── */
 type TopJob = {
   id: string; title: string; company?: string; company_name?: string; company_logo_url?: string | null; source_url?: string; location?: string | null;
-  work_mode?: string | null; job_type?: string | null; match_score?: number | null; analysis?: { match_score?: number | null } | null; posted_at?: string; created_at?: string;
+  work_mode?: string | null; job_type?: string | null; match_score?: number | null; analysis?: { analysis_basis?: string | null; match_score?: number | null } | null; posted_at?: string; created_at?: string;
 };
 type TokenPoint = { prompt_tokens?: number; completion_tokens?: number; tokens?: number; display_date?: string };
 function TokenChartTooltip({ active, payload, label }: { active?: boolean; payload?: { payload: TokenPoint }[]; label?: string | number }) {
@@ -203,32 +94,25 @@ function TokenChartTooltip({ active, payload, label }: { active?: boolean; paylo
     const output = data.completion_tokens ?? 0;
     const total = data.tokens ?? input + output;
     return (
-      <div className="rounded-lg border border-[var(--app-border-strong)] bg-[var(--app-menu)] p-2.5 shadow-xl text-[11.5px] min-w-[145px]">
-        <div className="font-medium text-[var(--app-text)] mb-1.5">{data.display_date || label}</div>
-        {input + output > 0 && (<>
-        <div className="flex items-center justify-between gap-3 text-[var(--app-text-dim)]">
-          <span className="flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-[var(--cc-14b8a6)] shrink-0" />
-            Input:
-          </span>
-          <span className="font-medium text-[var(--cc-14b8a6)] tabular-nums">
-            {input.toLocaleString()}
-          </span>
-        </div>
-        <div className="flex items-center justify-between gap-3 text-[var(--app-text-dim)] mt-0.5">
-          <span className="flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-[var(--chart-ink)] shrink-0" />
-            Output:
-          </span>
-          <span className="font-medium text-[var(--app-text)] tabular-nums">
-            {output.toLocaleString()}
-          </span>
-        </div>
-        </>)}
-        <div className="border-t border-[var(--app-border)] mt-1.5 pt-1.5 flex items-center justify-between text-[var(--app-text)] font-semibold">
-          <span>Total:</span>
-          <span className="tabular-nums">{total.toLocaleString()}</span>
-        </div>
+      // Same dark readout as the Analytics funnel chart; fixed colours because it is always dark.
+      <div className="rounded-md px-3 py-2 text-[12px] min-w-[140px] shadow-[0_8px_24px_-8px_rgba(0,0,0,0.6)]" style={{ background: "#0b0b0c", color: "#fafafa" }}>
+        <p className="mb-1 text-[11px]" style={{ color: "#a1a1aa" }}>{data.display_date || label}</p>
+        {input + output > 0 && [
+          { k: "Input", v: input, dot: "#f4f4f5" },
+          { k: "Output", v: output, dot: "#a1a1aa" },
+        ].map((r) => (
+          <p key={r.k} className="flex items-center justify-between gap-5 tabular-nums">
+            <span className="flex items-center gap-1.5" style={{ color: "#d4d4d8" }}>
+              <span className="h-1.5 w-1.5 rounded-full" style={{ background: r.dot }} />
+              {r.k}
+            </span>
+            <span className="font-medium">{r.v.toLocaleString()}</span>
+          </p>
+        ))}
+        <p className="mt-1 flex items-center justify-between gap-5 pt-1 tabular-nums" style={{ borderTop: "1px solid #27272a" }}>
+          <span style={{ color: "#d4d4d8" }}>Total</span>
+          <span className="font-medium">{total.toLocaleString()}</span>
+        </p>
       </div>
     );
   }
@@ -243,6 +127,7 @@ function ActionButton({
   taskKey,
   currentTask,
   isWorking,
+  limited,
   onClick,
 }: {
   label: string;
@@ -251,15 +136,18 @@ function ActionButton({
   taskKey: string;
   currentTask: string | null;
   isWorking: boolean;
+  /** Today's applications are used up: looks off, and a press says why. */
+  limited: boolean;
   onClick: () => void;
 }) {
   const isActive = currentTask === taskKey;
-  const isDisabled = isWorking && !isActive;
+  const isDisabled = (isWorking || limited) && !isActive;
 
   return (
     <button
       onClick={onClick}
       disabled={isWorking}
+      aria-disabled={isWorking || limited}
       className={cn(
         "relative flex h-8 items-center gap-1.5 px-3 rounded-lg text-[12px] font-medium transition-colors border disabled:cursor-not-allowed",
         isActive &&
@@ -284,13 +172,23 @@ function ActionButton({
 export default function DashboardPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const { quota, subscription } = useSubscription();
-  const { isWorking, currentTask, runTask } = useAgentStatus();
+  const { quota, subscription, refresh: refreshQuota } = useSubscription();
+  const limited = limitMessage(quota);
+  const { isWorking, currentTask, preparing, runTask } = useAgentStatus();
   const ext = useExtension();
   const [deployOpen, setDeployOpen] = useState(false);
   const [tokenRange, setTokenRange] = useState<"day" | "week" | "month">("month");
   const [rangeMenuOpen, setRangeMenuOpen] = useState(false);
-  const runActive = Boolean(ext.run?.active);
+  // The server's record, not only this browser's extension: a run on another device can be followed and stopped here,
+  // and a finished one stays for a day so items that need the user (input, unknown outcome) are not missed.
+  const { data: latestRun } = useQuery({
+    queryKey: ["ext-run-latest"],
+    queryFn: () => extApi.latestRun().then((r) => r.data.run),
+    refetchInterval: (q) => (q.state.data?.status === "active" ? 3000 : false),
+    staleTime: 0,
+  });
+  const runActive = Boolean(ext.run?.active) || latestRun?.status === "active";
+  const showRunPanel = runActive || isRecentRun(latestRun);
 
   // 1. Dashboard Overview Metrics
   const { data: dashboard } = useQuery({
@@ -304,13 +202,6 @@ export default function DashboardPage() {
   const { data: queueStatus } = useQuery({
     queryKey: ["queue-status"],
     queryFn: () => applicationsApi.queueStatus().then((r) => r.data),
-    staleTime: 30000,
-  });
-
-  // 3. Performance Timeline (for real sparklines)
-  const { data: perfData } = useQuery({
-    queryKey: ["analytics-perf-14"],
-    queryFn: () => analyticsApi.performance(14).then((r) => r.data),
     staleTime: 30000,
   });
 
@@ -330,7 +221,8 @@ export default function DashboardPage() {
   });
 
   // Safe Fallback Values
-  const safeDashboard = dashboard ?? {
+  // Defaults first: one count missing from the answer must not take the whole page down.
+  const safeDashboard = {
     total_jobs: 0,
     jobs_today: 0,
     high_match_jobs: 0,
@@ -340,6 +232,7 @@ export default function DashboardPage() {
     interviews_scheduled: 0,
     offers_received: 0,
     response_rate: 0,
+    ...dashboard,
   };
 
   const queuedCount = queueStatus?.totalInQueue ?? queueStatus?.queueLength ?? 0;
@@ -401,42 +294,19 @@ export default function DashboardPage() {
     return `${formatTokenCount(prev)} in ${tokenSummary.prev_start_date} – ${tokenSummary.prev_end_date}`;
   }, [tokenSummary]);
 
-  // Trend lines only where the backend has a real daily series (last 14 days); other cards show none.
-  const sparklines = useMemo(() => {
-    const act = (perfData?.activity ?? []) as Record<string, unknown>[];
-    const series = (key: string) => {
-      const vals = act.map((a) => Number(a?.[key] || 0));
-      return vals.length >= 2 && vals.some((v) => v > 0) ? vals : undefined;
-    };
-    return { applied: series("applied"), interviews: series("interviews") };
-  }, [perfData?.activity]);
-
-  // Agent handlers
-  const handleScrapeJobs = async () => {
-    try {
-      await runTask("scrape_jobs");
-    } catch {
-      toast.error("Failed to start scraping task");
-    }
+  // Agent handlers. A failure is reported once, by the agent status provider.
+  // After the daily limit nothing starts until the day resets; the server refuses it as well.
+  const unlessLimited = (start: () => void) => () => {
+    if (limited) toast.error(limited, { id: "daily-limit" });
+    else start();
   };
+  const handleScrapeJobs = unlessLimited(() => void runTask("scrape_jobs", ext.syncApplied).catch(() => {}));
 
-  const handleAnalyzeJobs = async () => {
-    try {
-      await runTask("analyze_jobs");
-    } catch {
-      toast.error("Failed to start analyzing task");
-    }
-  };
+  const handleAnalyzeJobs = unlessLimited(() => void runTask("analyze_jobs").catch(() => {}));
 
-  const handleQueueJobs = async () => {
-    try {
-      await runTask("queue_jobs");
-    } catch {
-      toast.error("Failed to start queueing task");
-    }
-  };
+  const handleQueueJobs = unlessLimited(() => void runTask("queue_jobs", ext.syncApplied).catch(() => {}));
 
-  const handleApplyQueued = async () => {
+  const handleApplyQueued = unlessLimited(() => {
     if (ext.status === "connected") {
       setDeployOpen(true);
       return;
@@ -454,7 +324,7 @@ export default function DashboardPage() {
         },
       }
     );
-  };
+  });
 
   // Live cache refresh when extension run progresses
   const finishedCount = (ext.run?.items ?? []).filter(
@@ -467,7 +337,8 @@ export default function DashboardPage() {
     queryClient.invalidateQueries({ queryKey: ["queue-status"] });
     queryClient.invalidateQueries({ queryKey: ["quota-usage"] });
     queryClient.invalidateQueries({ queryKey: ["jobs", "top-matches"] });
-  }, [finishedCount, ext.run?.hasRun, queryClient]);
+    void refreshQuota();
+  }, [finishedCount, ext.run?.hasRun, queryClient, refreshQuota]);
 
   // Six Metric Cards definition with comfortable proportions matching Image 2 reference
   const metricCards = useMemo(
@@ -485,24 +356,13 @@ export default function DashboardPage() {
           ) : (
             <span className="text-[12px] text-[var(--app-text-dim)]">none new today</span>
           ),
-        sparklineData: undefined as number[] | undefined,
-        sparklineColor: "emerald" as const,
       },
       {
         id: "high_match_jobs",
         label: "High Match Jobs",
         icon: TrendingUp,
         value: safeDashboard.high_match_jobs.toLocaleString(),
-        sub:
-          safeDashboard.high_match_jobs > 0 ? (
-            <span className="text-[12px] font-medium text-emerald-400 inline-flex items-center gap-1">
-              ≥75% match score
-            </span>
-          ) : (
-            <span className="text-[12px] text-[var(--app-text-dim)]">≥75% match score</span>
-          ),
-        sparklineData: undefined as number[] | undefined,
-        sparklineColor: "emerald" as const,
+        sub: <span aria-hidden>&nbsp;</span>,          // no text; the empty line keeps its bars level with the other cards
       },
       {
         id: "applied_jobs",
@@ -517,8 +377,6 @@ export default function DashboardPage() {
           ) : (
             <span className="text-[12px] text-[var(--app-text-dim)]">none today</span>
           ),
-        sparklineData: sparklines.applied,
-        sparklineColor: "emerald" as const,
       },
       {
         id: "pending_approval",
@@ -530,8 +388,6 @@ export default function DashboardPage() {
             {queuedCount > 0 ? `${queuedCount} in queue` : "awaiting review"}
           </span>
         ),
-        sparklineData: undefined as number[] | undefined,
-        sparklineColor: "teal" as const,
       },
       {
         id: "interviews",
@@ -546,8 +402,6 @@ export default function DashboardPage() {
           ) : (
             <span className="text-[12px] text-[var(--app-text-dim)]">none scheduled</span>
           ),
-        sparklineData: sparklines.interviews,
-        sparklineColor: "emerald" as const,
       },
       {
         id: "offers",
@@ -562,11 +416,9 @@ export default function DashboardPage() {
           ) : (
             <span className="text-[12px] text-[var(--app-text-dim)]">none received</span>
           ),
-        sparklineData: undefined as number[] | undefined,
-        sparklineColor: "emerald" as const,
       },
     ],
-    [safeDashboard, queuedCount, sparklines]
+    [safeDashboard, queuedCount]
   );
 
   const topJobsList = topJobsData?.items ?? [];
@@ -586,6 +438,7 @@ export default function DashboardPage() {
             taskKey="scrape_jobs"
             currentTask={currentTask}
             isWorking={isWorking || runActive}
+            limited={!!limited}
             onClick={handleScrapeJobs}
           />
           <ActionButton
@@ -595,6 +448,7 @@ export default function DashboardPage() {
             taskKey="analyze_jobs"
             currentTask={currentTask}
             isWorking={isWorking || runActive}
+            limited={!!limited}
             onClick={handleAnalyzeJobs}
           />
           <ActionButton
@@ -604,6 +458,7 @@ export default function DashboardPage() {
             taskKey="queue_jobs"
             currentTask={currentTask}
             isWorking={isWorking || runActive}
+            limited={!!limited}
             onClick={handleQueueJobs}
           />
           <ActionButton
@@ -613,14 +468,21 @@ export default function DashboardPage() {
             taskKey="apply_queued"
             currentTask={runActive ? "apply_queued" : currentTask}
             isWorking={isWorking || runActive}
+            limited={!!limited}
             onClick={handleApplyQueued}
           />
         </div>
       </header>
 
-      <DeployDialog open={deployOpen} onClose={() => setDeployOpen(false)} />
+      {limited && (
+        <p role="status" className="rounded-lg border border-[var(--app-border-strong)] bg-[var(--app-card)] px-4 py-2.5 text-[12.5px] text-[var(--app-text)]">
+          {limited} Scrape, Analyze, Queue and Deploy rest until then.
+        </p>
+      )}
 
-      {/* ── Section C: Six KPI Cards (OpenRouter-Style Side-Aligned Smooth Sparklines matching Image 2) ── */}
+      <DeployDialog open={deployOpen && !limited} onClose={() => setDeployOpen(false)} />
+
+      {/* ── Section C: six cards, each with its own last 14 days ── */}
       <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
         {metricCards.map((card) => {
           return (
@@ -628,23 +490,15 @@ export default function DashboardPage() {
               key={card.id}
               className="rounded-2xl border border-[var(--app-border-strong)] [html.light_&]:border-[var(--app-border)] [html.light_&]:shadow-[0_1px_2px_rgba(24,24,27,0.04)] bg-[var(--app-card)] p-4 flex flex-col justify-between min-w-0 min-h-[110px]"
             >
-              {/* Top: Metric label alone (NO ICON, matching reference Image 2) */}
-              <div className="text-[13px] font-medium text-[var(--app-text-dim)] truncate">
-                {card.label}
-              </div>
-
-              {/* Value, with a trend line beside it only when real daily data exists */}
-              <div className="mt-2 flex items-end justify-between gap-2 min-w-0">
-                <div className="text-[26px] sm:text-[28px] font-semibold text-[var(--app-text)] tracking-tight leading-none tabular-nums truncate">
+              <div className="min-w-0">
+                <div className="text-[13px] font-medium leading-snug text-[var(--app-text-dim)] truncate">{card.label}</div>
+                <div className="mt-2 text-[26px] sm:text-[28px] font-semibold text-[var(--app-text)] tracking-tight leading-none tabular-nums truncate">
                   {card.value}
                 </div>
-                {card.sparklineData && (
-                  <MiniSparkline
-                    data={card.sparklineData}
-                    id={card.id}
-                    color={card.sparklineColor}
-                  />
-                )}
+              </div>
+
+              <div className="mt-3">
+                <DayBars data={dashboard?.trends?.[card.id]} label={card.label} />
               </div>
 
               {/* Status line gets the full card width so it never truncates */}
@@ -719,8 +573,8 @@ export default function DashboardPage() {
           <div className="pt-2.5 border-t border-[var(--app-border)] flex items-center justify-between text-[11px] text-[var(--app-text-dim)]">
             {isUnlimitedQuota || quotaLimit > 0 ? (
               <>
-                <span>{isUnlimitedQuota ? "Unlimited tier" : `${quotaRemaining} remaining`}</span>
-                <span>Resets daily UTC</span>
+                <span>{isUnlimitedQuota ? "Unlimited tier" : `${quotaRemaining} left`}</span>
+                <span className="whitespace-nowrap">Resets {resetText(quota?.resets_at)}</span>
               </>
             ) : (
               <Link href="/subscription" className="font-medium text-[var(--app-text)] hover:underline inline-flex items-center gap-1">
@@ -794,15 +648,15 @@ export default function DashboardPage() {
                 {comparisonText && <span>Previous period: {comparisonText}</span>}
                 {hasTokenData && hasTokenSplit && (
                   <span className="inline-flex items-center gap-3">
-                    <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-[2px] rounded bg-[var(--cc-14b8a6)]" />Input</span>
-                    <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-[2px] rounded bg-[var(--chart-ink)]" />Output</span>
+                    <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[var(--chart-ink)]" />Input</span>
+                    <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[var(--chart-axis)]" />Output</span>
                   </span>
                 )}
               </div>
             </div>
           </div>
 
-          {/* Genuine Double-Line Graph: Teal (Input) & White (Output) with Right Y-Axis */}
+          {/* Monochrome layered areas, styled like the Analytics funnel: Input bright, Output grey */}
           <div className="mt-3 h-[155px] w-full min-w-0 relative">
             {tokenUsageLoading ? (
               <div className="h-full flex items-center justify-center text-[12px] text-[var(--app-text-dim)] gap-2">
@@ -823,22 +677,23 @@ export default function DashboardPage() {
                   <defs>
                     {/* Series 1: Input Tokens (Teal / Cyan glowing gradient matching Image 1) */}
                     <linearGradient id="promptTokensGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="var(--cc-14b8a6)" stopOpacity={0.24} />
-                      <stop offset="100%" stopColor="var(--cc-14b8a6)" stopOpacity={0.0} />
+                      <stop offset="0%" stopColor="var(--chart-ink)" stopOpacity={0.3} />
+                      <stop offset="70%" stopColor="var(--chart-ink)" stopOpacity={0.06} />
+                      <stop offset="100%" stopColor="var(--chart-ink)" stopOpacity={0} />
                     </linearGradient>
 
                     {/* Series 2: Output Tokens (Crisp white gradient matching Image 1) */}
                     <linearGradient id="completionTokensGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="var(--chart-ink)" stopOpacity={0.15} />
-                      <stop offset="100%" stopColor="var(--chart-ink)" stopOpacity={0.0} />
+                      <stop offset="0%" stopColor="var(--chart-axis)" stopOpacity={0.3} />
+                      <stop offset="70%" stopColor="var(--chart-axis)" stopOpacity={0.06} />
+                      <stop offset="100%" stopColor="var(--chart-axis)" stopOpacity={0} />
                     </linearGradient>
                   </defs>
 
                   <CartesianGrid
-                    vertical={false}
-                    horizontal={true}
-                    stroke="var(--chart-grid)"
-                    strokeDasharray="3 3"
+                    vertical
+                    horizontal={false}
+                    stroke="var(--app-border)"
                   />
 
                   <XAxis
@@ -860,19 +715,20 @@ export default function DashboardPage() {
                     width={48}
                   />
 
-                  <Tooltip content={<TokenChartTooltip />} />
+                  <Tooltip cursor={{ stroke: "var(--app-text)", strokeWidth: 1, strokeOpacity: 0.6 }} content={<TokenChartTooltip />} />
 
                   {/* Series 1: Input Tokens, or total tokens when no split was recorded */}
                   <Area
                     type="monotone"
                     dataKey={hasTokenSplit ? "prompt_tokens" : "tokens"}
                     name={hasTokenSplit ? "Input Tokens" : "Tokens"}
-                    stroke="var(--cc-14b8a6)"
-                    strokeWidth={1.8}
+                    stroke="var(--chart-ink)"
+                    strokeWidth={1.5}
                     fillOpacity={1}
                     fill="url(#promptTokensGrad)"
                     dot={false}
-                    activeDot={{ r: 3.5, fill: "var(--cc-14b8a6)" }}
+                    activeDot={{ r: 3, strokeWidth: 0, fill: "var(--chart-ink)" }}
+                    isAnimationActive={false}
                   />
 
                   {/* Series 2: Output Tokens (only when the split is recorded) */}
@@ -880,12 +736,13 @@ export default function DashboardPage() {
                     type="monotone"
                     dataKey="completion_tokens"
                     name="Output Tokens"
-                    stroke="var(--chart-ink)"
-                    strokeWidth={1.8}
+                    stroke="var(--chart-axis)"
+                    strokeWidth={1.25}
                     fillOpacity={1}
                     fill="url(#completionTokensGrad)"
                     dot={false}
-                    activeDot={{ r: 3.5, fill: "var(--chart-ink)" }}
+                    activeDot={{ r: 3, strokeWidth: 0, fill: "var(--chart-axis)" }}
+                    isAnimationActive={false}
                   />}
                 </AreaChart>
               </ResponsiveContainer>
@@ -941,7 +798,9 @@ export default function DashboardPage() {
                 </span>
               </div>
               <p className="text-[12px] font-medium text-[var(--app-text)] mt-1 truncate">
-                {currentTask
+                {preparing
+                  ? "Checking which jobs you already applied to..."
+                  : currentTask
                   ? formatTaskName(currentTask)
                   : runActive
                   ? "Submitting queued applications via browser..."
@@ -981,33 +840,13 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="pt-2.5 mt-2.5 border-t border-[var(--app-border)] flex items-center justify-between gap-2 text-[11px] text-[var(--app-text-dim)]">
-            <span className="truncate">
-              {ext.status === "connected"
-                ? "Companion Chrome extension connected"
-                : "Companion extension standby"}
-            </span>
-            <Link
-              href="/connect"
-              className="font-medium text-[var(--app-text)] hover:underline inline-flex items-center gap-1 transition-colors shrink-0"
-            >
-              Agent Settings
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
+          <div className="pt-2.5 mt-2.5 border-t border-[var(--app-border)] text-[11px] text-[var(--app-text-dim)]">
+            {ext.status === "connected"
+              ? "Chrome extension connected"
+              : "Extension standby"}
           </div>
         </div>
       </section>
-
-      {/* ── Active Extension Run Panel (Conditional when active run exists) ── */}
-      {runActive && (
-        <RunPanel
-          totalJobs={safeDashboard.total_jobs}
-          jobsToday={safeDashboard.jobs_today}
-          highMatchJobs={safeDashboard.high_match_jobs}
-          queueLength={queuedCount}
-          currentTask={currentTask}
-        />
-      )}
 
       {/* ── Section E: Top Job Matches (Full-Width Comfortable Section) ── */}
       <section className="rounded-xl border border-[var(--app-border-strong)] [html.light_&]:border-[var(--app-border)] [html.light_&]:shadow-[0_1px_2px_rgba(24,24,27,0.04)] bg-[var(--app-card)] overflow-hidden">
@@ -1110,7 +949,7 @@ export default function DashboardPage() {
                     {/* Match Score Badge */}
                     {matchScore != null ? (
                       <span className="px-2.5 py-1 rounded-md text-[11.5px] font-semibold bg-[var(--app-nested)] border border-[var(--app-border)] text-[var(--app-text)] tabular-nums">
-                        {matchScore}% Match
+                        {matchScore}% Match{job.analysis?.analysis_basis === "title_only" && " · title only"}
                       </span>
                     ) : (
                       <span className="px-2.5 py-1 text-[11.5px] text-[var(--app-label)]">Not scored</span>
@@ -1138,6 +977,17 @@ export default function DashboardPage() {
           )}
         </div>
       </section>
+
+      {/* ── Extension run panel: while a run is active and for a day after it ended ── */}
+      {showRunPanel && (
+        <RunPanel
+          totalJobs={safeDashboard.total_jobs}
+          jobsToday={safeDashboard.jobs_today}
+          highMatchJobs={safeDashboard.high_match_jobs}
+          queueLength={queuedCount}
+          currentTask={currentTask}
+        />
+      )}
     </div>
   );
 }

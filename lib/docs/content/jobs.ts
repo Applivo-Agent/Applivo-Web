@@ -1,4 +1,4 @@
-import { DocArticle, h2, h3, p, ul, ol, note, warn, limit, img, table } from "../types";
+import { DocArticle, h2, h3, p, ul, ol, img, table } from "../types";
 
 export const jobs: DocArticle[] = [
   {
@@ -10,11 +10,11 @@ export const jobs: DocArticle[] = [
     blocks: [
       p("The Jobs page is your real-time feed of opportunities discovered by Applivo's background scraping engine. Every listing displays key metadata, compensation, location, work mode, and a composite 0-100 match score computed against your resume."),
       img("Job listings feed and discovery stream", "docs-job-discovery.png"),
-      h2("Scraper architecture and collection"),
-      p("Listings are ingested through an asynchronous Celery worker task (`app/tasks/scraper.py`) that queries verified student internships on Internshala matching your configured profile preferences:"),
+      h2("Job ingestion and collection"),
+      p("Listings are collected automatically by Applivo's background discovery pipeline, which retrieves verified student internships and job openings matching your configured profile preferences:"),
       ul(
-        "Encrypted Session Auth: The scraper authenticates using your encrypted portal session cookie stored in `platform_cookies`, ensuring access to verified listings.",
-        "Deduplication Engine: Each posting is keyed by a composite unique identifier `(source, external_id)`. Re-scraping updates existing listings without creating duplicate feed entries.",
+        "Encrypted Session Auth: Discovery authenticates using your encrypted portal session, ensuring access to verified listings without exposing raw credentials.",
+        "Deduplication Engine: Each posting is tracked by a unique source identifier so re-scanning updates existing listings without creating duplicate feed entries.",
         "Metadata Extraction: Automatically parses stipend amounts, internship duration (e.g. '3 Months'), work mode (Remote, Hybrid, Onsite), and deadline dates.",
       ),
       h2("The 5-stage discovery pipeline"),
@@ -31,10 +31,9 @@ export const jobs: DocArticle[] = [
         ["Role Title & Company", "Official listing title and verified employer name.", "Identifies the opportunity and links to employer details."],
         ["Location & Work Mode", "City location or 'Remote' indicator.", "Filters listings based on candidate relocation or remote preferences."],
         ["Stipend / Compensation", "Monthly stipend in INR (e.g. '₹20,000 - ₹30,000 / month') or unpaid.", "Enforces candidate minimum acceptable pay thresholds."],
-        ["Match Score Badge", "Color-coded badge from 0 to 100% (Green: 75+, Amber: 50-74, Muted: <50).", "Instantly highlights the strongest candidate-resume alignments."],
+        ["Match Score Badge", "Color-coded badge from 0 to 100% (highlighted from 60%).", "Instantly highlights the strongest candidate-resume alignments."],
         ["Source Link", "Direct verified URL to the original listing on internshala.com.", "Allows candidate to inspect the live portal posting at any time."],
       ),
-      note("Supported sources are Internshala, LinkedIn, Indeed, Naukri, Wellfound, Greenhouse, Lever and Workday. Starter can discover and apply on Internshala only; Pro and Premium unlock the other platforms. Internshala is the most heavily verified adapter."),
     ],
     related: ["finding-jobs", "job-match-scores", "job-details-and-status"],
   },
@@ -57,7 +56,7 @@ export const jobs: DocArticle[] = [
       p("Click 'Filters' above the feed to configure advanced search boundaries:"),
       table(
         ["Filter Parameter", "Available Options", "Filtering Logic"],
-        ["Minimum Match Score", "Slider from 0% to 90% (Default: 0%).", "Select 75% to mirror the Dashboard's 'High Match' threshold."],
+        ["Minimum Match Score", "Slider from 0% to 90% (Default: 0%).", "Select 60% to mirror the Dashboard's 'High Match' threshold."],
         ["Work Mode", "All Modes, Remote Only, Hybrid, Onsite.", "Restricts feed to opportunities matching your commuting or remote preferences."],
         ["Job Type", "Internship, Full Time, Contract, Part Time.", "Filters between student internships and permanent employment roles."],
         ["Stipend Threshold", "Any, Paid Only, Minimum Monthly INR.", "Excludes unpaid listings or opportunities below your minimum compensation."],
@@ -83,7 +82,7 @@ export const jobs: DocArticle[] = [
     slug: "job-match-scores",
     group: "jobs",
     title: "Match scores and results",
-    description: "Mathematical scoring methodology, the skills and experience weighting model, 75% high-match threshold, and rescoring rules.",
+    description: "Mathematical scoring methodology, the skills and experience weighting model, 60% high-match threshold, and rescoring rules.",
     blocks: [
       p("Every analyzed listing is assigned a composite match score from 0 to 100%. This score estimates the alignment between your default baseline resume and the employer's stated technical requirements."),
       img("Match score breakdown and resume alignment", "docs-match-score.png"),
@@ -95,12 +94,12 @@ export const jobs: DocArticle[] = [
         ["Experience alignment", "40%", "Baseline 70. Rises to 80 when a senior candidate targets an entry/mid role, and falls to 40 when an entry-level candidate targets a senior/lead role."],
       ),
       p("Final score = (skill overlap × 0.6) + (experience alignment × 0.4). The AI summary and recommendation are generated alongside the score but do not change the math."),
-      h2("The 75% High Match threshold"),
-      p("A match score of 75% or higher indicates strong candidate-job alignment:"),
+      h2("The 60% High Match threshold"),
+      p("A match score of 60% or higher indicates strong candidate-job alignment:"),
       ul(
-        "Listings scoring ≥ 75% are classified as 'High Match' and counted on the primary dashboard card.",
-        "Autonomous agent mode automatically stages jobs scoring ≥ 75% into the application queue.",
-        "Listings scoring between 50% and 74% reflect moderate matches where you meet core requirements but may lack secondary preferred skills.",
+        "Listings scoring ≥ 60% are classified as 'High Match' and counted on the primary dashboard card.",
+        "Queue takes every scored job, best match first. There is no minimum score.",
+        "Listings scoring between 50% and 59% reflect moderate matches where you meet core requirements but may lack secondary preferred skills.",
         "Listings scoring < 50% indicate substantial prerequisite gaps.",
       ),
       h2("Improving your match scores"),
@@ -109,7 +108,6 @@ export const jobs: DocArticle[] = [
         "Flesh out Candidate Profile project descriptions with quantifiable technical achievements.",
         "Re-run Analyze from the Dashboard to recalculate scores across all collected listings.",
       ),
-      note("A 95% match score does not guarantee an interview; it signifies text and qualification overlap. Recruiters evaluate complete portfolios, communication, and background."),
     ],
     related: ["jobs-overview", "upload-resume", "jobs-troubleshooting"],
   },
@@ -141,7 +139,7 @@ export const jobs: DocArticle[] = [
       ul(
         "The job must have completed match score analysis.",
         "The application must not already be in the active pipeline (prevents duplicate applications).",
-        "Candidate account must hold an active paid subscription (Starter for Internshala; Pro or Premium for additional assisted adapters) to execute through the extension.",
+        "Candidate account must have a plan or a running free trial (Starter for Internshala; Pro or Premium for additional assisted adapters) to execute through the extension.",
       ),
     ],
     related: ["jobs-overview", "applications-overview", "application-workflow"],

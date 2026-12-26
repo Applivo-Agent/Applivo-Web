@@ -5,13 +5,15 @@ import { AlertCircle, RefreshCw, ShieldCheck, Link2 } from "lucide-react";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/utils";
 
-import { ExtensionCard, ExtensionPanel } from "@/components/extension-card";
+import { ExtensionCard } from "@/components/extension-card";
+import { ExtensionDetail } from "@/components/extension-detail";
 import { IntegrationCard } from "@/components/integrations/integration-card";
 import { IntegrationDetail } from "@/components/integrations/integration-detail";
 import { GoogleDriveModal } from "@/components/integrations/google-drive-modal";
 import { GitHubSyncModal } from "@/components/integrations/github-sync-modal";
 import { CalendarEventModal } from "@/components/integrations/calendar-event-modal";
 import { SetupInfoModal } from "@/components/integrations/setup-info-modal";
+import { quietBtn } from "@/components/integrations/connection-dialog";
 import { DisconnectDialog } from "@/components/integrations/disconnect-dialog";
 import { SlackConfigModal } from "@/components/integrations/slack-config-modal";
 import { TelegramConfigModal } from "@/components/integrations/telegram-config-modal";
@@ -149,14 +151,7 @@ export default function ConnectPage() {
   return (
     <>
     {selectedId === "__extension" ? (
-      <div className="dash-page">
-        <nav className="flex items-center gap-2 text-[13px] text-zinc-400">
-          <button type="button" onClick={() => setSelectedId(null)} className="hover:text-white transition-colors">← Connections</button>
-          <span className="text-zinc-600">/</span>
-          <span className="text-white">Applivo Browser Extension</span>
-        </nav>
-        <ExtensionPanel className="max-w-xl" />
-      </div>
+      <ExtensionDetail onBack={() => setSelectedId(null)} />
     ) : selected ? (
       <IntegrationDetail
         item={selected}
@@ -182,12 +177,12 @@ export default function ConnectPage() {
         </div>
       ) : loadError ? (
         <div className="rounded-xl border border-[var(--app-border-strong)] bg-[var(--app-card)] p-6 flex flex-col items-center gap-3 text-center">
-          <AlertCircle className="w-5 h-5 text-red-400" />
+          <AlertCircle className="w-5 h-5 text-[var(--app-text-dim)]" />
           <p className="text-[13px] text-zinc-300">{loadError}</p>
           <button
             type="button"
             onClick={() => void load()}
-            className="h-8 px-3.5 inline-flex items-center gap-2 rounded-lg border border-[var(--app-border-strong)] bg-[var(--app-nested)] hover:bg-[var(--app-card)] text-[13px] font-medium text-white transition-colors cursor-pointer"
+            className={quietBtn}
           >
             <RefreshCw className="w-3.5 h-3.5" />
             Retry
@@ -213,8 +208,7 @@ export default function ConnectPage() {
 
       <p className="flex items-center gap-2 text-[11px] text-zinc-500 pt-1">
         <ShieldCheck className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
-        Access tokens are encrypted at rest (AES-256-GCM) and never exposed to your browser. You can revoke access at any time by disconnecting.{" "}
-        <a href="/communications" className="underline hover:text-white">Email &amp; Telegram preferences</a>
+        Access tokens are encrypted at rest (AES-256-GCM) and never exposed to your browser. You can revoke access at any time by disconnecting.
       </p>
     </div>
     )}
@@ -257,7 +251,6 @@ export default function ConnectPage() {
           }}
           itemName={manageItem.name}
           accountIdentifier={manageItem.account_identifier}
-          onSuccess={load}
         />
       )}
       {manageItem?.id === "telegram" && (
@@ -288,7 +281,6 @@ export default function ConnectPage() {
             if (!open) setManageItem(null);
           }}
           itemName={manageItem.name}
-          onSuccess={load}
         />
       )}
 
@@ -306,7 +298,7 @@ export default function ConnectPage() {
           if (!open && !isDisconnecting) setDisconnectItem(null);
         }}
         providerName={disconnectItem?.name ?? ""}
-        providerId={disconnectItem?.id ?? ""}
+        logo={disconnectItem?.logo}
         accountIdentifier={disconnectItem?.account_identifier}
         onConfirm={confirmDisconnect}
         isDisconnecting={isDisconnecting}

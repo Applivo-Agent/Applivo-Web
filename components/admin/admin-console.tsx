@@ -80,9 +80,9 @@ const FAILED_KEY = ["admin-queue-failed"];
 
 function Unavailable({ what, error, onRetry }: { what: string; error: unknown; onRetry: () => void }) {
   return (
-    <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/20 bg-amber-500/[0.06] px-3 py-2 text-[12.5px] text-zinc-200">
+    <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/20 bg-amber-500/[0.06] px-3 py-2 text-[12px] text-zinc-200">
       <span>{what} could not be loaded: {getErrorMessage(error, "the request failed")}. Counts are unknown, not zero.</span>
-      <button onClick={onRetry} className="h-7 px-2.5 rounded-md border border-[var(--app-border-strong)] text-[12px] hover:bg-white/[0.04]">Retry</button>
+      <button onClick={onRetry} className="h-7 px-2.5 rounded-md border border-[var(--app-border-strong)] text-[11px] hover:bg-white/[0.04]">Retry</button>
     </div>
   );
 }
@@ -99,7 +99,7 @@ export function AdminConsole({ tab: activeTab }: { tab: Tab }) {
   const stats = useQuery({ queryKey: ["admin-stats"], queryFn: read<Stats>("/admin/stats"), enabled: dashboard });
   const health = useQuery({ ...healthQuery<SystemHealth>(), enabled: dashboard });
   const bot = useQuery({ queryKey: ["admin-bot-status"], queryFn: read<BotStats>("/admin/automation/status"), enabled: dashboard || (admin && activeTab === "bot") });
-  const queue = useQuery({ queryKey: ["admin-queue-status"], queryFn: read<QueueStats>("/admin/queue/status"), enabled: admin && activeTab === "queue" });
+  const queue = useQuery({ queryKey: ["admin-queue-status"], queryFn: read<QueueStats>("/admin/queue/status"), enabled: admin && activeTab === "queue", refetchInterval: 60_000 });
   const failed = useQuery({
     queryKey: FAILED_KEY,
     queryFn: () => api.get<{ failed_jobs?: FailedJob[] }>("/admin/queue/failed").then((r) => r.data.failed_jobs ?? []),
@@ -145,8 +145,8 @@ export function AdminConsole({ tab: activeTab }: { tab: Tab }) {
       <div className="flex items-center justify-center min-h-[360px]">
         <div className="text-center">
           <Shield className="w-10 h-10 text-zinc-600 mx-auto mb-3" />
-          <h2 className="text-[16px] font-semibold text-white tracking-[-0.01em]">Access Denied</h2>
-          <p className="text-[13px] text-zinc-500 mt-1">You must be an authorized administrator to view this console.</p>
+          <h2 className="text-[13px] font-semibold text-white">Access Denied</h2>
+          <p className="text-[12px] text-zinc-500 mt-1">You must be an authorized administrator to view this console.</p>
         </div>
       </div>
     );

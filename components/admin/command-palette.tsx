@@ -11,6 +11,8 @@ import {
   DollarSign,
   FileText,
   Cpu,
+  Repeat,
+  Briefcase,
   LayoutDashboard,
   X,
 } from "lucide-react";
@@ -19,18 +21,22 @@ import { cn } from "@/lib/utils";
 import { ADMIN_NAV } from "./admin-nav";
 
 interface Hit { id: string; label: string; sub?: string; href: string }
-interface Results { query: string; users: Hit[]; payments: Hit[]; applications: Hit[]; ai_requests: Hit[] }
-interface Row extends Hit { group: "Pages" | "Users" | "Payments" | "Applications" | "AI Requests" }
+interface Results {
+  query: string; users: Hit[]; payments: Hit[]; subscriptions?: Hit[]; applications: Hit[]; jobs?: Hit[]; ai_requests: Hit[];
+}
+interface Row extends Hit { group: "Pages" | "Users" | "Payments" | "Subscriptions" | "Applications" | "Jobs" | "AI Requests" }
 
-type CategoryTab = "All" | "Pages" | "Users" | "Payments" | "Applications" | "AI Requests";
+type CategoryTab = "All" | Row["group"];
 
-const TABS: CategoryTab[] = ["All", "Pages", "Users", "Payments", "Applications", "AI Requests"];
+const TABS: CategoryTab[] = ["All", "Pages", "Users", "Payments", "Subscriptions", "Applications", "Jobs", "AI Requests"];
 
 const GROUP_ICONS: Record<Row["group"], React.ComponentType<{ className?: string }>> = {
   Pages: LayoutDashboard,
   Users: Users,
   Payments: DollarSign,
+  Subscriptions: Repeat,
   Applications: FileText,
+  Jobs: Briefcase,
   "AI Requests": Cpu,
 };
 
@@ -75,7 +81,9 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
         ? [
             ...search.data.users.map((h) => ({ ...h, group: "Users" as const })),
             ...search.data.payments.map((h) => ({ ...h, group: "Payments" as const })),
+            ...(search.data.subscriptions ?? []).map((h) => ({ ...h, group: "Subscriptions" as const })),
             ...search.data.applications.map((h) => ({ ...h, group: "Applications" as const })),
+            ...(search.data.jobs ?? []).map((h) => ({ ...h, group: "Jobs" as const })),
             ...search.data.ai_requests.map((h) => ({ ...h, group: "AI Requests" as const })),
           ]
         : [];
@@ -136,7 +144,7 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-start justify-center bg-black/75 backdrop-blur-sm p-4 sm:pt-[10vh] animate-in fade-in duration-150"
+      className="fixed inset-0 !m-0 z-[100] flex items-start justify-center bg-black/75 backdrop-blur-sm p-4 sm:pt-[10vh] animate-in fade-in duration-150"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -154,8 +162,8 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
             autoFocus
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Type a command, page name, user, payment or request ID..."
-            className="flex-1 bg-transparent text-[13px] text-zinc-100 placeholder:text-zinc-500 outline-none"
+            placeholder="Search pages, users, emails, payment, invoice, subscription, job or trace IDs..."
+            className="flex-1 bg-transparent text-[12px] text-zinc-100 placeholder:text-zinc-500 outline-none"
             role="combobox"
             aria-expanded="true"
             aria-controls="admin-search-results"
@@ -170,7 +178,7 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
             </button>
           )}
           {isSearching && <Loader2 className="h-3.5 w-3.5 animate-spin text-zinc-400" />}
-          <kbd className="hidden sm:inline-flex items-center text-[9.5px] font-mono text-zinc-500 border border-white/10 bg-white/[0.03] px-1 py-0.2 rounded">
+          <kbd className="hidden sm:inline-flex items-center text-[11px] tabular-nums text-zinc-500 border border-white/10 bg-white/[0.03] px-1 py-0.2 rounded">
             ESC
           </kbd>
         </div>
@@ -186,7 +194,7 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
                 type="button"
                 onClick={() => setActiveTab(tab)}
                 className={cn(
-                  "flex items-center gap-1.5 h-6 px-2 rounded-md text-[11.5px] font-medium transition-colors whitespace-nowrap",
+                  "flex items-center gap-1.5 h-6 px-2 rounded-md text-[11px] font-medium transition-colors whitespace-nowrap",
                   active
                     ? "bg-white/[0.1] text-white border border-white/10"
                     : "text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.03] border border-transparent"
@@ -195,7 +203,7 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
                 <span>{tab}</span>
                 <span
                   className={cn(
-                    "text-[9.5px] px-1 py-0.2 rounded",
+                    "text-[11px] px-1 py-0.2 rounded",
                     active ? "bg-white/20 text-white" : "bg-white/[0.05] text-zinc-500"
                   )}
                 >
@@ -219,7 +227,7 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
                 onMouseEnter={() => setActiveIndex(idx)}
                 onClick={() => go(row)}
                 className={cn(
-                  "group flex items-center justify-between gap-2.5 px-2.5 py-1.5 rounded-lg cursor-pointer transition-colors text-[13px]",
+                  "group flex items-center justify-between gap-2.5 px-2.5 py-1.5 rounded-lg cursor-pointer transition-colors text-[12px]",
                   isSelected
                     ? "bg-white/[0.08] text-white border border-white/10"
                     : "text-zinc-300 hover:bg-white/[0.04] border border-transparent"
@@ -238,12 +246,12 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
                   </div>
                   <div className="min-w-0 flex flex-col">
                     <span className="font-medium truncate text-zinc-100">{row.label}</span>
-                    {row.sub && <span className="text-[10.5px] text-zinc-500 truncate">{row.sub}</span>}
+                    {row.sub && <span className="text-[11px] text-zinc-500 truncate">{row.sub}</span>}
                   </div>
                 </div>
 
                 <div className="flex items-center gap-1.5 shrink-0">
-                  <span className="text-[10px] uppercase tracking-wider text-zinc-500 font-mono">
+                  <span className="text-[11px] text-zinc-500 tabular-nums">
                     {row.group}
                   </span>
                   {isSelected && (
@@ -257,8 +265,8 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
           {filteredRows.length === 0 && !isSearching && (
             <div className="flex flex-col items-center justify-center py-8 text-center">
               <Search className="h-6 w-6 text-zinc-600 mb-1.5" />
-              <p className="text-[13px] font-medium text-zinc-300">No matches found</p>
-              <p className="text-[11.5px] text-zinc-500 mt-0.5">
+              <p className="text-[12px] font-medium text-zinc-300">No matches found</p>
+              <p className="text-[11px] text-zinc-500 mt-0.5">
                 {debounced.length < 2
                   ? "Type at least 2 characters to search across databases"
                   : `No results found for "${debounced}" in ${activeTab}`}
@@ -267,33 +275,33 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
           )}
 
           {search.isError && (
-            <div className="px-2.5 py-1.5 text-[11.5px] text-rose-400 bg-rose-500/10 rounded-md border border-rose-500/20">
+            <div className="px-2.5 py-1.5 text-[11px] text-rose-400 bg-rose-500/10 rounded-md border border-rose-500/20">
               Live server search encountered an error. Navigation pages are still available.
             </div>
           )}
         </div>
 
         {/* Footer */}
-        <div className="px-3 py-1.5 border-t border-white/[0.08] bg-[var(--sx-bg-111113)] text-[10.5px] text-zinc-500 flex flex-wrap items-center justify-between gap-2">
+        <div className="px-3 py-1.5 border-t border-white/[0.08] bg-[var(--sx-bg-111113)] text-[11px] text-zinc-500 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <span className="flex items-center gap-1">
-              <kbd className="px-1 py-0.2 rounded bg-white/[0.05] border border-white/10 text-[9.5px] text-zinc-400">↑↓</kbd>
+              <kbd className="px-1 py-0.2 rounded bg-white/[0.05] border border-white/10 text-[11px] text-zinc-400">↑↓</kbd>
               <span>navigate</span>
             </span>
             <span className="flex items-center gap-1">
-              <kbd className="px-1 py-0.2 rounded bg-white/[0.05] border border-white/10 text-[9.5px] text-zinc-400">↵</kbd>
+              <kbd className="px-1 py-0.2 rounded bg-white/[0.05] border border-white/10 text-[11px] text-zinc-400">↵</kbd>
               <span>select</span>
             </span>
             <span className="flex items-center gap-1">
-              <kbd className="px-1 py-0.2 rounded bg-white/[0.05] border border-white/10 text-[9.5px] text-zinc-400">Tab</kbd>
+              <kbd className="px-1 py-0.2 rounded bg-white/[0.05] border border-white/10 text-[11px] text-zinc-400">Tab</kbd>
               <span>switch tab</span>
             </span>
             <span className="flex items-center gap-1">
-              <kbd className="px-1 py-0.2 rounded bg-white/[0.05] border border-white/10 text-[9.5px] text-zinc-400">esc</kbd>
+              <kbd className="px-1 py-0.2 rounded bg-white/[0.05] border border-white/10 text-[11px] text-zinc-400">esc</kbd>
               <span>close</span>
             </span>
           </div>
-          <span className="text-[10px] text-zinc-600">Applivo Quick Jump</span>
+          <span className="text-[11px] text-zinc-600">Applivo Quick Jump</span>
         </div>
       </div>
     </div>

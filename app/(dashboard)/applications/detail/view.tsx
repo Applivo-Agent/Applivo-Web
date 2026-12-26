@@ -1,9 +1,10 @@
 "use client";
 
+import { ConfirmDialog } from "@/components/settings/controls";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { applicationsApi, jobsApi } from "@/lib/api";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { cn, getStatusLabel, formatDateTime, formatDate, formatCurrency } from "@/lib/utils";
 import { CompanyLogo } from "@/components/jobs/company-logo";
 import Link from "next/link";
@@ -146,7 +147,7 @@ export default function ApplicationDetailPage() {
       <div className="bg-[var(--app-card)] border border-[var(--app-border)] rounded-lg p-5">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div className="flex items-start gap-3.5 min-w-0">
-            <CompanyLogo companyName={companyName} size="lg" />
+            <CompanyLogo companyName={companyName} src={app.job?.company_logo_url} size="lg" />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2 mb-1.5">
                 <span className="px-2 py-0.5 text-[11px] font-medium rounded border border-[var(--app-border-strong)] bg-[var(--app-nested)] text-[var(--app-text)]">
@@ -200,6 +201,14 @@ export default function ApplicationDetailPage() {
           </div>
         </div>
 
+        {/* Why it was not sent */}
+        {app.status === "skipped" && app.bot_error && (
+          <div className="mt-4 rounded-md border border-[var(--app-border)] bg-[var(--app-nested)] p-3.5">
+            <p className="text-[13px] font-medium text-[var(--app-text)]">Not sent</p>
+            <p className="mt-0.5 text-[12px] text-[var(--app-text-dim)]">{app.bot_error}</p>
+          </div>
+        )}
+
         {/* Bot Execution Alert (if failed) */}
         {app.status === "failed" && app.bot_error && (
           <div className="mt-4 p-3.5 bg-rose-500/10 border border-rose-500/20 rounded-md flex items-start gap-3">
@@ -237,8 +246,9 @@ export default function ApplicationDetailPage() {
                     className="w-full h-8 px-2.5 bg-[var(--app-nested)] border border-[var(--app-border)] rounded-md text-[13px] text-[var(--app-text)] focus:outline-none focus:border-[var(--app-border-strong)]"
                   >
                     <option value="pending_approval">Pending Approval</option>
-                    <option value="queued">Queued</option>
-                    <option value="applying">Applying</option>
+                    {/* Only Approve moves an application into the extension's queue; the server refuses it here. */}
+                    <option value="queued" disabled={app?.status?.toLowerCase() !== "queued"}>Queued</option>
+                    <option value="applying" disabled={app?.status?.toLowerCase() !== "applying"}>Applying</option>
                     <option value="applied">Applied</option>
                     <option value="viewed">Viewed</option>
                     <option value="shortlisted">Shortlisted</option>
@@ -445,7 +455,7 @@ export default function ApplicationDetailPage() {
             </h3>
             <div className="space-y-2.5">
               <Link
-                href={`/jobs/${app.job_id}`}
+                href={`/jobs?job=${app.job_id}`}
                 className="flex items-center gap-3 p-3 bg-[var(--app-nested)] border border-[var(--app-border)] rounded-md hover:bg-[var(--app-hover)] transition-colors"
               >
                 <Briefcase className="w-4 h-4 text-[var(--app-label)] shrink-0" />
@@ -503,32 +513,9 @@ export default function ApplicationDetailPage() {
       </div>
 
       {/* ── 4. Delete Confirmation Dialog ───────────────────────────── */}
-      {deleteConfirmOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="bg-[var(--app-card)] border border-[var(--app-border-strong)] rounded-lg p-5 max-w-md w-full shadow-2xl">
-            <h3 className="text-[16px] font-semibold text-[var(--app-text)] mb-2">Delete Application</h3>
-            <p className="text-[13px] text-[var(--app-text-dim)] mb-5">
-              Are you sure you want to delete this application record? This action will remove the application history
-              and cannot be undone.
-            </p>
-            <div className="flex items-center justify-end gap-2.5">
-              <button
-                onClick={() => setDeleteConfirmOpen(false)}
-                className="h-8 px-3.5 rounded-md bg-[var(--app-nested)] hover:bg-[var(--app-hover)] text-[var(--app-text)] border border-[var(--app-border)] text-[12px] font-medium transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={() => deleteMut.mutate()}
-                disabled={deleteMut.isPending}
-                className="h-8 px-3.5 rounded-md bg-rose-600 hover:bg-rose-700 text-white text-[12px] font-medium transition-colors disabled:opacity-50"
-              >
-                {deleteMut.isPending ? "Deleting..." : "Delete Application"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen} destructive busy={deleteMut.isPending}
+        title="Delete this application?" description="The application and its history are removed. This cannot be undone."
+        confirmLabel="Delete" onConfirm={() => deleteMut.mutate()} />
     </div>
   );
 }

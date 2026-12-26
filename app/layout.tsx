@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { MaintenanceGuard } from "@/components/maintenance-guard";
 import { Inter, Outfit } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
+import { contentSecurityPolicy } from "@/lib/csp";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit" });
@@ -55,11 +57,19 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth">
+      {process.env.NODE_ENV === "production" && (
+        <head>
+          <meta httpEquiv="Content-Security-Policy" content={contentSecurityPolicy({ apiUrl: process.env.NEXT_PUBLIC_API_URL, dev: false, meta: true })} />
+        </head>
+      )}
       <body
         suppressHydrationWarning
         className={`${inter.variable} ${outfit.variable} font-sans antialiased bg-background text-foreground relative`}
       >
-        <Providers>{children}</Providers>
+        <Providers>
+          <MaintenanceGuard />
+          {children}
+        </Providers>
       </body>
     </html>
   );

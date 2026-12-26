@@ -24,7 +24,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { safeNext } from "@/lib/safe-redirect";
-import { safeExternalUrl } from "@/lib/url-config";
+import { primaryBtn, quietBtn } from "@/components/integrations/connection-dialog";
 import { PRICING_PLANS } from "@/lib/pricing-data";
 import {
   Dialog,
@@ -100,56 +100,35 @@ function paymentStatus(p: any): { label: string; dot: string } {
 }
 const PAGE_SIZE = 10;
 
-// Strict neutral monochrome status metadata for subscription tier status
+// Label and note for each subscription status
 const SUB_STATUS: Record<
   string,
-  { label: string; badgeColor: string; dotColor: string; note?: string }
+  { label: string; note?: string }
 > = {
   active: {
     label: "Active",
-    badgeColor:
-      "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
-    dotColor: "bg-emerald-400",
   },
   trial: {
     label: "Free trial",
-    badgeColor:
-      "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
-    dotColor: "bg-emerald-400",
   },
   pending: {
     label: "Payment pending",
-    badgeColor:
-      "bg-amber-500/10 text-amber-400 border-amber-500/20",
-    dotColor: "bg-amber-400",
     note: "Subscription authorization is pending with bank or payment gateway.",
   },
   failed: {
     label: "Payment failed",
-    badgeColor:
-      "bg-rose-500/10 text-rose-400 border-rose-500/20",
-    dotColor: "bg-rose-400",
     note: "Payment or mandate authorization failed. Please retry or contact support.",
   },
   cancelled: {
     label: "Cancelled",
-    badgeColor:
-      "bg-zinc-800/60 text-zinc-400 border-zinc-700",
-    dotColor: "bg-zinc-400",
     note: "Your plan is cancelled but access remains active until the end of your billing cycle.",
   },
   trial_expired: {
     label: "Trial ended",
-    badgeColor:
-      "bg-zinc-800/60 text-zinc-400 border-zinc-700",
-    dotColor: "bg-zinc-500",
     note: "Your 7-day free trial has expired. Choose a plan to restore automated applications.",
   },
   expired: {
     label: "Expired",
-    badgeColor:
-      "bg-zinc-800/60 text-zinc-400 border-zinc-700",
-    dotColor: "bg-zinc-500",
   },
 };
 
@@ -162,7 +141,7 @@ function inr(paise: unknown): string {
 }
 
 export default function SubscriptionPage() {
-  const { subscription: sub, refresh, isLoading: subLoading } = useSubscription();
+  const { subscription: sub, refresh, isLoading: subLoading, trialAvailable } = useSubscription();
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const router = useRouter();
@@ -176,6 +155,8 @@ export default function SubscriptionPage() {
   const [razorpayLoaded, setRazorpayLoaded] = useState(false);
   const [downloading, setDownloading] = useState<string | null>(null);
   const checkoutLock = useRef(false);
+  const [returnTo, setReturnTo] = useState("");      // why the user was sent here
+  useEffect(() => { setReturnTo(new URLSearchParams(window.location.search).get("return_to") ?? ""); }, []);
 
   // Search & Filtering State for Billing History
   const [searchQuery, setSearchQuery] = useState("");
@@ -216,11 +197,7 @@ export default function SubscriptionPage() {
   const billingPlan: PlanTier = entitled ? ((sub?.plan as PlanTier) ?? "none") : "none";
   const statusMeta = SUB_STATUS[subStatus] ?? {
     label: subStatus ? subStatus.replace(/_/g, " ") : "No subscription",
-    badgeColor:
-      "bg-zinc-800 text-zinc-300 border-zinc-700",
-    dotColor: "bg-zinc-400",
   };
-  const trialDays = sub?.trial_days_remaining ?? 0;
 
   const createOrderMut = useMutation({
     mutationFn: (plan: PlanTier) => paymentsApi.createOrder({ plan }),
@@ -362,8 +339,9 @@ export default function SubscriptionPage() {
           } catch (err: any) {
             toast.error(
               getErrorMessage(err, "Subscription verification failed. Please contact support."),
-              { id: "sub-verify" }
+              { id: "sub-verify", duration: 10000 }
             );
+            refresh();
           } finally {
             checkoutLock.current = false;
           }
@@ -526,36 +504,23 @@ export default function SubscriptionPage() {
     for (const p of chosen) await downloadInvoice(p);
     setSelected(new Set());
   };
-  const renewLabel = subStatus === "trial" ? "Trial ends" : "Renews on";
+  // The one billing line under the title: what the plan is, and when the card or UPI is charged next.
+  const price = billingPlan !== "none" ? `₹${Math.round(PLAN_PRICES[billingPlan] / 100)}` : "";
+  const planName = billingPlan !== "none" ? `${billingPlan[0].toUpperCase()}${billingPlan.slice(1)}` : "";
   const renewDate = sub?.trial_end_date || sub?.end_date;
-  const autopayLabel =
-    sub?.autopay_status === "active" || (sub?.autopay_enabled && entitled)
-      ? "On, renews automatically"
-      : sub?.autopay_status === "pending" || subStatus === "pending"
-      ? "Waiting for authorisation"
-      : "Off";
-
-  const autopayOn = autopayLabel.startsWith("On");
-  const lastPaid = [...payments]
-    .filter(isPaidPayment)
-    .sort((x, y) => new Date(y.created_at || 0).getTime() - new Date(x.created_at || 0).getTime())[0];
-  const periodDaysLeft = renewDate
-    ? Math.max(0, Math.ceil((new Date(renewDate).getTime() - Date.now()) / 86_400_000))
-    : null;
-
+  const autopayOn = sub?.autopay_status === "active" || (sub?.autopay_enabled && entitled);
   const planLine =
     billingPlan !== "none"
       ? [
-          `${billingPlan[0].toUpperCase()}${billingPlan.slice(1)} plan`,
-          statusMeta.label,
-          subStatus === "trial" && trialDays > 0 ? `${trialDays} ${trialDays === 1 ? "day" : "days"} left` : null,
-          renewDate ? `${renewLabel.toLowerCase()} ${formatDate(renewDate)}` : null,
-          `autopay ${autopayLabel === "Off" ? "off" : "on"}`,
+          subStatus === "trial" ? `${planName} free trial` : `${planName} plan`,
+          renewDate && (autopayOn ? `${price} on ${formatDate(renewDate)}, then monthly` : `ends ${formatDate(renewDate)}`),
         ]
           .filter(Boolean)
           .join(" · ")
       : subStatus && SUB_STATUS[subStatus]
       ? `${statusMeta.label}. Pick a plan to start applying automatically.`
+      : returnTo.startsWith("/extension") || returnTo.startsWith("/connect")
+      ? "Start the free trial or choose a plan to connect the extension."
       : "Manage your plan and billing history here.";
 
   return (
@@ -569,7 +534,7 @@ export default function SubscriptionPage() {
           <div className="min-w-0">
             <h1 className="text-[20px] font-semibold tracking-tight text-[var(--app-text)]">Plans &amp; billing</h1>
             <p className="mt-0.5 text-[13px] text-[var(--app-text-dim)]">
-              {subLoading ? "Loading your plan…" : billingPlan !== "none" ? "Manage your plan and billing history here." : planLine}
+              {subLoading ? "Loading your plan…" : planLine}
             </p>
             {statusMeta.note && billingPlan === "none" && SUB_STATUS[subStatus] && (
               <p className="mt-0.5 text-[12px] text-[var(--app-text-dim)]">{statusMeta.note}</p>
@@ -581,24 +546,6 @@ export default function SubscriptionPage() {
             <button type="button" onClick={handleSyncStatus} disabled={syncing} className={BTN}>
               {syncing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RotateCcw className="h-3.5 w-3.5" />}
               Check status
-            </button>
-          )}
-          {sub?.autopay_enabled && (
-            <button
-              type="button"
-              onClick={async () => {
-                try {
-                  const res = await paymentsApi.getAutopayManageUrl();
-                  const url = safeExternalUrl(res.data?.manage_url);
-                  if (url) window.open(url, "_blank", "noopener");
-                  else toast("Autopay is managed with your card or bank provider.");
-                } catch {
-                  toast.error("Could not fetch autopay settings.");
-                }
-              }}
-              className={BTN}
-            >
-              Manage autopay
             </button>
           )}
           {(subStatus === "active" || subStatus === "trial") && (
@@ -614,46 +561,6 @@ export default function SubscriptionPage() {
         </div>
       </div>
 
-      {/* ── Billing details (paid / trial) ───────────────────────────────── */}
-      {billingPlan !== "none" && (
-        <section aria-label="Billing details" className="overflow-hidden rounded-xl border border-[var(--app-border)] bg-[var(--app-card)] [html.light_&]:shadow-[0_1px_2px_rgba(24,24,27,0.04)]">
-          <div className="flex items-center justify-between gap-3 border-b border-[var(--app-border)] bg-[var(--app-nested)]/40 px-5 py-3.5">
-            <h2 className="text-[14px] font-semibold text-[var(--app-text)]">Billing details</h2>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--app-border)] px-2 py-0.5 text-[11.5px] font-medium text-[var(--app-text-dim)]">
-              <span className={cn("h-1.5 w-1.5 rounded-full", statusMeta.dotColor)} />
-              {statusMeta.label}
-            </span>
-          </div>
-          <dl className="grid grid-cols-1 gap-px bg-[var(--app-border)] sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              ["Plan", `${billingPlan[0].toUpperCase()}${billingPlan.slice(1)} · ₹${Math.round(PLAN_PRICES[billingPlan] / 100)}/month`],
-              ["Started on", formatDate(sub?.start_date) || "—"],
-              [renewLabel, renewDate ? formatDate(renewDate) : "—"],
-              [
-                "Days left",
-                periodDaysLeft === null ? "—" : `${periodDaysLeft} ${periodDaysLeft === 1 ? "day" : "days"}`,
-              ],
-              ["Autopay", autopayLabel],
-              [
-                "Next charge",
-                autopayOn && renewDate
-                  ? `₹${Math.round(PLAN_PRICES[billingPlan] / 100)} on ${formatDate(renewDate)}`
-                  : "No automatic charge",
-              ],
-              ["Last payment", lastPaid ? `${inr(lastPaid.amount)} on ${formatDate(lastPaid.created_at)}` : "—"],
-              ["Last payment ID", lastPaid ? null : "—"],
-            ].map(([k, v]) => (
-              <div key={k as string} className="min-w-0 bg-[var(--app-card)] px-5 py-3.5">
-                <dt className="text-[12px] text-[var(--app-text-dim)]">{k}</dt>
-                <dd className="mt-1 truncate text-[13px] text-[var(--app-text)]">
-                  {v ?? <CopyValue value={lastPaid?.razorpay_payment_id || lastPaid?.transaction_id} />}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      )}
-
       {/* ── Plans ──────────────────────────────────────────────────────────── */}
       <section
         aria-label="Plans"
@@ -665,7 +572,7 @@ export default function SubscriptionPage() {
             billingPlan !== "none" ? isCurrent : tier === (!entitled && billingPlan === "none" ? "starter" : "pro");
           const higher = RANK[tier] > RANK[billingPlan];
           const meta = PRICING_PLANS.find((p) => p.id === tier);
-          const offersTrial = tier === "starter" && !entitled && billingPlan === "none";
+          const offersTrial = tier === "starter" && !entitled && billingPlan === "none" && trialAvailable;
           const isPending = createOrderMut.isPending && createOrderMut.variables === tier;
           return (
             <div
@@ -689,16 +596,28 @@ export default function SubscriptionPage() {
                   })()}
                   <h3 className="text-[14px] font-semibold text-[var(--app-text)]">{label} plan</h3>
                 </div>
-                <span className="text-[14px] tabular-nums text-[var(--app-text-dim)]">
-                  ₹{Math.round(PLAN_PRICES[tier] / 100)}/mth
-                </span>
+                {offersTrial ? (
+                  <span className="flex items-baseline gap-2 tabular-nums">
+                    {/* The same struck-out price as on the pricing page. */}
+                    <s className="relative text-[13px] text-[var(--app-text-dim)] no-underline">
+                      <span className="sr-only">Usually </span>₹{Math.round(PLAN_PRICES[tier] / 100)}
+                      <span aria-hidden className="absolute -left-[3px] -right-[3px] top-1/2 h-[1.5px] -rotate-[10deg] rounded-full bg-[var(--app-text)]" />
+                    </s>
+                    <span className="text-[18px] font-semibold leading-none tracking-tight text-[var(--app-text)]">₹0</span>
+                    <span className="text-[12px] text-[var(--app-text-dim)]">for 7 days</span>
+                  </span>
+                ) : (
+                  <span className="text-[14px] tabular-nums text-[var(--app-text-dim)]">
+                    ₹{Math.round(PLAN_PRICES[tier] / 100)}/mth
+                  </span>
+                )}
               </div>
 
               <ul className="mt-4 flex-1 space-y-2.5">
                 {offersTrial && (
                   <li className="flex items-start gap-2.5 text-[13px] text-[var(--app-text)]">
                     <Check className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={2.25} />
-                    7-day free trial, full access
+                    7 days free, then ₹{Math.round(PLAN_PRICES[tier] / 100)} a month
                   </li>
                 )}
                 {meta?.features.map((feature, idx) => (
@@ -954,60 +873,60 @@ export default function SubscriptionPage() {
           setPlanConfirmModal((prev) => ({ ...prev, isOpen: open }))
         }
       >
-        <DialogContent className="sm:max-w-md bg-zinc-900 border-zinc-800 text-zinc-100">
+        <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-lg font-semibold text-white">
+            <DialogTitle>
               {planConfirmModal.isUpgrade ? "Upgrade Subscription" : "Change Subscription"}
             </DialogTitle>
-            <DialogDescription className="text-sm text-zinc-400 mt-2">
+            <DialogDescription>
               You are about to switch to the{" "}
-              <strong className="text-white capitalize">
+              <strong className="text-[var(--app-text)] capitalize">
                 {planConfirmModal.label} Plan
               </strong>{" "}
               at{" "}
-              <strong className="text-white">
+              <strong className="text-[var(--app-text)]">
                 {inr(PLAN_PRICES[planConfirmModal.tier])} / month
               </strong>
               .
             </DialogDescription>
           </DialogHeader>
 
-          <div className="py-4 space-y-3">
-            <div className="p-3.5 rounded-lg border border-zinc-800 bg-zinc-950/60 space-y-2 text-xs">
-              <div className="flex justify-between text-zinc-400">
+          <div className="space-y-3">
+            <div className="p-3.5 rounded-lg border border-[var(--app-border)] bg-[var(--app-nested)] space-y-2 text-[13px]">
+              <div className="flex justify-between text-[var(--app-text-dim)]">
                 <span>Selected Plan:</span>
-                <span className="font-semibold text-zinc-200 capitalize">
+                <span className="font-semibold text-[var(--app-text)] capitalize">
                   Applivo {planConfirmModal.label}
                 </span>
               </div>
-              <div className="flex justify-between text-zinc-400">
+              <div className="flex justify-between text-[var(--app-text-dim)]">
                 <span>Billing Period:</span>
-                <span className="text-zinc-200">Monthly</span>
+                <span className="text-[var(--app-text)]">Monthly</span>
               </div>
-              <div className="flex justify-between text-zinc-400 border-t border-zinc-800 pt-2">
+              <div className="flex justify-between text-[var(--app-text-dim)] border-t border-[var(--app-border)] pt-2">
                 <span>Due Today:</span>
-                <span className="text-sm font-bold text-white">
+                <span className="font-semibold text-[var(--app-text)]">
                   {inr(PLAN_PRICES[planConfirmModal.tier])}
                 </span>
               </div>
             </div>
-            <p className="text-xs text-zinc-500 leading-relaxed">
+            <p className="text-[12px] leading-[18px] text-[var(--app-text-dim)]">
               Payment will be processed securely via Razorpay. Your daily quotas and AI analysis budgets will update immediately upon successful payment.
             </p>
           </div>
 
-          <DialogFooter className="gap-2 sm:gap-0">
+          <DialogFooter className="gap-2">
             <button
               type="button"
               onClick={() => setPlanConfirmModal((prev) => ({ ...prev, isOpen: false }))}
-              className="px-4 py-2 rounded-lg border border-zinc-700 bg-transparent text-sm font-medium text-zinc-300 hover:bg-zinc-800 hover:text-white transition-colors"
+              className={quietBtn}
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={handleConfirmPlanChange}
-              className="px-4 py-2 rounded-lg bg-white text-zinc-950 text-sm font-semibold hover:bg-zinc-200 transition-colors shadow"
+              className={primaryBtn}
             >
               Proceed to Checkout
             </button>
@@ -1017,24 +936,24 @@ export default function SubscriptionPage() {
 
       {/* ── CANCEL SUBSCRIPTION CONFIRMATION MODAL (MONOCHROME) ───────────────── */}
       <Dialog open={cancelModalOpen} onOpenChange={setCancelModalOpen}>
-        <DialogContent className="sm:max-w-md bg-zinc-900 border-zinc-800 text-zinc-100">
+        <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-lg font-semibold text-white">
+            <DialogTitle>
               Cancel Subscription?
             </DialogTitle>
-            <DialogDescription className="text-sm text-zinc-400 mt-2">
+            <DialogDescription>
               Are you sure you want to cancel your Applivo subscription?
             </DialogDescription>
           </DialogHeader>
 
-          <div className="py-4 space-y-3">
-            <div className="p-3.5 rounded-lg border border-zinc-700 bg-zinc-800/40 text-xs text-zinc-300 space-y-1">
-              <p className="font-semibold text-zinc-100">
+          <div className="space-y-3">
+            <div className="p-3.5 rounded-lg border border-[var(--app-border)] bg-[var(--app-nested)] text-[13px] space-y-1">
+              <p className="font-semibold text-[var(--app-text)]">
                 Access remains active until cycle end
               </p>
-              <p className="text-zinc-400 leading-relaxed">
+              <p className="text-[var(--app-text-dim)] leading-relaxed">
                 You will retain all automated applications and AI benefits until{" "}
-                <strong className="text-zinc-200">
+                <strong className="text-[var(--app-text)]">
                   {sub?.end_date ? formatDate(sub.end_date) : "the end of your current period"}
                 </strong>
                 . After that, your account will switch to inactive.
@@ -1042,11 +961,11 @@ export default function SubscriptionPage() {
             </div>
           </div>
 
-          <DialogFooter className="gap-2 sm:gap-0">
+          <DialogFooter className="gap-2">
             <button
               type="button"
               onClick={() => setCancelModalOpen(false)}
-              className="px-4 py-2 rounded-lg border border-zinc-700 bg-transparent text-sm font-medium text-zinc-300 hover:bg-zinc-800 hover:text-white transition-colors"
+              className={quietBtn}
             >
               Keep My Subscription
             </button>
@@ -1054,7 +973,7 @@ export default function SubscriptionPage() {
               type="button"
               onClick={() => cancelMut.mutate()}
               disabled={cancelMut.isPending}
-              className="px-4 py-2 rounded-lg border border-zinc-700 bg-zinc-800 text-white text-sm font-semibold hover:bg-zinc-700 transition-colors shadow-sm disabled:opacity-50"
+              className={primaryBtn}
             >
               {cancelMut.isPending ? "Cancelling…" : "Confirm Cancellation"}
             </button>

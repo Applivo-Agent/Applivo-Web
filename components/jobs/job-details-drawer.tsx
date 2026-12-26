@@ -273,7 +273,7 @@ export function JobDetailsDrawer({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex justify-end">
+      <div className="fixed inset-0 z-50 !m-0 flex justify-end">
         {/* Subtle Backdrop */}
         <motion.div
           initial={{ opacity: 0 }}
@@ -537,7 +537,7 @@ export function JobDetailsDrawer({
                     AI Fit Assessment
                   </span>
                   <span className="text-[11.5px] font-bold px-2 py-0.5 rounded-full border bg-[var(--app-nested)] text-[var(--app-text)] border-[var(--app-border)]">
-                    {matchScore}% Match
+                    {matchScore}% Match{job.analysis?.analysis_basis === "title_only" && " · Based on title only"}
                   </span>
                 </div>
 

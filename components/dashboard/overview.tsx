@@ -806,7 +806,7 @@ export function CompactAutomationPanel({
             {highMatchJobs.toLocaleString()}
           </span>
           <span className="text-[10px] text-[var(--app-text-dim)] truncate block mt-0.5">
-            High match (≥75%)
+            High match
           </span>
         </div>
 

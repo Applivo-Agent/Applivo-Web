@@ -12,6 +12,8 @@ interface Testimonial {
   initials: string;
 }
 
+/* Only Sudharsan's quote is backed by records: 30 applications submitted on 24-30 October 2026, 6.4 s median. The other three were written
+   for the site and still need each person's approval before publishing. Stronger drafts to send them: marketing/notes/testimonial-drafts.md on the owner's computer. */
 const leftTestimonials: Testimonial[] = [
   {
     scenario: "Applying between classes",
@@ -57,20 +59,10 @@ const rightTestimonials: Testimonial[] = [
     avatar: "/testimonials/jayanth.jpg",
     initials: "04",
   },
-  {
-    scenario: "Applying on other job boards",
-    quote:
-      "On LinkedIn or Indeed, Applivo does not submit for me. It can analyse a job description against my resume and draft answers that I paste myself.",
-    name: "Suhith Sravan Babu",
-    role: "Engineer Intern",
-    context: "BitApps, Hyderabad",
-    avatar: "/testimonials/suhith-sravan-babu.jpg",
-    initials: "05",
-  },
 ];
 
 const ALL: Testimonial[] = [...leftTestimonials, featuredTestimonial, ...rightTestimonials];
-const ROW_ONE = [ALL[0], ALL[2], ALL[4]];
+const ROW_ONE = [ALL[0], ALL[2]];
 const ROW_TWO = [ALL[1], ALL[3]];
 
 function Card({ t }: { t: Testimonial }) {

@@ -1,5 +1,6 @@
 "use client";
 
+import { VerifiedBadge } from "@/components/ui/verified-badge";
 import React from "react";
 import Link from "next/link";
 import { Copy, CreditCard } from "lucide-react";
@@ -94,16 +95,20 @@ export function AccountDetailsSection({ user, subscription }: AccountDetailsSect
         <Row label="Email">
           <span className="inline-flex flex-wrap items-center gap-2">
             {user?.email || <Dim>—</Dim>}
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--app-border)] px-2 py-0.5 text-[11.5px] text-[var(--app-text-dim)]">
-              <span className={cn("h-1.5 w-1.5 rounded-full", user?.is_verified ? "bg-emerald-500" : "bg-amber-500")} />
-              {user?.is_verified ? "Verified" : "Not verified"}
-            </span>
+            {user?.is_verified ? (
+              <VerifiedBadge label="Email verified" />
+            ) : (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--app-border)] px-2 py-0.5 text-[11.5px] text-[var(--app-text-dim)]">
+                <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                Not verified
+              </span>
+            )}
           </span>
         </Row>
         <Row label="Member since">{formatDate(user?.created_at) ?? <Dim>—</Dim>}</Row>
         <Row label="Last sign-in">{formatDate(user?.last_login_at, true) ?? <Dim>Not recorded</Dim>}</Row>
         <Row label="Password & sessions">
-          <Link href="/security" className="text-[var(--app-text)] underline decoration-[var(--app-border-strong)] underline-offset-4 hover:decoration-[var(--app-text)]">
+          <Link href="/settings?tab=privacy" className="text-[var(--app-text)] underline decoration-[var(--app-border-strong)] underline-offset-4 hover:decoration-[var(--app-text)]">
             Open security settings
           </Link>
         </Row>

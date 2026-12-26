@@ -11,6 +11,7 @@ import {
   Settings2,
 } from "lucide-react";
 import type { IntegrationItem } from "@/lib/api";
+import { primaryBtn, quietBtn } from "@/components/integrations/connection-dialog";
 import { cn } from "@/lib/utils";
 
 type StatusTone = {
@@ -66,11 +67,6 @@ export const STATUS_LOOKUP = STATUS_META;
 
 const MANAGEABLE_PROVIDERS = new Set(["google_drive", "gmail", "github", "google_calendar", "slack", "telegram", "notion", "calendly"]);
 
-const primaryBtn =
-  "h-8 px-3 inline-flex items-center justify-center gap-1.5 rounded-lg bg-white text-[12px] font-semibold text-black hover:bg-zinc-200 transition-colors disabled:opacity-60";
-const ghostBtn =
-  "h-8 px-3 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[var(--app-border-strong)] bg-transparent hover:bg-white/[0.04] text-[12px] font-medium text-zinc-300 hover:text-white transition-colors";
-
 interface Handlers {
   onConnect: (item: IntegrationItem) => void;
   onManage: (item: IntegrationItem) => void;
@@ -111,7 +107,7 @@ export function IntegrationActions({ item, connecting, onConnect, onManage, onSh
   const isConnected = item.status === "connected";
   const isManageable = MANAGEABLE_PROVIDERS.has(item.id);
   const canConnect = item.status === "not_connected" || item.status === "needs_reauth" || item.status === "error";
-  const wide = cn(primaryBtn, "w-full h-10 text-[13px]");
+  const wide = cn(primaryBtn, "w-full");
   return (
     <div className="flex flex-col gap-2">
       {canConnect && (
@@ -127,10 +123,10 @@ export function IntegrationActions({ item, connecting, onConnect, onManage, onSh
       )}
       {isConnected && (
         <>
-          <button type="button" onClick={() => onCheckHealth(item)} className={cn(ghostBtn, "w-full h-9")}>
+          <button type="button" onClick={() => onCheckHealth(item)} className={cn(quietBtn, "w-full")}>
             <RefreshCw className="w-3.5 h-3.5" />Check connection
           </button>
-          <button type="button" onClick={() => onDisconnect(item)} className={cn(ghostBtn, "w-full h-9 hover:border-red-500/20 hover:bg-red-500/10 hover:text-red-300")}>
+          <button type="button" onClick={() => onDisconnect(item)} className={cn(quietBtn, "w-full")}>
             <PlugZap className="w-3.5 h-3.5" />Disconnect
           </button>
         </>
@@ -146,7 +142,7 @@ export function IntegrationActions({ item, connecting, onConnect, onManage, onSh
         </a>
       )}
       {item.status === "coming_soon" && (
-        <button type="button" disabled className={cn(wide, "cursor-not-allowed bg-white/[0.06] text-zinc-500")}>
+        <button type="button" disabled className={cn(wide, "bg-[var(--app-nested)] text-[var(--app-text-dim)]")}>
           <Clock className="w-3.5 h-3.5" />Coming soon
         </button>
       )}

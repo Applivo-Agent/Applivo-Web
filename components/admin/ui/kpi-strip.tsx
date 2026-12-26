@@ -84,8 +84,6 @@ export function KpiStrip({
     <div className={cn("grid gap-2.5", colClass, className)}>
       {items.map((item, idx) => {
         const Wrapper: React.ElementType = item.href ? Link : "div";
-        const valStr = String(item.value);
-        const isLongVal = valStr.length > 8;
 
         return (
           <Wrapper
@@ -99,13 +97,12 @@ export function KpiStrip({
           >
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0 flex-1">
-                <span className="text-[11.5px] font-normal text-zinc-400 truncate block leading-snug">
+                <span className="text-[11px] font-normal text-zinc-400 truncate block leading-snug">
                   {item.label}
                 </span>
                 <div
                   className={cn(
-                    "font-semibold text-white tracking-tight tabular-nums leading-none mt-1",
-                    isLongVal ? "text-[15px]" : "text-[18px]",
+                    "text-[18px] font-semibold tracking-tight text-white tabular-nums leading-tight mt-0.5 break-words",
                     item.tone === "good" && "text-emerald-400",
                     item.tone === "warn" && "text-amber-400",
                     item.tone === "bad" && "text-rose-400"
@@ -129,7 +126,7 @@ export function KpiStrip({
               )}
             </div>
 
-            <div className="mt-1.5 text-[10.5px] text-zinc-500 leading-tight truncate flex items-center gap-1.5">
+            <div className="mt-1.5 text-[11px] text-zinc-500 leading-tight truncate flex items-center gap-1.5">
               {item.delta !== undefined && item.delta !== null && (
                 <DeltaChip value={item.delta} direction={item.deltaDirection} invertTone={item.invertDeltaTone} />
               )}

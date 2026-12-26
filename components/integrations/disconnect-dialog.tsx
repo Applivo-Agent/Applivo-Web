@@ -1,22 +1,14 @@
 "use client";
 
 import React from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { AlertTriangle, Loader2 } from "lucide-react";
+import { ConnectionDialog, PrimaryButton, QuietButton } from "@/components/integrations/connection-dialog";
+import { CheckCircle2 } from "lucide-react";
 
 interface DisconnectDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   providerName: string;
-  providerId: string;
+  logo?: string;
   accountIdentifier?: string;
   onConfirm: () => Promise<void>;
   isDisconnecting: boolean;
@@ -26,78 +18,37 @@ export function DisconnectDialog({
   open,
   onOpenChange,
   providerName,
+  logo,
   accountIdentifier,
   onConfirm,
   isDisconnecting,
 }: DisconnectDialogProps) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[460px] bg-[var(--sx-bg-121215)] border border-zinc-800 text-white p-6 shadow-2xl">
-        <DialogHeader className="space-y-3">
-          <div className="w-10 h-10 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-400">
-            <AlertTriangle className="w-5 h-5" />
-          </div>
-          <div>
-            <DialogTitle className="text-lg font-semibold text-white">
-              Disconnect {providerName}?
-            </DialogTitle>
-            {accountIdentifier && (
-              <p className="text-xs text-zinc-400 mt-0.5">
-                Connected as: <span className="text-zinc-200 font-mono">{accountIdentifier}</span>
-              </p>
-            )}
-          </div>
-          <DialogDescription className="text-xs text-zinc-400 leading-relaxed space-y-2">
-            <span>
-              Disconnecting removes what Applivo stored to reach {providerName} and, where {providerName} allows it, revokes the access.
-            </span>
-          </DialogDescription>
-        </DialogHeader>
-
-        <div className="rounded-lg bg-zinc-900/80 border border-zinc-800/80 p-3.5 space-y-2 text-xs text-zinc-300">
-          <div className="flex items-start gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-zinc-400 mt-1.5 shrink-0" />
-            <span>
-              <strong className="text-white">Existing data is kept: </strong>
-              Everything already in Applivo stays, and so does anything Applivo added on the {providerName} side.
-            </span>
-          </div>
-          <div className="flex items-start gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-zinc-400 mt-1.5 shrink-0" />
-            <span>
-              <strong className="text-white">Future sync stops: </strong>
-              Applivo stops reading from and sending anything to {providerName}.
-            </span>
-          </div>
-        </div>
-
-        <DialogFooter className="flex items-center justify-end gap-2.5 pt-3">
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={() => onOpenChange(false)}
-            disabled={isDisconnecting}
-            className="text-xs text-zinc-400 hover:text-white hover:bg-zinc-800/60"
-          >
-            Cancel
-          </Button>
-          <Button
-            type="button"
-            onClick={onConfirm}
-            disabled={isDisconnecting}
-            className="text-xs bg-red-600 hover:bg-red-500 text-white font-medium px-4"
-          >
-            {isDisconnecting ? (
-              <>
-                <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
-                Disconnecting...
-              </>
-            ) : (
-              `Disconnect ${providerName}`
-            )}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <ConnectionDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      logo={logo}
+      title={`Disconnect ${providerName}?`}
+      description={accountIdentifier ? `Connected as ${accountIdentifier}` : "You can connect it again at any time."}
+      footer={
+        <>
+          <QuietButton onClick={() => onOpenChange(false)} disabled={isDisconnecting}>Cancel</QuietButton>
+          <PrimaryButton onClick={onConfirm} busy={isDisconnecting}>Disconnect</PrimaryButton>
+        </>
+      }
+    >
+      <ul className="space-y-2.5 text-[13px] text-[var(--app-text)]">
+        {[
+          `Applivo stops reading from and sending anything to ${providerName}.`,
+          `Its access is deleted here and, where ${providerName} allows it, revoked there.`,
+          `Everything already in Applivo and in ${providerName} stays.`,
+        ].map((line) => (
+          <li key={line} className="flex gap-2.5">
+            <CheckCircle2 className="mt-px h-4 w-4 shrink-0 text-[var(--app-text-dim)]" />
+            {line}
+          </li>
+        ))}
+      </ul>
+    </ConnectionDialog>
   );
 }

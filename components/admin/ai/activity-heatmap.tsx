@@ -108,20 +108,20 @@ export function ActivityHeatmap({ filters }: { filters: Filters }) {
     <section className="rounded-xl border border-[var(--app-border,rgba(255,255,255,0.08))] bg-[var(--app-card)] px-3.5 py-3 min-w-0" aria-label="AI activity calendar">
       <header className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <h3 className="text-[15px] font-medium text-white">Activity</h3>
+          <h3 className="text-[13px] font-semibold text-white">Activity</h3>
           <button type="button" aria-expanded={showHelp} aria-label="How these numbers are calculated" onClick={() => setShowHelp((v) => !v)} className="text-zinc-500 hover:text-zinc-200">
             <Info className="h-3.5 w-3.5" />
           </button>
         </div>
         <label className="sr-only" htmlFor="activity-metric">Metric</label>
         <select id="activity-metric" value={metric} onChange={(e) => setMetric(e.target.value as Metric)}
-          className="h-7 rounded-md bg-transparent border border-[var(--app-border)] px-2 text-[12.5px] text-zinc-300 outline-none focus:border-white/30">
+          className="h-7 rounded-md bg-transparent border border-[var(--app-border)] px-2 text-[12px] text-zinc-300 outline-none focus:border-white/30">
           {(Object.keys(LABEL) as Metric[]).map((m) => <option key={m} value={m}>{LABEL[m]}</option>)}
         </select>
       </header>
 
       {showHelp && d && (
-        <ul className="mt-2 rounded-lg bg-white/[0.03] border border-white/[0.06] p-2.5 text-[11.5px] text-zinc-400 space-y-1">
+        <ul className="mt-2 rounded-lg bg-white/[0.03] border border-white/[0.06] p-2.5 text-[11px] text-zinc-400 space-y-1">
           {Object.entries(d.definitions).map(([k, v]) => <li key={k}><span className="text-zinc-300">{k.replace(/_/g, " ")}:</span> {v}</li>)}
           <li><span className="text-zinc-300">intensity:</span> quartiles of the active days in this range (linear against the maximum when there are fewer than 8). Times are {d.timezone}.</li>
         </ul>
@@ -129,8 +129,8 @@ export function ActivityHeatmap({ filters }: { filters: Filters }) {
 
       {q.isError ? (
         <div className="py-10 text-center" role="alert">
-          <p className="text-[12.5px] text-rose-300">Could not load activity</p>
-          <p className="text-[11.5px] text-zinc-500 mt-0.5">{getErrorMessage(q.error, "The request failed")}</p>
+          <p className="text-[12px] text-rose-300">Could not load activity</p>
+          <p className="text-[11px] text-zinc-500 mt-0.5">{getErrorMessage(q.error, "The request failed")}</p>
           <button type="button" onClick={() => q.refetch()} className="app-btn mt-2">Retry</button>
         </div>
       ) : !d ? (
@@ -145,25 +145,27 @@ export function ActivityHeatmap({ filters }: { filters: Filters }) {
           <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-y-3">
             {metrics.map(([label, value], i) => (
               <div key={label} className={cn("min-w-0 pr-4", i > 0 && "sm:pl-5 sm:border-l sm:border-white/[0.07]")}>
-                <div className="text-[12.5px] text-zinc-400">{label}</div>
-                <div className="text-[16px] leading-6 font-medium text-white tabular-nums truncate">{value}</div>
+                <div className="text-[12px] text-zinc-400">{label}</div>
+                <div className="text-[14px] leading-6 font-medium text-white tabular-nums truncate">{value}</div>
               </div>
             ))}
           </div>
 
           {noLedger ? (
-            <p className="py-8 text-center text-[12.5px] text-zinc-500">No AI usage has been recorded yet, so there is nothing to chart.</p>
+            <p className="py-8 text-center text-[12px] text-zinc-500">No AI usage has been recorded yet, so there is nothing to chart.</p>
           ) : model && (
-            <div ref={wrap} className="relative mt-4 overflow-x-auto">
+            <div ref={wrap} className="relative mt-4">
+              {/* Only the grid scrolls sideways; the tooltip sits outside it so it never adds a vertical scrollbar. */}
+              <div className="overflow-x-auto overflow-y-hidden">
               <div role="grid" aria-label={`${LABEL[metric]} per day, last 12 months, UTC. Use the arrow keys to move and Enter to open that day's requests.`} tabIndex={0}
                 onKeyDown={onKey} onBlur={() => { setActive(null); setHover(null); }}
                 className="grid gap-[3px] min-w-[560px] outline-none focus-visible:ring-1 focus-visible:ring-blue-500/60 rounded"
                 style={{ gridTemplateColumns: `22px repeat(${model.cols}, minmax(0, 1fr))` }}>
                 {model.months.map((m) => (
-                  <div key={m.col} className="text-[12px] text-zinc-400 whitespace-nowrap overflow-visible pb-1" style={{ gridRow: 1, gridColumn: m.col + 2 }}>{m.label}</div>
+                  <div key={m.col} className="text-[11px] text-zinc-400 whitespace-nowrap overflow-visible pb-1" style={{ gridRow: 1, gridColumn: m.col + 2 }}>{m.label}</div>
                 ))}
                 {WEEKDAYS.map(([r, l]) => (
-                  <div key={l} className="text-[12px] text-zinc-400 flex items-center" style={{ gridRow: r + 2, gridColumn: 1 }}>{l}</div>
+                  <div key={l} className="text-[11px] text-zinc-400 flex items-center" style={{ gridRow: r + 2, gridColumn: 1 }}>{l}</div>
                 ))}
                 {model.cells.map((c, i) => {
                   const v = c.day[field] as number | null;
@@ -184,9 +186,10 @@ export function ActivityHeatmap({ filters }: { filters: Filters }) {
                   );
                 })}
               </div>
+              </div>
 
               {tip && hover && (
-                <div role="tooltip" className="pointer-events-none absolute z-20 rounded-lg border border-white/[0.12] bg-[var(--app-card)]/95 px-3 py-2 shadow-2xl backdrop-blur-md text-[11.5px] min-w-[170px]"
+                <div role="tooltip" className="pointer-events-none absolute z-20 rounded-lg border border-white/[0.12] bg-[var(--app-card)]/95 px-3 py-2 shadow-2xl backdrop-blur-md text-[11px] min-w-[170px]"
                   style={{ left: Math.max(95, Math.min(hover.w - 95, hover.x)), top: hover.y < 120 ? hover.y + 26 : hover.y - 8, transform: hover.y < 120 ? "translateX(-50%)" : "translate(-50%, -100%)" }}>
                   <div className="text-zinc-300 font-medium">{dateLong(tip.date)}</div>
                   {tip.status === "no_data" ? (
@@ -206,7 +209,7 @@ export function ActivityHeatmap({ filters }: { filters: Filters }) {
           )}
 
           {!noLedger && (
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-zinc-400">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-400">
               <div className="flex items-center gap-1.5">
                 <span>Less</span>
                 {LEVEL_COLORS.map((c, i) => <span key={i} className="h-3 w-3 rounded-[3px]" style={{ background: c }} />)}

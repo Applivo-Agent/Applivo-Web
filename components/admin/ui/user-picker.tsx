@@ -100,7 +100,7 @@ export function UserPicker({
             setOpen(false);
           }
         }}
-        className="w-full h-8 pl-7 pr-7 rounded-md bg-[var(--app-nested,#18181b)] border border-[var(--app-border-strong,rgba(255,255,255,0.08))] text-[12.5px] text-white placeholder:text-zinc-500 outline-none focus:border-zinc-500"
+        className="w-full h-8 pl-7 pr-7 rounded-md bg-[var(--app-nested,#18181b)] border border-[var(--app-border-strong,rgba(255,255,255,0.08))] text-[12px] text-white placeholder:text-zinc-500 outline-none focus:border-zinc-500"
       />
       {open && q.isFetching && <Loader2 className="absolute right-2 top-2.5 h-3 w-3 animate-spin text-zinc-500" aria-label="Searching" />}
 
@@ -121,7 +121,7 @@ export function UserPicker({
                 className={cn("w-full flex items-center justify-between gap-3 rounded-md px-2.5 py-1.5 text-left", i === active && "bg-white/[0.08]")}
               >
                 <span className="min-w-0">
-                  <span className="block truncate text-[12.5px] text-white">{u.full_name || u.email}</span>
+                  <span className="block truncate text-[12px] text-white">{u.full_name || u.email}</span>
                   <span className="block truncate text-[11px] text-zinc-500">{u.email}</span>
                 </span>
                 <span className="shrink-0 text-[11px] text-zinc-500">{u.is_active ? (u.plan ? u.plan.toLowerCase() : "no plan") : "deactivated"}</span>
@@ -129,9 +129,9 @@ export function UserPicker({
             </li>
           ))}
           {q.isError ? (
-            <li className="px-2.5 py-2 text-[12px] text-rose-400">{getErrorMessage(q.error, "User search failed")}</li>
+            <li className="px-2.5 py-2 text-[11px] text-rose-400">{getErrorMessage(q.error, "User search failed")}</li>
           ) : users.length === 0 ? (
-            <li className="px-2.5 py-2 text-[12px] text-zinc-500">{q.isFetching || query !== text.trim() ? "Searching…" : "No users match"}</li>
+            <li className="px-2.5 py-2 text-[11px] text-zinc-500">{q.isFetching || query !== text.trim() ? "Searching…" : "No users match"}</li>
           ) : null}
         </ul>
       )}

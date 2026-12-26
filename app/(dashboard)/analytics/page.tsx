@@ -178,14 +178,8 @@ export default function AnalyticsPage() {
     kpi.active_applications ??
     (queue?.queued ?? 0) + (queue?.pending_approval ?? 0) + kpi.total_applications;
 
-  // Success rate / Profile Match calculation
-  const hasSubmissions = kpi.total_applications > 0;
-  const calculatedSuccessRate =
-    kpi.success_rate !== undefined
-      ? kpi.success_rate
-      : hasSubmissions
-      ? Math.round(((kpi.interviews + kpi.offers) / kpi.total_applications) * 100 * 10) / 10
-      : 0.0;
+  // Of the applications Applivo tried, how many were really submitted. Interviews and offers are in the funnel below.
+  const submissionRate: number | null = kpi.submission_success_rate ?? null;
 
   return (
     <div className="dash-page relative w-full min-w-0 space-y-6">
@@ -341,19 +335,15 @@ export default function AnalyticsPage() {
             <div className="p-4 rounded-lg border border-[var(--app-border)] bg-[var(--app-card)] flex flex-col justify-between shadow-xs">
               <div className="flex items-center justify-between gap-2 mb-2">
                 <span className="text-[12px] font-medium text-[var(--app-label)]">
-                  Success Rate
+                  Application Success Rate
                 </span>
                 <Percent className="w-3.5 h-3.5 text-[var(--app-label)]" />
               </div>
               <div className="text-[26px] font-semibold text-[var(--app-text)] tracking-tight tabular-nums leading-none mb-2">
-                {calculatedSuccessRate}%
+                {submissionRate == null ? "—" : `${submissionRate}%`}
               </div>
               <div className="text-[11px] text-[var(--app-text-dim)] truncate">
-                {kpi.avg_match_score ? (
-                  <span>Avg. {kpi.avg_match_score}% profile match</span>
-                ) : (
-                  <span>Interviews & offers / submitted</span>
-                )}
+                <span>{submissionRate == null ? "No applications sent yet" : `${kpi.total_applications} submitted · ${kpi.failed_applications ?? 0} failed`}</span>
               </div>
             </div>
           </div>

@@ -61,7 +61,7 @@ export function PaymentOverview() {
         <>
           <KpiStrip items={items} columns={6} />
           {d.abandoned.count > 0 && (
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-amber-500/20 bg-amber-500/[0.06] px-3.5 py-2 text-[13px] text-amber-200">
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-amber-500/20 bg-amber-500/[0.06] px-3.5 py-2 text-[12px] text-amber-200">
               <span>{d.abandoned.count} order{d.abandoned.count === 1 ? "" : "s"} ({inr(d.abandoned.amount_paise)}) were created but never paid. These are abandoned checkouts, not failures.</span>
               <Link href="/admin/payments/reconciliation" className="shrink-0 text-amber-100 underline-offset-2 hover:underline">Verify with Razorpay</Link>
             </div>
@@ -80,15 +80,15 @@ export function PaymentOverview() {
               </ChartPanel>
             </div>
             <div className={`${card} overflow-hidden`}>
-              <h3 className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-zinc-200 p-3.5 pb-2">By plan</h3>
+              <h3 className="text-[13px] font-semibold text-white p-3.5 pb-2">By plan</h3>
               <table className="w-full"><thead className="border-y border-[var(--app-border)]"><tr><th className={`${th} text-left`}>Plan</th><th className={`${th} text-right`}>Orders</th><th className={`${th} text-right`}>Collected</th></tr></thead>
                 <tbody className="divide-y divide-[var(--app-border)]">
-                  {d.by_plan.length === 0 && <tr><td colSpan={3} className="px-3 py-6 text-center text-[13px] text-[var(--app-text-dim)]">No orders</td></tr>}
+                  {d.by_plan.length === 0 && <tr><td colSpan={3} className="px-3 py-6 text-center text-[12px] text-[var(--app-text-dim)]">No orders</td></tr>}
                   {d.by_plan.map((p) => <tr key={p.plan}><td className={`${td} capitalize`}>{p.plan.toLowerCase()}</td><td className={`${td} text-right tabular-nums`}>{p.orders}</td><td className={`${td} text-right tabular-nums`}>{inr(p.collected_paise)}</td></tr>)}
                 </tbody></table>
             </div>
           </div>
-          <p className="text-[11.5px] text-[var(--app-text-dim)]">Collected = confirmed payments (refunded ones are counted under Refunded). {d.disputes.reason}</p>
+          <p className="text-[11px] text-[var(--app-text-dim)]">Collected = confirmed payments (refunded ones are counted under Refunded). {d.disputes.reason}</p>
         </>
       )}
     </div>

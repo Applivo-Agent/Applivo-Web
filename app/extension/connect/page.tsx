@@ -80,14 +80,14 @@ export default function ExtensionConnectPage() {
     : "pairing";
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-black px-4">
-      <div className="w-full max-w-[380px] rounded-[2rem] border border-white/[0.07] bg-[color-mix(in_srgb,var(--sx-bg-242424)_95%,transparent)] p-8 text-center space-y-5">
+    <main className="min-h-screen flex items-center justify-center bg-[var(--sx-bg-0a0a0a)] px-4">
+      <div className="w-full max-w-[380px] rounded-[20px] border border-[#ffffff]/[0.07] bg-[#ffffff]/[0.02] [html.light_&]:border-[#0f0f11]/[0.08] [html.light_&]:bg-[#ffffff] p-8 text-center space-y-5">
         <div className="mx-auto w-12 h-12 rounded-xl border border-white/10 bg-[var(--sx-bg-111115)] flex items-center justify-center">
           <Puzzle className="w-5 h-5 text-white" aria-hidden />
         </div>
         <h1 className="text-xl font-bold text-white">Connect the Applivo extension</h1>
         <p className="text-xs text-[var(--sx-tx-a1a1aa)]">
-          Requires an active paid subscription (Starter, Pro, or Premium). Your signed-in Chrome handles Review mode and Authorised auto-submit runs.
+          Works with any plan and during the 7-day free trial. Your signed-in Chrome handles Review mode and Authorised auto-submit runs.
         </p>
 
         {(phase === "checking" || phase === "redirecting") && (
@@ -111,13 +111,13 @@ export default function ExtensionConnectPage() {
 
         {phase === "approve" && (
           <p role="status" className="text-sm text-[var(--sx-tx-a1a1aa)]">
-            Approve the connection in the Applivo extension window that just opened.
+            Approve the connection in the Applivo box that just opened on this page.
           </p>
         )}
 
         {phase === "connected" && (
           <div role="status" className="space-y-3">
-            <p className="flex items-center justify-center gap-2 text-sm text-emerald-400">
+            <p className="flex items-center justify-center gap-2 text-sm text-white">
               <CheckCircle2 className="w-4 h-4" aria-hidden /> Extension connected{plan ? ` · ${plan[0] + plan.slice(1).toLowerCase()} plan` : ""}
             </p>
             <Link href="/dashboard" className="inline-flex rounded-xl bg-white px-4 py-2 text-sm font-semibold text-black hover:bg-white/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-300">

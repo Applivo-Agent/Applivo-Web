@@ -49,13 +49,13 @@ export function CardHeader({
     <div className={cn("flex items-start justify-between gap-3 mb-2.5", className)}>
       <div className="min-w-0 space-y-0.5">
         <div className="flex items-center gap-2">
-          <h3 className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-zinc-200 truncate">
+          <h3 className="text-[13px] font-semibold text-white truncate">
             {title}
           </h3>
           {badge}
         </div>
         {description && (
-          <p className="text-[11.5px] font-normal text-zinc-500 truncate max-w-xl">
+          <p className="text-[11px] font-normal text-zinc-500 truncate max-w-xl">
             {description}
           </p>
         )}

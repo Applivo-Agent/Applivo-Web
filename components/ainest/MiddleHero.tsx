@@ -93,7 +93,8 @@ const Platforms = [
   },
 ];
 
-/* Shown only when a company they funded has had an open role in our listings. */
+/* Investors shown only because a company they funded has had an open role in our listings. Evidence, and why Peak XV and Menlo
+ * are left out, is in marketing/notes/investor-strip-evidence.md on the owner's computer. Recheck it before adding a logo. */
 const INVESTORS: { name: string; file: string; ratio: number; height: number; text?: string }[] = [
   { name: "Y Combinator", file: "y-combinator", ratio: 1, height: 24, text: "Combinator" },
   { name: "Sequoia Capital", file: "sequoia", ratio: 180 / 24.043, height: 17 },
@@ -105,7 +106,7 @@ const INVESTORS: { name: string; file: string; ratio: number; height: number; te
 
 function InvestorStrip() {
   return (
-    <div className="z-20 mx-auto mt-12 w-full max-w-[820px] px-6 text-center sm:mt-14">
+    <div className="z-20 mx-auto mt-16 w-full max-w-[820px] px-6 text-center md:mt-24">
       <p className="text-[13.5px] text-zinc-400 sm:text-[14.5px]">Discover jobs at companies backed by</p>
       <ul className="mt-6 grid grid-cols-2 items-center justify-items-center gap-x-6 gap-y-8 sm:grid-cols-3 sm:gap-y-9">
         {INVESTORS.map((v) => {
@@ -131,9 +132,10 @@ function InvestorStrip() {
   );
 }
 
+/* No padding at the bottom: the next section brings its own, and the two together left a hole. */
 export function MiddleHero() {
   return (
-    <section className="bg-[var(--sx-bg-0a0a0a)] pt-12 sm:pt-16 pb-16 sm:pb-20 md:pb-24 relative overflow-hidden flex flex-col items-center z-10 border-t border-white/[0.04]">
+    <section className="bg-[var(--sx-bg-0a0a0a)] pt-12 sm:pt-16 relative overflow-hidden flex flex-col items-center z-10 border-t border-white/[0.04]">
       {/* ── Centered header text ── */}
       <motion.div
         initial={{ opacity: 0, y: 12 }}

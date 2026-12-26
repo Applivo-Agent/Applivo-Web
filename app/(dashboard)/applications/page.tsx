@@ -1,8 +1,13 @@
 "use client";
 
+import { ConfirmDialog } from "@/components/settings/controls";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { applicationsApi, agentApi } from "@/lib/api";
+import { applicationsApi } from "@/lib/api";
+import { applyToOne, canRun } from "@/lib/apply-one";
+import { useExtension } from "@/lib/extension";
+import { limitMessage } from "@/lib/daily-limit";
+import { useSubscription } from "@/lib/subscription";
 import { cn, getStatusLabel, timeAgo, formatDate } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { CompanyLogo } from "@/components/jobs/company-logo";
@@ -24,8 +29,10 @@ import {
   Square,
   Check, Layers } from "lucide-react";
 import { PageIntro } from "@/components/page-intro";
+import { kanbanTotals } from "@/lib/kanban-totals";
 
 interface Application {
+  bot_error?: string | null;
   id: string;
   user_id: string;
   job_id: string;
@@ -45,6 +52,8 @@ interface Application {
     id: string;
     title: string;
     company_name: string;
+    company_logo_url?: string | null;
+    source?: string;
     source_url?: string;
     location?: string;
     salary_range?: string;
@@ -67,7 +76,7 @@ export default function ApplicationsPage() {
   const qc = useQueryClient();
 
   // View & Pagination
-  const [view, setView] = useState<"kanban" | "table">("table");
+  const [view, setView] = useState<"kanban" | "table">("kanban");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
 
@@ -113,7 +122,7 @@ export default function ApplicationsPage() {
   }, []);
 
   // Fetch applications
-  const effectivePageSize = view === "kanban" ? 250 : pageSize;
+  const effectivePageSize = view === "kanban" ? 500 : pageSize;
   const { data, isLoading, isRefetching, refetch } = useQuery({
     queryKey: [
       "applications",
@@ -153,6 +162,8 @@ export default function ApplicationsPage() {
       qc.invalidateQueries({ queryKey: ["applications"] });
       qc.invalidateQueries({ queryKey: ["applications-stats"] });
     },
+    onError: (err: { response?: { data?: { detail?: string } } }) =>
+      toast.error(err?.response?.data?.detail || "Could not approve this application"),
   });
 
   const updateStatusMut = useMutation({
@@ -193,9 +204,15 @@ export default function ApplicationsPage() {
     onError: () => toast.error("Bulk action failed"),
   });
 
-  const triggerBotMut = useMutation({
-    mutationFn: (id: string) => agentApi.applyOne(id),
-    onSuccess: () => toast.success("Automated application triggered!"),
+  const { startRun } = useExtension();
+  const { quota } = useSubscription();
+  const limited = limitMessage(quota);
+  const applyMut = useMutation({
+    mutationFn: (id: string) => applyToOne(id, startRun),
+    onSuccess: (res) => {
+      if (res.ok) toast.success("Press Start in the prompt on this page. Applivo then fills in and submits this application.");
+      else toast.error(res.message);
+    },
   });
 
   // Manual refresh handler
@@ -285,6 +302,9 @@ export default function ApplicationsPage() {
   const activeKanbanColumns = useMemo(() => {
     return KANBAN_COLUMNS.filter((col) => (groupedApps[col.id]?.length || 0) > 0);
   }, [groupedApps]);
+
+  // The board loads the newest 500. Without a filter the headers show every application, not only the loaded ones.
+  const columnTotals = useMemo(() => (statusFilter || debouncedSearch ? undefined : kanbanTotals(stats)), [stats, statusFilter, debouncedSearch]);
 
   // Selection helpers
   const allCurrentPageSelected = useMemo(() => {
@@ -469,18 +489,8 @@ export default function ApplicationsPage() {
             <span className="hidden sm:inline">{isRefreshing ? "Refreshing…" : "Refresh"}</span>
           </button>
 
-          {/* Table / Kanban Switcher */}
+          {/* Kanban (default) / Table switcher */}
           <div className="h-8 p-0.5 bg-[var(--app-card)] rounded-md border border-[var(--app-border)] flex items-center">
-            <button
-              onClick={() => setView("table")}
-              aria-pressed={view === "table"}
-              className={cn(
-                "h-7 px-2.5 flex items-center gap-1.5 rounded text-[12px] font-medium transition-colors",
-                view === "table" ? "bg-[var(--app-hover)] text-[var(--app-text)] shadow-xs" : "text-[var(--app-label)] hover:text-[var(--app-text)]"
-              )}
-            >
-              <List className="w-3.5 h-3.5" /> Table
-            </button>
             <button
               onClick={() => setView("kanban")}
               aria-pressed={view === "kanban"}
@@ -490,6 +500,16 @@ export default function ApplicationsPage() {
               )}
             >
               <LayoutGrid className="w-3.5 h-3.5" /> Kanban
+            </button>
+            <button
+              onClick={() => setView("table")}
+              aria-pressed={view === "table"}
+              className={cn(
+                "h-7 px-2.5 flex items-center gap-1.5 rounded text-[12px] font-medium transition-colors",
+                view === "table" ? "bg-[var(--app-hover)] text-[var(--app-text)] shadow-xs" : "text-[var(--app-label)] hover:text-[var(--app-text)]"
+              )}
+            >
+              <List className="w-3.5 h-3.5" /> Table
             </button>
           </div>
         </div>
@@ -524,7 +544,6 @@ export default function ApplicationsPage() {
               <option value="" disabled>
                 Move Status...
               </option>
-              <option value="queued">Queued</option>
               <option value="applied">Applied</option>
               <option value="interview">Interview</option>
               <option value="offer">Offer</option>
@@ -602,7 +621,9 @@ export default function ApplicationsPage() {
                         e.preventDefault();
                         setDragOverColumn(null);
                         if (draggedAppId) {
-                          updateStatusMut.mutate({ id: draggedAppId, payload: { status: col.id } });
+                          // Dropping on Queued means "approve": only pending items can be queued for the extension.
+                          if (col.id === "queued") approveMut.mutate(draggedAppId);
+                          else updateStatusMut.mutate({ id: draggedAppId, payload: { status: col.id } });
                           setDraggedAppId(null);
                         }
                       }}
@@ -617,7 +638,7 @@ export default function ApplicationsPage() {
                       <div className="flex items-center justify-between pb-2 mb-2 border-b border-[var(--app-border)] shrink-0">
                         <span className="text-[12px] font-medium text-[var(--app-text)]">{col.label}</span>
                         <span className="px-1.5 py-0.2 rounded text-[11px] font-mono bg-[var(--app-nested)] text-[var(--app-label)] border border-[var(--app-border)]">
-                          {colApps.length}
+                          {(columnTotals?.[col.id] ?? colApps.length).toLocaleString()}
                         </span>
                       </div>
 
@@ -699,7 +720,7 @@ export default function ApplicationsPage() {
 
                             {/* Role & Company with Logo */}
                             <div className="flex items-start gap-2.5 mb-2.5">
-                              <CompanyLogo companyName={app.company_snapshot} size="sm" />
+                              <CompanyLogo companyName={app.company_snapshot} src={app.job?.company_logo_url} size="sm" />
                               <div className="min-w-0 flex-1">
                                 <p
                                   className="text-[13px] font-medium text-[var(--app-text)] leading-snug line-clamp-2"
@@ -716,6 +737,13 @@ export default function ApplicationsPage() {
                               </div>
                             </div>
 
+                            {/* Why it was not sent */}
+                            {col.id === "failed" && app.bot_error && (
+                              <p className="mb-2.5 line-clamp-2 text-[11px] leading-4 text-[var(--app-text-dim)]" title={app.bot_error}>
+                                {app.bot_error.replace(/^UNVERIFIED: /, "")}
+                              </p>
+                            )}
+
                             {/* Bottom Row: Date & Action */}
                             <div className="flex items-center justify-between pt-2 border-t border-[var(--app-border)] text-[11px] text-[var(--app-label)]">
                               <span>{timeAgo(app.created_at)}</span>
@@ -731,14 +759,28 @@ export default function ApplicationsPage() {
                                   Approve
                                 </button>
                               )}
-                              {col.id === "queued" && (
+                              {col.id === "queued" && !canRun(app.job?.source) && app.job?.source_url && (
+                                <a
+                                  href={app.job.source_url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="px-2 py-0.5 bg-[var(--app-card)] text-[var(--app-text)] border border-[var(--app-border)] hover:bg-[var(--app-hover)] rounded text-[11px] flex items-center gap-1 transition-colors"
+                                  title="Applivo cannot apply on this site by itself. Opens the posting."
+                                >
+                                  <ExternalLink className="w-2.5 h-2.5" /> Apply on site
+                                </a>
+                              )}
+                              {col.id === "queued" && canRun(app.job?.source) && (
                                 <button
+                                  disabled={applyMut.isPending}
                                   onClick={(e) => {
                                     e.stopPropagation();
-                                    triggerBotMut.mutate(app.id);
+                                    if (limited) toast.error(limited, { id: "daily-limit" });
+                                    else applyMut.mutate(app.id);
                                   }}
                                   className="px-2 py-0.5 bg-[var(--app-card)] text-[var(--app-text)] border border-[var(--app-border)] hover:bg-[var(--app-hover)] rounded text-[11px] flex items-center gap-1 transition-colors"
-                                  title="Trigger bot application"
+                                  title="Fill in and submit this application"
                                 >
                                   <Play className="w-2.5 h-2.5" /> Apply
                                 </button>
@@ -829,7 +871,7 @@ export default function ApplicationsPage() {
                       {/* Role & Company with Logo */}
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-3.5 min-w-0">
-                          <CompanyLogo companyName={app.company_snapshot} size="sm" />
+                          <CompanyLogo companyName={app.company_snapshot} src={app.job?.company_logo_url} size="sm" />
                           <div className="min-w-0 flex-1">
                             <p
                               className="font-medium text-[var(--app-text)] hover:underline truncate leading-tight"
@@ -1002,60 +1044,14 @@ export default function ApplicationsPage() {
       )}
 
       {/* ── 6. Single Delete Confirmation Dialog ───────────────────── */}
-      {deleteConfirmId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="bg-[var(--app-card)] border border-[var(--app-border-strong)] rounded-lg p-5 max-w-md w-full shadow-2xl">
-            <h3 className="text-[16px] font-semibold text-[var(--app-text)] mb-2">Delete Application</h3>
-            <p className="text-[13px] text-[var(--app-text-dim)] mb-5">
-              Are you sure you want to delete this application record? This action will remove the application history
-              and cannot be undone.
-            </p>
-            <div className="flex items-center justify-end gap-2.5">
-              <button
-                onClick={() => setDeleteConfirmId(null)}
-                className="h-8 px-3.5 rounded-md bg-[var(--app-nested)] hover:bg-[var(--app-hover)] text-[var(--app-text)] border border-[var(--app-border)] text-[12px] font-medium transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={() => deleteMut.mutate(deleteConfirmId)}
-                disabled={deleteMut.isPending}
-                className="h-8 px-3.5 rounded-md bg-rose-600 hover:bg-rose-700 text-white text-[12px] font-medium transition-colors disabled:opacity-50"
-              >
-                {deleteMut.isPending ? "Deleting..." : "Delete Application"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog open={Boolean(deleteConfirmId)} onOpenChange={(open) => { if (!open) setDeleteConfirmId(null); }} destructive busy={deleteMut.isPending}
+        title="Delete this application?" description="The application and its history are removed. This cannot be undone."
+        confirmLabel="Delete" onConfirm={() => { if (deleteConfirmId) deleteMut.mutate(deleteConfirmId); }} />
 
       {/* ── 7. Bulk Delete Confirmation Dialog ─────────────────────── */}
-      {isBulkDeleting && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="bg-[var(--app-card)] border border-[var(--app-border-strong)] rounded-lg p-5 max-w-md w-full shadow-2xl">
-            <h3 className="text-[16px] font-semibold text-[var(--app-text)] mb-2">Delete Selected Applications</h3>
-            <p className="text-[13px] text-[var(--app-text-dim)] mb-5">
-              Are you sure you want to delete <span className="text-[var(--app-text)] font-semibold">{selectedIds.length}</span>{" "}
-              selected applications? This action cannot be undone.
-            </p>
-            <div className="flex items-center justify-end gap-2.5">
-              <button
-                onClick={() => setIsBulkDeleting(false)}
-                className="h-8 px-3.5 rounded-md bg-[var(--app-nested)] hover:bg-[var(--app-hover)] text-[var(--app-text)] border border-[var(--app-border)] text-[12px] font-medium transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={() => bulkMut.mutate({ action: "delete", application_ids: selectedIds })}
-                disabled={bulkMut.isPending}
-                className="h-8 px-3.5 rounded-md bg-rose-600 hover:bg-rose-700 text-white text-[12px] font-medium transition-colors disabled:opacity-50"
-              >
-                {bulkMut.isPending ? "Deleting..." : `Delete ${selectedIds.length} Applications`}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog open={isBulkDeleting} onOpenChange={setIsBulkDeleting} destructive busy={bulkMut.isPending}
+        title={`Delete ${selectedIds.length} ${selectedIds.length === 1 ? "application" : "applications"}?`} description="They are removed with their history. This cannot be undone."
+        confirmLabel="Delete" onConfirm={() => bulkMut.mutate({ action: "delete", application_ids: selectedIds })} />
     </div>
   );
 }

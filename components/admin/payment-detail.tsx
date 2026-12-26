@@ -104,14 +104,14 @@ export function PaymentDetail({ paymentId, embedded = false }: { paymentId: stri
     return (
       <div className="py-20 text-center text-zinc-500">
         <Loader2 className="h-6 w-6 animate-spin mx-auto mb-2 text-zinc-500" />
-        <p className="text-[13px]">Loading payment details...</p>
+        <p className="text-[12px]">Loading payment details...</p>
       </div>
     );
   }
 
   if (q.isError || !q.data) {
     return (
-      <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-300 text-[13px]">
+      <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-300 text-[12px]">
         {getErrorMessage(q.error, "Payment not found")}
       </div>
     );
@@ -139,13 +139,13 @@ export function PaymentDetail({ paymentId, embedded = false }: { paymentId: stri
   return (
     <div className="space-y-4 animate-in fade-in duration-150">
       {embedded ? (
-        <Link href={`/admin/payments/detail/?id=${paymentId}`} className="inline-flex items-center gap-1.5 text-[12px] text-zinc-400 hover:text-white transition-colors">
+        <Link href={`/admin/payments/detail/?id=${paymentId}`} className="inline-flex items-center gap-1.5 text-[11px] text-zinc-400 hover:text-white transition-colors">
           <span>Open full page</span>
         </Link>
       ) : (
         <Link
           href="/admin/payments"
-          className="inline-flex items-center gap-1.5 text-[12px] text-zinc-400 hover:text-white transition-colors"
+          className="inline-flex items-center gap-1.5 text-[11px] text-zinc-400 hover:text-white transition-colors"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>Back to Payments</span>
@@ -161,7 +161,7 @@ export function PaymentDetail({ paymentId, embedded = false }: { paymentId: stri
             </div>
             <div className="space-y-0.5">
               <div className="flex items-center gap-2">
-                <span className="text-[18px] font-semibold text-white tabular-nums tracking-tight">
+                <span className="text-[14px] font-semibold text-white tabular-nums">
                   {inr(d.amount_paise)}
                 </span>
                 <StatusChip
@@ -170,12 +170,12 @@ export function PaymentDetail({ paymentId, embedded = false }: { paymentId: stri
                   label={d.display_status?.label ?? titleCase(d.status)}
                 />
                 {d.plan && (
-                  <span className="px-1.5 py-0.5 rounded text-[10.5px] font-medium bg-white/[0.04] text-zinc-300 border border-[var(--app-border-strong)]">
+                  <span className="px-1.5 py-0.5 rounded text-[11px] font-medium bg-white/[0.04] text-zinc-300 border border-[var(--app-border-strong)]">
                     {titleCase(d.plan)}
                   </span>
                 )}
               </div>
-              <div className="text-[12px] text-zinc-400">
+              <div className="text-[11px] text-zinc-400">
                 Purchased by{" "}
                 <Link href={`/admin/users/detail/?id=${d.user_id}`} className="text-white hover:underline font-medium">
                   {d.user_email}
@@ -189,7 +189,7 @@ export function PaymentDetail({ paymentId, embedded = false }: { paymentId: stri
             {d.invoice_file_available && (
               <button
                 onClick={downloadInvoice}
-                className="flex items-center gap-1.5 h-7 px-2.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-white border border-white/10 text-[11.5px] font-medium transition-colors"
+                className="flex items-center gap-1.5 h-7 px-2.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-white border border-white/10 text-[11px] font-medium transition-colors"
               >
                 <Download className="h-3.5 w-3.5" />
                 <span>Invoice PDF</span>
@@ -199,7 +199,7 @@ export function PaymentDetail({ paymentId, embedded = false }: { paymentId: stri
             <button
               onClick={() => reconcile.mutate(false)}
               disabled={reconcile.isPending}
-              className="flex items-center gap-1.5 h-7 px-2.5 rounded-lg bg-white/[0.04] border border-[var(--app-border-strong)] text-zinc-200 hover:bg-white/[0.08] text-[11.5px] font-medium transition-colors disabled:opacity-50"
+              className="flex items-center gap-1.5 h-7 px-2.5 rounded-lg bg-white/[0.04] border border-[var(--app-border-strong)] text-zinc-200 hover:bg-white/[0.08] text-[11px] font-medium transition-colors disabled:opacity-50"
             >
               <RefreshCw className={cn("h-3.5 w-3.5", reconcile.isPending && "animate-spin")} />
               <span>Verify at Razorpay</span>
@@ -208,7 +208,7 @@ export function PaymentDetail({ paymentId, embedded = false }: { paymentId: stri
             {d.can_refund && (
               <button
                 onClick={() => setRefundOpen(true)}
-                className="h-7 px-2.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/20 text-[11.5px] font-medium transition-colors"
+                className="h-7 px-2.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/20 text-[11px] font-medium transition-colors"
               >
                 Issue Refund
               </button>
@@ -218,7 +218,7 @@ export function PaymentDetail({ paymentId, embedded = false }: { paymentId: stri
 
         {/* Warnings callout */}
         {d.warnings && d.warnings.length > 0 && (
-          <div className="mt-3 p-2.5 rounded-lg bg-amber-500/[0.08] border border-amber-500/20 text-amber-200 text-[11.5px] space-y-1">
+          <div className="mt-3 p-2.5 rounded-lg bg-amber-500/[0.08] border border-amber-500/20 text-amber-200 text-[11px] space-y-1">
             {d.warnings.map((w, idx) => (
               <div key={idx} className="flex items-center gap-2">
                 <AlertTriangle className="h-3.5 w-3.5 text-amber-400 shrink-0" />
@@ -235,26 +235,26 @@ export function PaymentDetail({ paymentId, embedded = false }: { paymentId: stri
         <Card>
           <CardHeader title="Payment Identifiers" description="Local and remote Razorpay order mappings" />
 
-          <div className="space-y-2 mt-2 text-[12px]">
+          <div className="space-y-2 mt-2 text-[11px]">
             <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/[0.04] flex items-center justify-between">
-              <span className="text-zinc-500 font-medium text-[11.5px]">Internal Payment ID</span>
+              <span className="text-zinc-500 font-medium text-[11px]">Internal Payment ID</span>
               <CopyId id={d.id} />
             </div>
 
             <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/[0.04] flex items-center justify-between">
-              <span className="text-zinc-500 font-medium text-[11.5px]">Razorpay Order ID</span>
+              <span className="text-zinc-500 font-medium text-[11px]">Razorpay Order ID</span>
               <CopyId id={d.razorpay_order_id || "none"} />
             </div>
 
             <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/[0.04] flex items-center justify-between">
-              <span className="text-zinc-500 font-medium text-[11.5px]">Razorpay Payment ID</span>
+              <span className="text-zinc-500 font-medium text-[11px]">Razorpay Payment ID</span>
               <CopyId id={d.razorpay_payment_id || "none"} />
             </div>
 
             {d.subscription && (
               <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/[0.04] space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-zinc-500 font-medium text-[11.5px]">Linked Subscription</span>
+                  <span className="text-zinc-500 font-medium text-[11px]">Linked Subscription</span>
                   <StatusChip
                     status={d.subscription.status === "active" ? "active" : "neutral"}
                     label={titleCase(d.subscription.status)}
@@ -268,8 +268,8 @@ export function PaymentDetail({ paymentId, embedded = false }: { paymentId: stri
 
             {d.refund && (
               <div className="p-2.5 rounded-lg bg-white/[0.03] border border-[var(--app-border-strong)] space-y-0.5">
-                <span className="font-semibold text-zinc-200 text-[11.5px]">Refund Record</span>
-                <div className="text-white tabular-nums text-[13px]">{inr(d.refund.amount_paise ?? 0)} refunded</div>
+                <span className="font-semibold text-zinc-200 text-[11px]">Refund Record</span>
+                <div className="text-white tabular-nums text-[12px]">{inr(d.refund.amount_paise ?? 0)} refunded</div>
                 <div className="text-[11px] text-zinc-400">
                   {when(d.refund.at)} · reason: &ldquo;{d.refund.reason || "Manual refund"}&rdquo;
                 </div>

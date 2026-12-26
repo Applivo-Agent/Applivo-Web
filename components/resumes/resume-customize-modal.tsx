@@ -1,5 +1,6 @@
 "use client";
 
+import { modalCard, modalOverlay } from "@/components/ui/dialog";
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { X, Check, Download, ArrowRight, FileText } from "lucide-react";
@@ -50,11 +51,11 @@ export function ResumeCustomizeModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 dark:bg-black/75 backdrop-blur-md animate-in fade-in duration-150"
+      className={modalOverlay}
       onClick={onClose}
     >
       <div
-        className="relative bg-[var(--app-card)] border border-[var(--app-border-strong)] rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-hidden shadow-2xl flex flex-col md:flex-row"
+        className={cn(modalCard, "max-w-3xl max-h-[90vh] flex flex-col md:flex-row")}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close Button */}
@@ -62,19 +63,19 @@ export function ResumeCustomizeModal({
           type="button"
           aria-label="Close"
           onClick={onClose}
-          className="absolute top-3 right-3 z-30 p-1.5 rounded-full bg-[var(--app-card)]/80 text-[var(--app-label)] hover:text-[var(--app-text)] border border-[var(--app-border)] backdrop-blur-xs transition-colors cursor-pointer"
+          className="absolute right-3 top-3 z-30 flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[var(--app-text-dim)] transition-colors hover:bg-[var(--app-nested)] hover:text-[var(--app-text)]"
         >
           <X className="w-4 h-4" />
         </button>
 
         {/* Left Side: Resume Document Preview */}
         <div className="w-full md:w-5/12 p-5 bg-[var(--app-inset)] flex flex-col items-center justify-between border-b md:border-b-0 md:border-r border-[var(--app-border)]">
-          <div className="w-full max-w-[240px] aspect-[1/1.38] shadow-md rounded-xl overflow-hidden bg-white border border-neutral-200 dark:border-white/10">
+          <div className="w-full max-w-[240px] aspect-[1/1.38] shadow-md rounded-lg overflow-hidden bg-white border border-neutral-200 dark:border-white/10">
             <TemplatePreviewCanvas
               templateKey="user_uploaded"
               userResumeData={{
-                name: resume.name.replace(/\.pdf$/i, ""),
-                title: "Software Engineer",
+                name: resume.name.replace(/\.(pdf|docx)$/i, ""),
+                title: "Resume",
               }}
               className="p-3"
             />
@@ -85,7 +86,7 @@ export function ResumeCustomizeModal({
               <button
                 type="button"
                 onClick={onDownload}
-                className="w-full py-1.5 px-3 rounded-xl border border-[var(--app-border)] hover:border-[var(--app-border-strong)] bg-[var(--app-card)] text-[12px] font-semibold text-[var(--app-text)] hover:bg-[var(--app-hover)] transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
+                className="w-full py-1.5 px-3 rounded-lg border border-[var(--app-border)] hover:border-[var(--app-border-strong)] bg-[var(--app-card)] text-[12px] font-semibold text-[var(--app-text)] hover:bg-[var(--app-hover)] transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Download PDF</span>
@@ -100,29 +101,29 @@ export function ResumeCustomizeModal({
             {/* Header / Info */}
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-neutral-200 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 border border-neutral-300 dark:border-neutral-700">
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[var(--app-nested)] text-[var(--app-text-dim)] border border-[var(--app-border-strong)]">
                   Uploaded Document
                 </span>
                 {isPrimary && (
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#18181b] text-[#ffffff] dark:bg-[#ffffff] dark:text-[#18181b] flex items-center gap-1 shadow-2xs">
+                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[var(--app-text)] text-[var(--app-bg)] flex items-center gap-1 shadow-2xs">
                     <Check className="w-3 h-3 stroke-[3]" />
                     <span>Active Base</span>
                   </span>
                 )}
               </div>
-              <h2 className="text-[18px] font-bold text-[var(--app-text)] truncate" title={resume.name}>
+              <h2 className="pr-8 text-[15px] font-semibold leading-5 tracking-tight text-[var(--app-text)] truncate" title={resume.name}>
                 {resume.name}
               </h2>
-              <p className="text-[12.5px] text-[var(--app-text-dim)]">
+              <p className="text-[13px] text-[var(--app-text-dim)]">
                 Customize this resume with any format from the template library below.
               </p>
             </div>
 
             {/* Set as Primary Base Action */}
             {!isPrimary && onSetPrimary && (
-              <div className="p-3 rounded-xl bg-[var(--app-inset)] border border-[var(--app-border)] flex items-center justify-between gap-2">
+              <div className="p-3 rounded-lg bg-[var(--app-inset)] border border-[var(--app-border)] flex items-center justify-between gap-2">
                 <div>
-                  <p className="text-[12.5px] font-semibold text-[var(--app-text)]">
+                  <p className="text-[13px] font-semibold text-[var(--app-text)]">
                     Make Primary Base Resume
                   </p>
                   <p className="text-[11px] text-[var(--app-text-dim)]">
@@ -141,7 +142,7 @@ export function ResumeCustomizeModal({
 
             {/* Choose Template to Format */}
             <div className="space-y-2">
-              <label className="text-[12.5px] font-bold text-[var(--app-text)]">
+              <label className="text-[13px] font-semibold text-[var(--app-text)]">
                 Choose Template to Apply
               </label>
 
@@ -153,9 +154,9 @@ export function ResumeCustomizeModal({
                       key={tpl.id}
                       onClick={() => onSelectTemplate(tpl.name)}
                       className={cn(
-                        "p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-1",
+                        "p-2.5 rounded-lg border text-left transition-all cursor-pointer flex flex-col justify-between gap-1",
                         isCurSelected
-                          ? "border-[#0f172a] dark:border-white bg-[#0f172a]/5 dark:bg-white/10 ring-1 ring-[#0f172a]/15 dark:ring-white/20"
+                          ? "border-[var(--app-text)] bg-[var(--app-nested)]"
                           : "border-[var(--app-border)] hover:border-[var(--app-border-strong)] bg-[var(--app-card)] hover:bg-[var(--app-hover)]"
                       )}
                     >
@@ -164,7 +165,7 @@ export function ResumeCustomizeModal({
                           {tpl.displayName}
                         </span>
                         {isCurSelected && (
-                          <Check className="w-3.5 h-3.5 text-[#0f172a] dark:text-[#ffffff] shrink-0 stroke-[3]" />
+                          <Check className="w-3.5 h-3.5 text-[var(--app-text)] shrink-0 stroke-[3]" />
                         )}
                       </div>
                       <span className="text-[10.5px] text-[var(--app-text-dim)] truncate capitalize">
@@ -182,7 +183,7 @@ export function ResumeCustomizeModal({
             <button
               type="button"
               onClick={onClose}
-              className="text-[12.5px] text-[var(--app-text-dim)] hover:text-[var(--app-text)] font-medium cursor-pointer"
+              className="text-[13px] text-[var(--app-text-dim)] hover:text-[var(--app-text)] font-medium cursor-pointer"
             >
               Done
             </button>

@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, TrendingUp, Cpu, ScrollText, KeyRound, Gauge,
   Users, Zap, DollarSign, Receipt, FileText, Briefcase, Globe,
-  Server, AlertCircle, GitBranch, Share2, Landmark, Webhook, Layers, BarChart3, ShieldCheck, ToggleLeft, History, HeartPulse, Settings, Megaphone, SearchCheck,
+  Server, AlertCircle, GitBranch, Share2, Landmark, Webhook, Layers, BarChart3, ShieldCheck, ToggleLeft, History, HeartPulse, Settings, DatabaseBackup,
   type LucideIcon,
 } from "lucide-react";
 
@@ -34,14 +34,12 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       { href: "/admin/ai/providers", label: "Providers & Credits", icon: KeyRound },
       { href: "/admin/ai/budgets", label: "Budgets & Controls", icon: Gauge },
       { href: "/admin/ai/observability", label: "Trace Export", icon: Share2 },
-      { href: "/admin/ai/investigations", label: "Langfuse Investigations", icon: SearchCheck },
     ],
   },
   {
     label: "Users",
     items: [
       { href: "/admin/users", label: "Users", icon: Users },
-      { href: "/admin/communications", label: "Communications", icon: Megaphone },
     ],
   },
   {
@@ -74,6 +72,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       { href: "/admin/features", label: "Feature Flags", icon: ToggleLeft },
       { href: "/admin/audit", label: "Audit Logs", icon: History },
       { href: "/admin/health", label: "System Health", icon: HeartPulse },
+      { href: "/admin/backups", label: "Backups", icon: DatabaseBackup },
       { href: "/admin/settings", label: "Settings", icon: Settings },
     ],
   },

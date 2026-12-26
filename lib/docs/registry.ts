@@ -1,9 +1,9 @@
 import {
-  Rocket, Search, ScrollText, ClipboardList, Bot, FileText, Sparkles, LayoutDashboard, UserRound, CreditCard, Plug, Code2, LifeBuoy,
+  Rocket, Search, ScrollText, ClipboardList, Bot, FileText, Sparkles, LayoutDashboard, UserRound, CreditCard, Plug, LifeBuoy,
   BookOpen, Compass, HelpCircle, Layers, UserPlus, KeyRound, UserCheck, Zap, Target, FileSpreadsheet, Clock, SlidersHorizontal,
   GitFork, CheckCircle2, FileCheck, Download, Link2, ShieldCheck, Globe, PlayCircle, ListOrdered, FileUp, CheckCheck, AlertTriangle,
   Ban, Shield, Files, Upload, FileCode, MessageSquare, GraduationCap, BarChart3, TrendingUp, Mail, Gauge, LineChart, User, Settings,
-  Sliders, Receipt, Briefcase, Terminal, Laptop, FolderTree, Boxes, Network, Cpu, History, Lock, Scale, Send, LucideIcon
+  Sliders, Receipt, Briefcase, Terminal, FolderTree, Cpu, History, Lock, Scale, Send, PenLine, LucideIcon
 } from "lucide-react";
 import { DocArticle, DocGroup, headingsOf } from "./types";
 import { gettingStarted } from "./content/getting-started";
@@ -11,12 +11,14 @@ import { jobs } from "./content/jobs";
 import { applications } from "./content/applications";
 import { automation } from "./content/automation";
 import { resumes, ai } from "./content/resumes-ai";
-import { dashboard, account, billing, integrations, developers, troubleshooting } from "./content/rest";
+import { dashboard, account, billing, integrations, troubleshooting } from "./content/rest";
 import { resources } from "./content/resources";
+import { creatorsNote } from "./content/creators-note";
 
 export const articles: DocArticle[] = [
   ...gettingStarted, ...jobs, ...applications, ...automation, ...resumes, ...ai,
-  ...dashboard, ...account, ...billing, ...integrations, ...developers, ...troubleshooting, ...resources,
+  ...dashboard, ...account, ...billing, ...integrations, ...troubleshooting,
+  ...resources.slice(0, 1), creatorsNote, ...resources.slice(1),        // after the changelog, which stays the group's first page
 ];
 
 const by = (group: string) => articles.filter((a) => a.group === group).map((a) => a.slug);
@@ -32,8 +34,7 @@ export const groups: DocGroup[] = [
   { id: "account", title: "Account and settings", icon: UserRound, blurb: "Profile, settings and security.", articles: by("account") },
   { id: "billing", title: "Plans and billing", icon: CreditCard, blurb: "Plans, limits and subscriptions.", articles: by("billing") },
   { id: "integrations", title: "Integrations", icon: Plug, blurb: "Internshala, the extension and more.", articles: by("integrations") },
-  { id: "developers", title: "Developers", icon: Terminal, blurb: "Architecture, local setup and testing.", articles: by("developers") },
-  { id: "resources", title: "Resources", icon: ScrollText, blurb: "Changelog, privacy policy and terms of use.", articles: by("resources") },
+  { id: "resources", title: "Resources", icon: ScrollText, blurb: "Changelog, the creator's note, privacy policy and terms of use.", articles: by("resources") },
   { id: "troubleshooting", title: "Troubleshooting and FAQ", icon: LifeBuoy, blurb: "Fix common problems.", articles: by("troubleshooting") },
 ];
 
@@ -144,21 +145,12 @@ export const ARTICLE_ICONS: Record<string, LucideIcon> = {
   "lumi": Sparkles,
   "integrations-troubleshooting": LifeBuoy,
 
-  // Developers
-  "developer-overview": Terminal,
-  "local-setup": Laptop,
-  "project-structure": FolderTree,
-  "environment-configuration": Settings,
-  "backend-overview": Network,
-  "frontend-overview": LayoutDashboard,
-  "docker-deployment": Boxes,
-  "extension-architecture": Cpu,
-  "api-workflow": Network,
-
   // Resources
   "changelog": History,
+  "creators-note": PenLine,
   "privacy-policy": Lock,
   "terms-of-use": Scale,
+  "zero-data-retention": ShieldCheck,
 
   // Troubleshooting
   "faq": HelpCircle,

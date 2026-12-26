@@ -5,6 +5,12 @@ import { api } from "@/lib/api";
 const get = <T,>(url: string, params?: Record<string, unknown>) => () => api.get<T>(url, { params }).then((r) => r.data);
 
 export const healthQuery = <T,>() => ({ queryKey: ["admin-health"], queryFn: get<T>("/admin/health/details"), staleTime: 30_000 });
+export const healthIncidentsQuery = <T,>() => ({ queryKey: ["admin-health-incidents"], queryFn: get<T>("/admin/health/incidents"), staleTime: 30_000 });
+export const healthHistoryQuery = <T,>(component: string) => ({
+  queryKey: ["admin-health-history", component],
+  queryFn: get<T>("/admin/health/history", { component, hours: 24 }),
+  staleTime: 5 * 60_000,
+});
 export const duplicatesQuery = <T,>(checkProvider: boolean) => ({
   queryKey: ["admin-sub-duplicates", checkProvider],
   queryFn: get<T>("/admin/subscriptions/duplicates", { check_provider: checkProvider }),

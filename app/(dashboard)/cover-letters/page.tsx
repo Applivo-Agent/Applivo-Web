@@ -7,6 +7,8 @@ import { PenLine, FileText, Send, Wand2, ArrowRight, Clock, Crown, Download, Eye
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { primaryBtn } from "@/components/integrations/connection-dialog";
 import { PageIntro } from "@/components/page-intro";
 
 interface CoverLetter {
@@ -54,7 +56,7 @@ export default function CoverLettersPage() {
     onError: (err: any) => {
       const d = err?.response?.data?.detail;
       // The server enforces the plan: surface its upgrade message instead of a generic failure.
-      toast.error(d?.code === "plan_upgrade_required" ? d.message : "Failed to start generation");
+      toast.error(d?.code === "plan_upgrade_required" ? d.message : typeof d === "string" ? d : "Failed to start generation");
     },
   });
 
@@ -111,23 +113,19 @@ export default function CoverLettersPage() {
       </div>
 
       {/* Generate Modal */}
-      {showGenerate && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-          <div className="bg-[var(--app-card)] border border-[var(--app-border-strong)] p-6 w-full max-w-md rounded-lg shadow-2xl">
-            <div className="flex items-center justify-between mb-5">
-              <h3 className="font-semibold text-[16px] text-white">Generate Cover Letter</h3>
-              <button onClick={() => setShowGenerate(false)} className="h-8 w-8 flex items-center justify-center rounded-md bg-[var(--sx-bg-171717)] border border-[var(--app-border-strong)] text-zinc-400 hover:text-white transition-colors">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            
+      <Dialog open={showGenerate} onOpenChange={setShowGenerate}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Generate a cover letter</DialogTitle>
+            <DialogDescription>Written from your resume for the job you choose.</DialogDescription>
+          </DialogHeader>
             <div className="space-y-4">
               <div>
-                <label className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider mb-1.5 block">Select Job</label>
+                <label className="mb-1.5 block text-[13px] font-medium text-[var(--app-text)]">Select Job</label>
                 <select 
                   value={selectedJob}
                   onChange={(e) => setSelectedJob(e.target.value)}
-                  className="w-full h-9 px-3 bg-[var(--app-nested)] border border-[var(--app-border-strong)] rounded-lg text-white text-[13px] outline-none focus:border-white/30 transition-colors"
+                  className="w-full h-9 px-3 bg-[var(--app-nested)] border border-[var(--app-border-strong)] rounded-lg text-[var(--app-text)] text-[13px] outline-none focus:border-[var(--app-text-dim)] transition-colors"
                 >
                   <option value="">Choose a job...</option>
                   {jobs?.map((job: Job) => (
@@ -139,7 +137,7 @@ export default function CoverLettersPage() {
               </div>
               
               <div>
-                <label className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider mb-1.5 block">Tone</label>
+                <label className="mb-1.5 block text-[13px] font-medium text-[var(--app-text)]">Tone</label>
                 <div className="grid grid-cols-2 gap-2.5">
                   {tones.map((tone) => (
                     <button
@@ -148,12 +146,12 @@ export default function CoverLettersPage() {
                       className={cn(
                         "p-3 rounded-lg border text-left text-[13px] transition-colors",
                         selectedTone === tone.value 
-                          ? "bg-white border-white text-black" 
-                          : "bg-[var(--app-nested)] border-[var(--app-border-strong)] text-zinc-400 hover:text-white hover:border-white/30"
+                          ? "border-[var(--app-text)] bg-[var(--app-nested)] text-[var(--app-text)]" 
+                          : "border-[var(--app-border-strong)] text-[var(--app-text-dim)] hover:bg-[var(--app-nested)] hover:text-[var(--app-text)]"
                       )}
                     >
                       <div className="font-medium text-[13px]">{tone.label}</div>
-                      <div className={cn("text-[11px] mt-0.5", selectedTone === tone.value ? "text-zinc-700" : "text-zinc-500")}>{tone.desc}</div>
+                      <div className="mt-0.5 text-[12px] text-[var(--app-text-dim)]">{tone.desc}</div>
                     </button>
                   ))}
                 </div>
@@ -162,7 +160,7 @@ export default function CoverLettersPage() {
               <button 
                 onClick={handleGenerate}
                 disabled={generateMutation.isPending || !selectedJob}
-                className="w-full h-9 mt-2 bg-white text-black rounded-lg font-semibold disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 hover:bg-zinc-200 transition-colors text-[13px]"
+                className={cn(primaryBtn, "mt-2 w-full")}
               >
                 {generateMutation.isPending ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -172,9 +170,8 @@ export default function CoverLettersPage() {
                 <span>Generate Letter</span>
               </button>
             </div>
-          </div>
-        </div>
-      )}
+        </DialogContent>
+      </Dialog>
 
       <div className="grid lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">

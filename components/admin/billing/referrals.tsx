@@ -175,7 +175,7 @@ export function ReferralManagement() {
               queryClient.invalidateQueries({ queryKey: ["admin-referrals-overview"] });
               queryClient.invalidateQueries({ queryKey: ["admin-referrals-list"] });
             }}
-            className="h-8 px-2.5 rounded-lg border border-[var(--app-border-strong)] text-[12px] text-zinc-300 hover:text-white inline-flex items-center gap-1.5 transition-colors"
+            className="h-8 px-2.5 rounded-lg border border-[var(--app-border-strong)] text-[11px] text-zinc-300 hover:text-white inline-flex items-center gap-1.5 transition-colors"
           >
             <RotateCw className="w-3.5 h-3.5" />
             <span>Refresh</span>
@@ -186,8 +186,8 @@ export function ReferralManagement() {
       {/* ── Metric Cards ── */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className={cn(card, "p-4 space-y-1")}>
-          <span className="text-[12px] text-zinc-400">Pending Review</span>
-          <p className="text-[22px] font-bold text-amber-300 tabular-nums">
+          <span className="text-[11px] text-zinc-400">Pending Review</span>
+          <p className="text-[18px] font-semibold text-amber-300 tabular-nums">
             {overview?.pending_count ?? 0}
           </p>
           <span className="text-[11px] text-zinc-400">
@@ -196,8 +196,8 @@ export function ReferralManagement() {
         </div>
 
         <div className={cn(card, "p-4 space-y-1")}>
-          <span className="text-[12px] text-zinc-400">Approved (Ready to Pay)</span>
-          <p className="text-[22px] font-bold text-sky-300 tabular-nums">
+          <span className="text-[11px] text-zinc-400">Approved (Ready to Pay)</span>
+          <p className="text-[18px] font-semibold text-sky-300 tabular-nums">
             {overview?.approved_count ?? 0}
           </p>
           <span className="text-[11px] text-zinc-400">
@@ -206,8 +206,8 @@ export function ReferralManagement() {
         </div>
 
         <div className={cn(card, "p-4 space-y-1")}>
-          <span className="text-[12px] text-zinc-400">Total Paid Out</span>
-          <p className="text-[22px] font-bold text-emerald-400 tabular-nums">
+          <span className="text-[11px] text-zinc-400">Total Paid Out</span>
+          <p className="text-[18px] font-semibold text-emerald-400 tabular-nums">
             ₹{overview?.paid_amount_inr?.toFixed(0) ?? "0"}
           </p>
           <span className="text-[11px] text-emerald-400/80">
@@ -216,8 +216,8 @@ export function ReferralManagement() {
         </div>
 
         <div className={cn(card, "p-4 space-y-1")}>
-          <span className="text-[12px] text-zinc-400">Total Attributions</span>
-          <p className="text-[22px] font-bold text-white tabular-nums">
+          <span className="text-[11px] text-zinc-400">Total Attributions</span>
+          <p className="text-[18px] font-semibold text-white tabular-nums">
             {overview?.total_referrals ?? 0}
           </p>
           <span className="text-[11px] text-zinc-400">
@@ -245,7 +245,7 @@ export function ReferralManagement() {
                 setPage(0);
               }}
               className={cn(
-                "h-8 px-3 rounded-lg text-[12.5px] font-medium whitespace-nowrap transition-colors",
+                "h-8 px-3 rounded-lg text-[12px] font-medium whitespace-nowrap transition-colors",
                 statusFilter === tab.id
                   ? "bg-white text-black"
                   : "bg-[var(--app-card)] text-zinc-400 hover:text-white border border-[var(--app-border)]"
@@ -287,7 +287,7 @@ export function ReferralManagement() {
         <div className={cn(card, "overflow-x-auto")}>
           <table className="w-full text-left">
             <thead className="border-b border-[var(--app-border)]">
-              <tr className="text-[11.5px] font-medium text-zinc-400">
+              <tr className="text-[11px] font-medium text-zinc-400">
                 <th className={cn(th, "text-left")}>Created (UTC)</th>
                 <th className={cn(th, "text-left")}>Referrer</th>
                 <th className={cn(th, "text-left")}>Referred Customer</th>
@@ -298,14 +298,14 @@ export function ReferralManagement() {
                 <th className={cn(th, "text-right")}>Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[var(--app-border)] text-[13px]">
+            <tbody className="divide-y divide-[var(--app-border)] text-[12px]">
               {items.map((r) => (
                 <tr
                   key={r.id}
                   className="hover:bg-white/[0.02] cursor-pointer transition-colors"
                   onClick={() => setSelectedRewardId(r.id)}
                 >
-                  <td className={cn(td, "whitespace-nowrap text-[12px] text-zinc-400")}>
+                  <td className={cn(td, "whitespace-nowrap text-[11px] text-zinc-400")}>
                     {when(r.created_at)}
                   </td>
 
@@ -313,9 +313,9 @@ export function ReferralManagement() {
                   <td className={td}>
                     <div className="space-y-0.5">
                       <p className="font-medium text-white">{r.referrer.full_name}</p>
-                      <p className="text-[11px] text-zinc-400 font-mono">{r.referrer.email}</p>
+                      <p className="text-[11px] text-zinc-400 tabular-nums">{r.referrer.email}</p>
                       {!r.referrer.is_currently_eligible && (
-                        <span className="inline-block text-[10px] text-amber-400 bg-amber-950/40 px-1.5 py-0.2 rounded border border-amber-800/40">
+                        <span className="inline-block text-[11px] text-amber-400 bg-amber-950/40 px-1.5 py-0.2 rounded border border-amber-800/40">
                           Plan Expired/Inactive
                         </span>
                       )}
@@ -326,7 +326,7 @@ export function ReferralManagement() {
                   <td className={td}>
                     <div className="space-y-0.5">
                       <p className="font-medium text-white">{r.referred_user.full_name}</p>
-                      <p className="text-[11px] text-zinc-400 font-mono">{r.referred_user.email}</p>
+                      <p className="text-[11px] text-zinc-400 tabular-nums">{r.referred_user.email}</p>
                     </div>
                   </td>
 
@@ -336,14 +336,14 @@ export function ReferralManagement() {
                       Applivo {r.referred_user.plan}
                     </span>
                     {r.referred_user.razorpay_payment_id && (
-                      <p className="text-[10.5px] font-mono text-zinc-400">
+                      <p className="text-[11px] tabular-nums text-zinc-400">
                         {r.referred_user.razorpay_payment_id}
                       </p>
                     )}
                   </td>
 
                   {/* Amount */}
-                  <td className={cn(td, "text-right font-bold text-white tabular-nums")}>
+                  <td className={cn(td, "text-right font-semibold text-white tabular-nums")}>
                     ₹{r.amount_inr.toFixed(0)}
                   </td>
 
@@ -351,11 +351,11 @@ export function ReferralManagement() {
                   <td className={td}>
                     {r.payout.destination ? (
                       <div className="space-y-0.5">
-                        <span className="text-[11px] font-mono text-zinc-300">
+                        <span className="text-[11px] tabular-nums text-zinc-300">
                           {r.payout.destination}
                         </span>
                         {r.payout.method && (
-                          <span className="block text-[10px] text-zinc-400">
+                          <span className="block text-[11px] text-zinc-400">
                             {r.payout.method}
                           </span>
                         )}
@@ -384,14 +384,14 @@ export function ReferralManagement() {
                             type="button"
                             onClick={() => approveMutation.mutate(r.id)}
                             disabled={approveMutation.isPending}
-                            className="h-7 px-2.5 rounded bg-white text-[11.5px] font-semibold text-black hover:bg-zinc-200 transition-colors"
+                            className="h-7 px-2.5 rounded bg-white text-[11px] font-semibold text-black hover:bg-zinc-200 transition-colors"
                           >
                             Approve
                           </button>
                           <button
                             type="button"
                             onClick={() => setRejectModal({ open: true, id: r.id })}
-                            className="h-7 px-2 rounded border border-[var(--app-border-strong)] text-[11.5px] text-rose-300 hover:bg-rose-950/30 transition-colors"
+                            className="h-7 px-2 rounded border border-[var(--app-border-strong)] text-[11px] text-rose-300 hover:bg-rose-950/30 transition-colors"
                           >
                             Reject
                           </button>
@@ -411,14 +411,14 @@ export function ReferralManagement() {
                                 amount: r.amount_inr,
                               });
                             }}
-                            className="h-7 px-2.5 rounded bg-emerald-400 text-[11.5px] font-semibold text-zinc-950 hover:bg-emerald-300 transition-colors"
+                            className="h-7 px-2.5 rounded bg-emerald-400 text-[11px] font-semibold text-zinc-950 hover:bg-emerald-300 transition-colors"
                           >
                             Mark Paid
                           </button>
                           <button
                             type="button"
                             onClick={() => setRejectModal({ open: true, id: r.id })}
-                            className="h-7 px-2 rounded border border-[var(--app-border-strong)] text-[11.5px] text-zinc-400 hover:text-white transition-colors"
+                            className="h-7 px-2 rounded border border-[var(--app-border-strong)] text-[11px] text-zinc-400 hover:text-white transition-colors"
                           >
                             Reject
                           </button>
@@ -427,7 +427,7 @@ export function ReferralManagement() {
 
                       {r.status === "paid" && (
                         <div className="text-right">
-                          <span className="font-mono text-[11px] text-emerald-300 block">
+                          <span className="tabular-nums text-[11px] text-emerald-300 block">
                             UTR: {r.payout.reference}
                           </span>
                         </div>
@@ -442,7 +442,7 @@ export function ReferralManagement() {
       )}
 
       {total > 25 && (
-        <div className="flex items-center justify-between text-[12px] text-zinc-400">
+        <div className="flex items-center justify-between text-[11px] text-zinc-400">
           <span className="tabular-nums">{total.toLocaleString()} rewards · page {page + 1} of {Math.ceil(total / 25)}</span>
           <span className="inline-flex gap-1.5">
             <button type="button" className="app-btn disabled:opacity-40" disabled={page <= 0} onClick={() => setPage(page - 1)}>Previous</button>
@@ -459,14 +459,14 @@ export function ReferralManagement() {
         description="Inspect qualifying purchase, referrer subscription verification, and payout audit."
       >
         {detailQuery.isLoading ? (
-          <p className="text-[13px] text-zinc-400 py-6">Loading details…</p>
+          <p className="text-[12px] text-zinc-400 py-6">Loading details…</p>
         ) : detailQuery.data ? (
-          <div className="space-y-5 text-[13px]">
+          <div className="space-y-5 text-[12px]">
             {/* Top Stat Banner */}
             <div className="p-4 rounded-xl bg-[var(--app-nested)] border border-[var(--app-border)] flex items-center justify-between">
               <div>
-                <span className="text-[11.5px] text-zinc-400">Reward Value</span>
-                <p className="text-[20px] font-bold text-white">₹{detailQuery.data.amount_inr}</p>
+                <span className="text-[11px] text-zinc-400">Reward Value</span>
+                <p className="text-[18px] font-semibold text-white">₹{detailQuery.data.amount_inr}</p>
               </div>
               <div>
                 <Pill tone={STATUS_TONES[detailQuery.data.status] ?? "neutral"}>
@@ -477,7 +477,7 @@ export function ReferralManagement() {
 
             {/* Referrer Verification */}
             <div className="space-y-2">
-              <h4 className="text-[12px] font-semibold uppercase tracking-wider text-zinc-400">
+              <h4 className="text-[13px] font-semibold text-white">
                 1. Referrer Account &amp; Eligibility
               </h4>
               <div className="p-3.5 rounded-lg bg-[var(--app-card)] border border-[var(--app-border)] space-y-2">
@@ -487,7 +487,7 @@ export function ReferralManagement() {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-zinc-400">Email</span>
-                  <span className="font-mono text-zinc-300">{detailQuery.data.referrer.email}</span>
+                  <span className="tabular-nums text-zinc-300">{detailQuery.data.referrer.email}</span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-zinc-400">Current Eligibility</span>
@@ -507,7 +507,7 @@ export function ReferralManagement() {
 
             {/* Referred Customer & Qualifying Payment */}
             <div className="space-y-2">
-              <h4 className="text-[12px] font-semibold uppercase tracking-wider text-zinc-400">
+              <h4 className="text-[13px] font-semibold text-white">
                 2. Referred Customer Qualifying Purchase
               </h4>
               <div className="p-3.5 rounded-lg bg-[var(--app-card)] border border-[var(--app-border)] space-y-2">
@@ -517,7 +517,7 @@ export function ReferralManagement() {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-zinc-400">Customer Email</span>
-                  <span className="font-mono text-zinc-300">{detailQuery.data.referred_user.email}</span>
+                  <span className="tabular-nums text-zinc-300">{detailQuery.data.referred_user.email}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-zinc-400">Subscribed Plan</span>
@@ -525,7 +525,7 @@ export function ReferralManagement() {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-zinc-400">Razorpay Payment ID</span>
-                  <span className="font-mono text-[12px] text-zinc-300">
+                  <span className="tabular-nums text-[11px] text-zinc-300">
                     {detailQuery.data.referred_user.razorpay_payment_id || "—"}
                   </span>
                 </div>
@@ -534,7 +534,7 @@ export function ReferralManagement() {
 
             {/* Payout Details (Manual transfer destination) */}
             <div className="space-y-2">
-              <h4 className="text-[12px] font-semibold uppercase tracking-wider text-zinc-400">
+              <h4 className="text-[13px] font-semibold text-white">
                 3. Payout Destination (Transfer Manually)
               </h4>
               <div className="p-3.5 rounded-lg bg-[var(--app-card)] border border-[var(--app-border)] space-y-2">
@@ -542,14 +542,14 @@ export function ReferralManagement() {
                   <>
                     <div className="flex justify-between">
                       <span className="text-zinc-400">Type</span>
-                      <span className="font-semibold text-white uppercase">
+                      <span className="font-semibold text-white">
                         {detailQuery.data.payout_profile.type}
                       </span>
                     </div>
                     {detailQuery.data.payout_profile.type === "upi" ? (
                       <div className="flex justify-between items-center">
                         <span className="text-zinc-400">UPI ID</span>
-                        <span className="font-mono font-bold text-emerald-300 text-[14px]">
+                        <span className="tabular-nums font-semibold text-emerald-300 text-[13px]">
                           {detailQuery.data.payout_profile.upi_id}
                         </span>
                       </div>
@@ -563,13 +563,13 @@ export function ReferralManagement() {
                         </div>
                         <div className="flex justify-between">
                           <span className="text-zinc-400">Account Number</span>
-                          <span className="font-mono font-bold text-white text-[14px]">
+                          <span className="tabular-nums font-semibold text-white text-[13px]">
                             {detailQuery.data.payout_profile.account_number}
                           </span>
                         </div>
                         <div className="flex justify-between">
                           <span className="text-zinc-400">IFSC Code</span>
-                          <span className="font-mono text-zinc-200">
+                          <span className="tabular-nums text-zinc-200">
                             {detailQuery.data.payout_profile.ifsc_code}
                           </span>
                         </div>
@@ -583,7 +583,7 @@ export function ReferralManagement() {
                     )}
                   </>
                 ) : (
-                  <p className="text-[12px] text-amber-400 italic">
+                  <p className="text-[11px] text-amber-400 italic">
                     The referrer has not configured their payout profile yet.
                   </p>
                 )}
@@ -592,10 +592,10 @@ export function ReferralManagement() {
 
             {/* Audit & Timeline */}
             <div className="space-y-2">
-              <h4 className="text-[12px] font-semibold uppercase tracking-wider text-zinc-400">
+              <h4 className="text-[13px] font-semibold text-white">
                 4. Audit &amp; Lifecycle
               </h4>
-              <div className="p-3.5 rounded-lg bg-[var(--app-card)] border border-[var(--app-border)] space-y-2 text-[12px]">
+              <div className="p-3.5 rounded-lg bg-[var(--app-card)] border border-[var(--app-border)] space-y-2 text-[11px]">
                 <div className="flex justify-between">
                   <span className="text-zinc-400">Created At</span>
                   <span className="text-zinc-300">{when(detailQuery.data.created_at)}</span>
@@ -632,7 +632,7 @@ export function ReferralManagement() {
                   type="button"
                   onClick={() => approveMutation.mutate(detailQuery.data.id)}
                   disabled={approveMutation.isPending}
-                  className="h-9 px-4 rounded-lg bg-white text-[13px] font-semibold text-black hover:bg-zinc-200 transition-colors"
+                  className="h-9 px-4 rounded-lg bg-white text-[12px] font-semibold text-black hover:bg-zinc-200 transition-colors"
                 >
                   Approve Reward
                 </button>
@@ -648,7 +648,7 @@ export function ReferralManagement() {
                       amount: detailQuery.data.amount_inr,
                     })
                   }
-                  className="h-9 px-4 rounded-lg bg-emerald-400 text-[13px] font-semibold text-zinc-950 hover:bg-emerald-300 transition-colors"
+                  className="h-9 px-4 rounded-lg bg-emerald-400 text-[12px] font-semibold text-zinc-950 hover:bg-emerald-300 transition-colors"
                 >
                   Mark as Paid (Enter UTR)
                 </button>
@@ -657,7 +657,7 @@ export function ReferralManagement() {
                 <button
                   type="button"
                   onClick={() => setRejectModal({ open: true, id: detailQuery.data.id })}
-                  className="h-9 px-3 rounded-lg border border-[var(--app-border-strong)] text-[13px] text-rose-300 hover:bg-rose-950/30 transition-colors"
+                  className="h-9 px-3 rounded-lg border border-[var(--app-border-strong)] text-[12px] text-rose-300 hover:bg-rose-950/30 transition-colors"
                 >
                   Reject
                 </button>
@@ -669,38 +669,38 @@ export function ReferralManagement() {
 
       {/* ── Reject Modal ── */}
       {rejectModal.open && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+        <div className="fixed inset-0 !m-0 z-50 bg-black/60 flex items-center justify-center p-4">
           <div className="rounded-xl border border-[var(--app-border-strong)] bg-[var(--app-card)] p-5 max-w-md w-full space-y-4">
-            <h3 className="text-[16px] font-semibold text-white">Reject Referral Reward</h3>
-            <p className="text-[12.5px] text-zinc-400">
+            <h3 className="text-[13px] font-semibold text-white">Reject Referral Reward</h3>
+            <p className="text-[12px] text-zinc-400">
               Provide an auditable reason for rejecting this referral reward. The referrer will be notified.
             </p>
             <div className="space-y-1">
-              <label className="text-[12px] font-medium text-zinc-300">Rejection Reason (Required)</label>
+              <label className="text-[11px] font-medium text-zinc-300">Rejection Reason (Required)</label>
               <input
                 type="text"
                 required
                 value={rejectReason}
                 onChange={(e) => setRejectReason(e.target.value)}
                 placeholder="e.g. Ineligible plan, self-referral abuse, cancelled order"
-                className="w-full h-9 px-3 rounded-lg bg-[var(--app-nested)] border border-[var(--app-border-strong)] text-[13px] text-white placeholder:text-zinc-500 outline-none focus:border-white/30"
+                className="w-full h-9 px-3 rounded-lg bg-[var(--app-nested)] border border-[var(--app-border-strong)] text-[12px] text-white placeholder:text-zinc-500 outline-none focus:border-white/30"
               />
             </div>
             <div className="space-y-1">
-              <label className="text-[12px] font-medium text-zinc-300">Internal Admin Notes (Optional)</label>
+              <label className="text-[11px] font-medium text-zinc-300">Internal Admin Notes (Optional)</label>
               <textarea
                 value={rejectNotes}
                 onChange={(e) => setRejectNotes(e.target.value)}
                 placeholder="Internal audit notes"
                 rows={2}
-                className="w-full p-2.5 rounded-lg bg-[var(--app-nested)] border border-[var(--app-border-strong)] text-[13px] text-white placeholder:text-zinc-500 outline-none focus:border-white/30 resize-none"
+                className="w-full p-2.5 rounded-lg bg-[var(--app-nested)] border border-[var(--app-border-strong)] text-[12px] text-white placeholder:text-zinc-500 outline-none focus:border-white/30 resize-none"
               />
             </div>
             <div className="flex items-center justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setRejectModal({ open: false, id: null })}
-                className="h-8 px-3 rounded-lg text-[12.5px] text-zinc-400 hover:text-white"
+                className="h-8 px-3 rounded-lg text-[12px] text-zinc-400 hover:text-white"
               >
                 Cancel
               </button>
@@ -715,7 +715,7 @@ export function ReferralManagement() {
                     notes: rejectNotes.trim() || undefined,
                   })
                 }
-                className="h-8 px-3.5 rounded-lg bg-rose-600 text-[12.5px] font-semibold text-white hover:bg-rose-500 transition-colors disabled:opacity-50"
+                className="h-8 px-3.5 rounded-lg bg-rose-600 text-[12px] font-semibold text-white hover:bg-rose-500 transition-colors disabled:opacity-50"
               >
                 Confirm Rejection
               </button>
@@ -726,19 +726,19 @@ export function ReferralManagement() {
 
       {/* ── Mark as Paid Modal ── */}
       {markPaidModal.open && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+        <div className="fixed inset-0 !m-0 z-50 bg-black/60 flex items-center justify-center p-4">
           <div className="rounded-xl border border-[var(--app-border-strong)] bg-[var(--app-card)] p-5 max-w-md w-full space-y-4">
-            <h3 className="text-[16px] font-semibold text-white">Record Manual Payout</h3>
-            <div className="p-3 rounded-lg bg-amber-950/20 border border-amber-800/30 text-[12px] text-amber-200 leading-relaxed">
+            <h3 className="text-[13px] font-semibold text-white">Record Manual Payout</h3>
+            <div className="p-3 rounded-lg bg-amber-950/20 border border-amber-800/30 text-[11px] text-amber-200 leading-relaxed">
               <strong>Strict Manual Workflow:</strong> The application does not send money automatically. Ensure you have transferred the required <strong>₹{markPaidModal.amount ?? 100}</strong> reward from your bank or UPI app, then enter the bank transaction reference / UTR below.
             </div>
 
             <div className="space-y-1">
-              <label className="text-[12px] font-medium text-zinc-300">Payout Method</label>
+              <label className="text-[11px] font-medium text-zinc-300">Payout Method</label>
               <select
                 value={payoutMethod}
                 onChange={(e) => setPayoutMethod(e.target.value)}
-                className="w-full h-9 px-3 rounded-lg bg-[var(--app-nested)] border border-[var(--app-border-strong)] text-[13px] text-white outline-none focus:border-white/30"
+                className="w-full h-9 px-3 rounded-lg bg-[var(--app-nested)] border border-[var(--app-border-strong)] text-[12px] text-white outline-none focus:border-white/30"
               >
                 <option value="UPI">UPI</option>
                 <option value="IMPS">IMPS Bank Transfer</option>
@@ -747,7 +747,7 @@ export function ReferralManagement() {
             </div>
 
             <div className="space-y-1">
-              <label className="text-[12px] font-medium text-zinc-300">
+              <label className="text-[11px] font-medium text-zinc-300">
                 Bank UTR / Transaction Reference (Mandatory)
               </label>
               <input
@@ -756,18 +756,18 @@ export function ReferralManagement() {
                 value={paymentReference}
                 onChange={(e) => setPaymentReference(e.target.value)}
                 placeholder="e.g. 430291823901 or UPI/430291823901/HDFC"
-                className="w-full h-9 px-3 rounded-lg bg-[var(--app-nested)] border border-[var(--app-border-strong)] text-[13px] text-white placeholder:text-zinc-500 outline-none focus:border-white/30 font-mono"
+                className="w-full h-9 px-3 rounded-lg bg-[var(--app-nested)] border border-[var(--app-border-strong)] text-[12px] text-white placeholder:text-zinc-500 outline-none focus:border-white/30 tabular-nums"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="text-[12px] font-medium text-zinc-300">Internal Audit Notes (Optional)</label>
+              <label className="text-[11px] font-medium text-zinc-300">Internal Audit Notes (Optional)</label>
               <textarea
                 value={payoutNotes}
                 onChange={(e) => setPayoutNotes(e.target.value)}
                 placeholder="Reference details or confirmation timestamp"
                 rows={2}
-                className="w-full p-2.5 rounded-lg bg-[var(--app-nested)] border border-[var(--app-border-strong)] text-[13px] text-white placeholder:text-zinc-500 outline-none focus:border-white/30 resize-none"
+                className="w-full p-2.5 rounded-lg bg-[var(--app-nested)] border border-[var(--app-border-strong)] text-[12px] text-white placeholder:text-zinc-500 outline-none focus:border-white/30 resize-none"
               />
             </div>
 
@@ -775,7 +775,7 @@ export function ReferralManagement() {
               <button
                 type="button"
                 onClick={() => setMarkPaidModal({ open: false, id: null })}
-                className="h-8 px-3 rounded-lg text-[12.5px] text-zinc-400 hover:text-white"
+                className="h-8 px-3 rounded-lg text-[12px] text-zinc-400 hover:text-white"
               >
                 Cancel
               </button>
@@ -791,7 +791,7 @@ export function ReferralManagement() {
                     notes: payoutNotes.trim() || undefined,
                   })
                 }
-                className="h-8 px-3.5 rounded-lg bg-emerald-400 text-[12.5px] font-semibold text-zinc-950 hover:bg-emerald-300 transition-colors disabled:opacity-50"
+                className="h-8 px-3.5 rounded-lg bg-emerald-400 text-[12px] font-semibold text-zinc-950 hover:bg-emerald-300 transition-colors disabled:opacity-50"
               >
                 Confirm &amp; Mark as Paid
               </button>

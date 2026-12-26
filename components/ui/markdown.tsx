@@ -2,8 +2,9 @@
 
 /* Minimal, safe Markdown for assistant replies. Builds React elements directly (never sets HTML), so model output can't
  * inject markup or scripts. Supports what Lumi actually writes: headings, paragraphs, ordered / bulleted lists, bold,
- * italic, inline code, fenced code blocks, tables, rules and http(s) links. Anything else renders as plain text. */
+ * italic, inline code, fenced code blocks, tables, rules, http(s) links and links to Applivo's own pages (/subscription). Anything else renders as plain text. */
 
+import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
 
 const SAFE_URL = /^https?:\/\/[^\s<>"']+$/i;
@@ -11,7 +12,7 @@ const SAFE_URL = /^https?:\/\/[^\s<>"']+$/i;
 function inline(text: string, keyBase: string): ReactNode[] {
   const out: ReactNode[] = [];
   // order matters: code first (its content is literal), then links, bold, italic
-  const re = /(`[^`]+`)|(\[[^\]]+\]\((https?:\/\/[^)\s]+)\))|(\*\*[^*]+\*\*)|(__[^_]+__)|(\*[^*\s][^*]*\*)|(https?:\/\/[^\s<>()]+)/g;
+  const re = /(`[^`]+`)|(\[[^\]]+\]\((https?:\/\/[^)\s]+|\/(?!\/)[^)\s]*)\))|(\*\*[^*]+\*\*)|(__[^_]+__)|(\*[^*\s][^*]*\*)|(https?:\/\/[^\s<>()]+)/g;
   let last = 0, m: RegExpExecArray | null, i = 0;
   while ((m = re.exec(text))) {
     if (m.index > last) out.push(text.slice(last, m.index));
@@ -20,7 +21,8 @@ function inline(text: string, keyBase: string): ReactNode[] {
     else if (m[2]) {
       const label = m[2].slice(1, m[2].indexOf("]("));
       const url = m[3];
-      out.push(SAFE_URL.test(url) ? <a key={k} href={url} target="_blank" rel="noopener noreferrer" className="text-[var(--status-info)] underline underline-offset-2 hover:opacity-80">{label}</a> : label);
+      if (url.startsWith("/")) out.push(<Link key={k} href={url} className="text-[var(--app-text)] underline underline-offset-2 hover:opacity-80">{label}</Link>);
+      else out.push(SAFE_URL.test(url) ? <a key={k} href={url} target="_blank" rel="noopener noreferrer" className="text-[var(--status-info)] underline underline-offset-2 hover:opacity-80">{label}</a> : label);
     } else if (m[4] || m[5]) out.push(<strong key={k} className="font-semibold text-white">{(m[4] || m[5]).slice(2, -2)}</strong>);
     else if (m[6]) out.push(<em key={k}>{m[6].slice(1, -1)}</em>);
     else if (m[7]) out.push(SAFE_URL.test(m[7]) ? <a key={k} href={m[7]} target="_blank" rel="noopener noreferrer" className="text-[var(--status-info)] underline underline-offset-2 break-all">{m[7]}</a> : m[7]);

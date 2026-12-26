@@ -43,7 +43,7 @@ export function Delta({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 h-[19px] px-1.5 rounded-md text-[10.5px] font-medium tabular-nums",
+        "inline-flex items-center gap-1 h-[19px] px-1.5 rounded-md text-[11px] font-medium tabular-nums",
         flat
           ? "bg-zinc-800 text-zinc-400 border border-zinc-700/50"
           : good
@@ -100,7 +100,7 @@ export function ChartEmptyState({
       <div className="h-8 w-8 rounded-xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center text-zinc-500 mb-2">
         <BarChart3 className="h-3.5 w-3.5" strokeWidth={1.75} />
       </div>
-      <p className="text-[12px] font-medium text-zinc-400">{message}</p>
+      <p className="text-[11px] font-medium text-zinc-400">{message}</p>
       {subtext && <p className="text-[11px] text-zinc-500 mt-0.5 max-w-xs">{subtext}</p>}
     </div>
   );
@@ -129,6 +129,8 @@ export interface ChartPanelProps {
   footer?: React.ReactNode;
   right?: React.ReactNode;
   className?: string;
+  /** The content is ordinary HTML (a bar list), not a chart: draw it without the chart frame, which gives it no width. */
+  plain?: boolean;
   children: React.ReactElement | ((hidden: Set<string>) => React.ReactElement);
 }
 
@@ -156,6 +158,7 @@ export function ChartPanel({
   right,
   className,
   children,
+  plain,
 }: ChartPanelProps) {
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const toggle = (k: string) =>
@@ -177,7 +180,7 @@ export function ChartPanel({
         <div className="flex items-center gap-2 min-w-0">
           {icon && <span className="shrink-0 text-zinc-400">{icon}</span>}
           <div className="min-w-0">
-            <h3 className="text-[13px] font-medium text-white truncate">{title}</h3>
+            <h3 className="text-[13px] font-semibold text-white truncate">{title}</h3>
             {subtitle && <p className="text-[11px] text-zinc-400 truncate mt-0.5">{subtitle}</p>}
           </div>
         </div>
@@ -189,12 +192,12 @@ export function ChartPanel({
           {value != null && (
             <div className="space-y-0.5">
               {valueLabel && (
-                <span className="text-[10.5px] font-normal text-zinc-400 block leading-tight">
+                <span className="text-[11px] font-normal text-zinc-400 block leading-tight">
                   {valueLabel}
                 </span>
               )}
               <div className="flex items-center gap-2">
-                <span className="text-[17px] leading-none font-semibold text-white tabular-nums tracking-tight">
+                <span className="text-[14px] leading-none font-semibold text-white tabular-nums">
                   {value}
                 </span>
                 {delta != null && !comparisonValue && (
@@ -208,7 +211,7 @@ export function ChartPanel({
             <>
               <div className="h-6 w-px bg-white/[0.08] hidden sm:block" />
               <div className="space-y-0.5">
-                <span className="text-[10.5px] font-normal text-zinc-400 block leading-tight">
+                <span className="text-[11px] font-normal text-zinc-400 block leading-tight">
                   {comparisonLabel ?? "Vs Previous"}
                 </span>
                 <div className="flex items-center gap-1.5">
@@ -239,12 +242,14 @@ export function ChartPanel({
           <ChartLoadingSkeleton height={height} />
         ) : error ? (
           <div className="h-full flex flex-col items-center justify-center text-center gap-2 px-6" role="alert">
-            <p className="text-[12px] text-rose-300">Could not load this chart</p>
+            <p className="text-[11px] text-rose-300">Could not load this chart</p>
             <p className="text-[11px] text-zinc-500 max-w-xs truncate">{error}</p>
             {onRetry && <button type="button" onClick={onRetry} className="app-btn">Retry</button>}
           </div>
         ) : empty ? (
           <ChartEmptyState message={emptyText ?? "No data for this selection"} height={height} />
+        ) : plain ? (
+          (typeof children === "function" ? children(hidden) : children)
         ) : (
           <ResponsiveContainer width="100%" height="100%">
             {typeof children === "function" ? children(hidden) : children}
@@ -304,7 +309,7 @@ export function chartAxes(o: {
       dataKey={o.xKey ?? "bucket"}
       tickFormatter={o.xFmt}
       stroke="var(--chart-axis)"
-      fontSize={10}
+      fontSize={11}
       tickLine={false}
       axisLine={false}
       minTickGap={28}
@@ -314,13 +319,13 @@ export function chartAxes(o: {
       key="y"
       tickFormatter={o.yFmt}
       stroke="var(--chart-axis)"
-      fontSize={10}
+      fontSize={11}
       tickLine={false}
       axisLine={false}
       width={o.yWidth ?? 44}
       tickCount={o.yTicks ?? 4}
       domain={o.yDomain}
-      allowDecimals
+      allowDecimals={!o.yFmt || o.yFmt(0.4) !== o.yFmt(0)}      // whole things (people, applications) get whole steps, not "1, 1, 0, 0"
     />,
   ];
 }
@@ -361,7 +366,7 @@ function KitTooltip({
       </div>
       <div className="space-y-1.5">
         {rows.map((p, i) => (
-          <div key={i} className="flex items-center justify-between gap-4 text-[11.5px]">
+          <div key={i} className="flex items-center justify-between gap-4 text-[11px]">
             <span className="inline-flex items-center gap-1.5 text-zinc-300 min-w-0">
               <span className="w-1 h-3 rounded-full shrink-0" style={{ background: p.color ?? p.fill }} />
               <span className="truncate max-w-[135px]">{p.name}</span>
@@ -375,8 +380,8 @@ function KitTooltip({
           const pct = Number(prev!.value) !== 0 ? (diff / Math.abs(Number(prev!.value))) * 100 : null;
           return diff === 0 ? null : (
             <div key={`d${i}`} className="pt-1.5 mt-1 border-t border-white/[0.08] flex items-center justify-between">
-              <span className="text-[10px] text-zinc-500 uppercase tracking-wider font-medium">Vs previous</span>
-              <span className={cn("inline-flex items-center gap-1 text-[10.5px] font-semibold px-1.5 py-0.5 rounded border",
+              <span className="text-[11px] text-zinc-500 font-medium">Vs previous</span>
+              <span className={cn("inline-flex items-center gap-1 text-[11px] font-semibold px-1.5 py-0.5 rounded border",
                 diff > 0 ? "text-emerald-400 bg-emerald-500/10 border-emerald-500/20" : "text-rose-400 bg-rose-500/10 border-rose-500/20")}>
                 {diff > 0 ? "▲ +" : "▼ -"}{valueFmt(Math.abs(diff))}{pct != null ? ` (${pct > 0 ? "+" : ""}${pct.toFixed(1)}%)` : ""}
               </span>
@@ -385,7 +390,7 @@ function KitTooltip({
         })}
 
         {total && rows.length > 1 && pairs.length === 0 && (
-          <div className="flex justify-between gap-4 text-[11.5px] pt-1.5 mt-1 border-t border-white/[0.08]">
+          <div className="flex justify-between gap-4 text-[11px] pt-1.5 mt-1 border-t border-white/[0.08]">
             <span className="text-zinc-400 font-medium">Total</span>
             <span className="text-white tabular-nums font-semibold">{valueFmt(sum)}</span>
           </div>
@@ -603,7 +608,7 @@ export function BarList({
         const pct = Math.max(2, Math.min(100, (r.value / max) * 100));
         return (
           <li key={r.label} className="group">
-            <div className="flex items-center justify-between text-[12px] mb-1">
+            <div className="flex items-center justify-between text-[11px] mb-1">
               <span className="text-zinc-300 group-hover:text-white transition-colors truncate">
                 {r.label}
               </span>

@@ -429,7 +429,7 @@ export function TemplatePreviewCanvas({
             </div>
           </div>
         </div>
-      ) : key.includes("structured") || key.includes("mteck") ? (
+      ) : key.includes("structured") ? (
         // ── 7. Structured Career Resume (Frederick Frank) ──
         <div className="p-2.5 flex flex-col h-full bg-[#ffffff] text-[#0f172a] gap-1">
           <div className="flex items-start justify-between pb-1 border-b border-[#e2e8f0]">

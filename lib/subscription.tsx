@@ -26,9 +26,12 @@ export interface QuotaStatus {
   limit: number;
   used: number;
   remaining: number;
+  resets_at?: string;
 }
 
 interface SubscriptionContextType {
+  /** This account has not used its one free trial yet. False until the server has answered. */
+  trialAvailable: boolean;
   subscription: Subscription | null;
   quota: QuotaStatus | null;
   plan: PlanTier;
@@ -83,6 +86,7 @@ export const PLAN_FEATURES: Record<PlanTier, string[]> = {
     "Fills Internshala applications for you",
     "Resume upload & management",
     "AI match scoring",
+    "600,000 AI tokens a month for job analysis (about 1,700 jobs)",
     "Basic analytics",
     "Email notifications",
     "Application tracking (Kanban)",
@@ -90,7 +94,7 @@ export const PLAN_FEATURES: Record<PlanTier, string[]> = {
   ],
   pro: [
     "100 daily applications",
-    "5x more AI job analysis than Starter",
+    "1,200,000 AI tokens a month for job analysis (about 3,500 jobs)",
     "Everything in Starter",
     "Advanced AI analysis",
     "Cover letter generator",
@@ -105,7 +109,7 @@ export const PLAN_FEATURES: Record<PlanTier, string[]> = {
   ],
   premium: [
     "150 daily applications",
-    "10x more AI job analysis than Starter",
+    "1,800,000 AI tokens a month for job analysis (about 5,200 jobs)",
     "AI Chat assistant (150 messages/month)",
     "Everything in Pro",
     "Highest priority queue",
@@ -131,18 +135,18 @@ export const PLAN_ANALYZE_BUDGETS: Record<Exclude<PlanTier, "none">, {
 }> = {
   starter: {
     run_limit_tokens: 25000,
-    monthly_limit_tokens: 120000,
-    daily_plan_tokens: 4000,
+    monthly_limit_tokens: 600000,
+    daily_plan_tokens: 15000,
   },
   pro: {
     run_limit_tokens: 60000,
-    monthly_limit_tokens: 600000,
-    daily_plan_tokens: 20000,
+    monthly_limit_tokens: 1200000,
+    daily_plan_tokens: 30000,
   },
   premium: {
     run_limit_tokens: 120000,
-    monthly_limit_tokens: 1200000,
-    daily_plan_tokens: 40000,
+    monthly_limit_tokens: 1800000,
+    daily_plan_tokens: 45000,
   },
 };
 
@@ -156,6 +160,7 @@ const SubscriptionContext = createContext<SubscriptionContextType | null>(null);
 export function SubscriptionProvider({ children }: { children: React.ReactNode }) {
   const { user, isAuthenticated } = useAuth();
   const [subscription, setSubscription] = useState<Subscription | null>(null);
+  const [trialAvailable, setTrialAvailable] = useState(false);
   const [quota, setQuota] = useState<QuotaStatus | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -218,6 +223,7 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
       ]);
       if (subRes.status === "fulfilled") {
         setSubscription(normalizeSubscriptionResponse(subRes.value.data));
+        setTrialAvailable(subRes.value.data?.trial_available !== false);
       }
       if (quotaRes.status === "fulfilled") setQuota(quotaRes.value.data);
     } catch {
@@ -287,7 +293,7 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
   return (
     <SubscriptionContext.Provider
       value={{
-        subscription,
+        trialAvailable, subscription,
         quota,
         plan,
         isActive,

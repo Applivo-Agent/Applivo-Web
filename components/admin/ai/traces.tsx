@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { Copy } from "lucide-react";
+import { LangfuseLogo } from "@/components/admin/ui/langfuse-logo";
 import { toast } from "sonner";
 import { ChartPanel, TimeBars, TimeLines, BarList, KIT } from "../ui/chart-kit";
 import { api } from "@/lib/api";
@@ -70,17 +71,17 @@ const when = (iso: string) => new Date(iso).toLocaleString([], { timeZone: "UTC"
 export function TraceDetailView({ traceId, filters }: { traceId: string; filters?: Filters }) {
   const q = useQuery({ queryKey: ["ai-trace", traceId], queryFn: () => api.get<TraceDetail>(`/admin/ai/traces/${encodeURIComponent(traceId)}`).then((r) => r.data), staleTime: 15_000, retry: false });
   const [open, setOpen] = useState<number | null>(null);
-  if (q.isLoading) return <p className="p-4 text-[13px] text-zinc-500">Loading trace…</p>;
-  if (q.isError || !q.data) return <p className="p-4 text-[13px] text-rose-400">Trace not found. It may be outside retention or belong to a different environment.</p>;
+  if (q.isLoading) return <p className="p-4 text-[12px] text-zinc-500">Loading trace…</p>;
+  if (q.isError || !q.data) return <p className="p-4 text-[12px] text-rose-400">Trace not found. It may be outside retention or belong to a different environment.</p>;
   const t = q.data;
   const total = Math.max(t.wall_ms, 1);
   const retries = t.spans.filter((s) => !s.success).length;
   const summary = `${t.spans.length} attempt${t.spans.length === 1 ? "" : "s"}` + (retries ? `: ${retries} failed` : "") + (t.fallback_served ? ", served via fallback" : "");
   const stat = (label: string, value: React.ReactNode) => (
-    <div className="min-w-0"><div className="text-[11px] text-zinc-500">{label}</div><div className="text-[13px] text-zinc-100 tabular-nums truncate">{value}</div></div>
+    <div className="min-w-0"><div className="text-[11px] text-zinc-500">{label}</div><div className="text-[12px] text-zinc-100 tabular-nums truncate">{value}</div></div>
   );
   return (
-    <div className="p-4 space-y-4 text-[13px]">
+    <div className="p-4 space-y-4 text-[12px]">
       <div className="flex flex-wrap items-center gap-2">
         <OutcomeBadge outcome={t.outcome} />
         <span className="text-zinc-400">{summary}</span>
@@ -94,7 +95,7 @@ export function TraceDetailView({ traceId, filters }: { traceId: string; filters
         {stat("Endpoint", t.endpoint ?? t.task_type ?? "—")}
         {stat("Tokens in / out", `${fmtInt(t.tokens_in)} / ${fmtInt(t.tokens_out)}`)}
       </div>
-      <p className="text-[11.5px] text-zinc-400">Cost split: <span className="text-emerald-300">{fmtUsd(Math.max(t.cost_usd - t.wasted_cost_usd, 0))}</span> on successful attempts, <span className={t.wasted_cost_usd > 0 ? "text-amber-300" : "text-zinc-300"}>{fmtUsd(t.wasted_cost_usd)}</span> on failed attempts.</p>
+      <p className="text-[11px] text-zinc-400">Cost split: <span className="text-emerald-300">{fmtUsd(Math.max(t.cost_usd - t.wasted_cost_usd, 0))}</span> on successful attempts, <span className={t.wasted_cost_usd > 0 ? "text-amber-300" : "text-zinc-300"}>{fmtUsd(t.wasted_cost_usd)}</span> on failed attempts.</p>
 
       <section>
         <h3 className="text-[13px] font-semibold text-white mb-2">Waterfall</h3>
@@ -107,7 +108,7 @@ export function TraceDetailView({ traceId, filters }: { traceId: string; filters
             const color = !s.success ? "#ef4444" : s.fallback_used || s.index > 1 ? "#f59e0b" : "#10b981";
             return (
               <React.Fragment key={s.id}>
-              {wait > 50 && <div className="flex items-center gap-2 text-[10.5px] text-zinc-600 pl-2"><span className="border-l border-dotted border-zinc-600 h-3" />wait {fmtMs(wait)}</div>}
+              {wait > 50 && <div className="flex items-center gap-2 text-[11px] text-zinc-600 pl-2"><span className="border-l border-dotted border-zinc-600 h-3" />wait {fmtMs(wait)}</div>}
               <button onClick={() => setOpen(open === s.index ? null : s.index)} className="w-full text-left group">
                 <div className="flex items-center justify-between text-[11px] text-zinc-400 mb-0.5">
                   <span className="truncate">#{s.index} {s.provider} / {s.model}</span>
@@ -120,7 +121,7 @@ export function TraceDetailView({ traceId, filters }: { traceId: string; filters
               </React.Fragment>
             );
           })}
-          <div className="flex justify-between text-[10.5px] text-zinc-600 tabular-nums"><span>0</span><span>{fmtMs(t.wall_ms / 2)}</span><span>{fmtMs(t.wall_ms)}</span></div>
+          <div className="flex justify-between text-[11px] text-zinc-600 tabular-nums"><span>0</span><span>{fmtMs(t.wall_ms / 2)}</span><span>{fmtMs(t.wall_ms)}</span></div>
         </div>
         <p className="text-[11px] text-zinc-600 mt-1">Span start is derived from completion time minus latency; gaps are queue or retry wait.</p>
       </section>
@@ -137,7 +138,7 @@ export function TraceDetailView({ traceId, filters }: { traceId: string; filters
                 <span className="tabular-nums text-zinc-400 w-16 text-right">{fmtMs(s.latency_ms)}</span>
               </button>
               {open === s.index && (
-                <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 px-3 pb-3 text-[11.5px]">
+                <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 px-3 pb-3 text-[11px]">
                   {([
                     ["Requested model", s.requested_model ?? s.model], ["Served model", s.model],
                     ["Tokens in / out", `${fmtInt(s.input_tokens)} / ${fmtInt(s.output_tokens)}`], ["Cached / reasoning", `${fmtInt(s.cached_tokens)} / ${fmtInt(s.reasoning_tokens)}`],
@@ -157,7 +158,7 @@ export function TraceDetailView({ traceId, filters }: { traceId: string; filters
       <div className="flex flex-wrap gap-2 pt-1">
         <button className={cn(selectCls, "inline-flex items-center gap-1")} onClick={() => { navigator.clipboard?.writeText(JSON.stringify(t, null, 2)); toast.success("Trace JSON copied"); }}><Copy className="h-3 w-3" /> Copy JSON</button>
         <Link className={cn(selectCls, "inline-flex items-center")} href={`/admin/ai/logs?search=${encodeURIComponent(t.trace_id)}&days=${filters?.range === "custom" ? 90 : filters?.range ?? 90}`}>Open in request logs</Link>
-        {t.langfuse_url && <a href={t.langfuse_url} target="_blank" rel="noopener noreferrer" className={cn(selectCls, "inline-flex items-center")}>Open in Langfuse ↗</a>}
+        {t.langfuse_url && <a href={t.langfuse_url} target="_blank" rel="noopener noreferrer" className={cn(selectCls, "inline-flex items-center gap-1.5")}><LangfuseLogo className="h-4 w-4" />Open in Langfuse</a>}
         <CopyId id={t.trace_id} truncate={false} label="Trace ID" />
       </div>
       <p className="text-[11px] text-zinc-600">Prompts and completions are not stored, so they cannot be shown here.</p>
@@ -171,7 +172,10 @@ export function Traces({ initialTraceId }: { initialTraceId?: string }) {
   const [quick, setQuick] = useState<(typeof QUICK)[number]["id"]>("all");
   const [sort, setSort] = useState<"time" | "duration" | "cost" | "spans">("time");
   const [order, setOrder] = useState<"asc" | "desc">("desc");
-  const [applied, setApplied] = useState("");
+  // Seeded from ?search= so links from user pages and global search open a filtered list.
+  const [applied, setApplied] = useState(() =>
+    typeof window === "undefined" ? "" : new URLSearchParams(window.location.search).get("search") ?? "",
+  );
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<string | null>(initialTraceId ?? null);
 
@@ -215,7 +219,7 @@ export function Traces({ initialTraceId }: { initialTraceId?: string }) {
 
   return (
     <div className="space-y-3">
-      <PageHeader title="Traces" description="One row per logical request. Each retry or fallback is a span." toolbar={list.data?.langfuse_project_url ? <a href={`${list.data.langfuse_project_url}/traces`} target="_blank" rel="noopener noreferrer" className="app-btn">Open Langfuse ↗</a> : undefined} />
+      <PageHeader title="Traces" description="One row per logical request. Each retry or fallback is a span." toolbar={list.data?.langfuse_project_url ? <a href={`${list.data.langfuse_project_url}/traces`} target="_blank" rel="noopener noreferrer" className="app-btn inline-flex items-center gap-1.5"><LangfuseLogo className="h-4 w-4" />Open Langfuse</a> : undefined} />
       <FilterBar filters={filters} onChange={setFilters} />
       <div className="grid gap-3 lg:grid-cols-3">
         <ChartPanel title="Traces by outcome" subtitle="Bucketed by first attempt"
@@ -234,7 +238,7 @@ export function Traces({ initialTraceId }: { initialTraceId?: string }) {
           {(h) => <TimeLines data={pts as never} hidden={h} xFmt={xFmt} labelFmt={labelFor(g)} yFmt={fmtMs} yWidth={48} valueFmt={(v) => fmtMs(v)}
             series={[{ key: "duration_p50_ms", name: "p50", color: KIT.info }, { key: "duration_p95_ms", name: "p95", color: KIT.warn }]} />}
         </ChartPanel>
-        <ChartPanel title="Spans per trace" subtitle="2+ means a retry or fallback happened"
+        <ChartPanel plain title="Spans per trace" subtitle="2+ means a retry or fallback happened"
           value={`${spanShare}%`} valueLabel="Single span"
           stats={[{ label: "with retries", value: fmtInt((dist["2"] ?? 0) + (dist["3+"] ?? 0)) }]}
           loading={series.isLoading} empty={empty || totalTraces === 0}>
@@ -254,7 +258,7 @@ export function Traces({ initialTraceId }: { initialTraceId?: string }) {
       {series.data?.truncated && <p className="text-[11px] text-amber-300">Charts use the most recent 20,000 traces in this window.</p>}
 
       {hasInsights && ins && (
-        <div className="rounded-[14px] border border-[var(--app-border)] bg-[var(--app-card)] p-3 grid gap-3 md:grid-cols-2 lg:grid-cols-4 text-[12px]">
+        <div className="rounded-[14px] border border-[var(--app-border)] bg-[var(--app-card)] p-3 grid gap-3 md:grid-cols-2 lg:grid-cols-4 text-[11px]">
           {([
             ["Slowest endpoints (p95)", ins.slowest_endpoints.map((x) => [x.endpoint, fmtMs(x.duration_p95_ms)])],
             ["Highest retry rate", ins.highest_retry_endpoints.map((x) => [x.endpoint, `${x.retry_rate}%`])],
@@ -271,12 +275,12 @@ export function Traces({ initialTraceId }: { initialTraceId?: string }) {
       <div className="rounded-[14px] border border-[var(--app-border)] bg-[var(--app-card)] overflow-hidden">
         <div className="p-3 flex flex-wrap items-center gap-1.5">
           {QUICK.map((c) => (
-            <button key={c.id} onClick={() => setQuick(c.id)} className={cn("h-7 px-2.5 rounded-lg text-[12px] border", quick === c.id ? "bg-zinc-700 border-zinc-600 text-white" : "border-[var(--app-border)] text-zinc-400 hover:text-zinc-200")}>{c.label}</button>
+            <button key={c.id} onClick={() => setQuick(c.id)} className={cn("h-7 px-2.5 rounded-lg text-[11px] border", quick === c.id ? "bg-zinc-700 border-zinc-600 text-white" : "border-[var(--app-border)] text-zinc-400 hover:text-zinc-200")}>{c.label}</button>
           ))}
-          <SearchInput value={applied} onSearch={setApplied} placeholder="Trace ID or user email" className="ml-auto w-[240px]" />
+          <SearchInput value={applied} onSearch={setApplied} placeholder="Trace ID, Langfuse trace ID, user ID or email" className="ml-auto w-[240px]" />
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-[12px]">
+          <table className="w-full text-[11px]">
             <thead className="border-y border-[var(--app-border)]"><tr>
               {th("Time (UTC)", "time")}{th("Trace")}{th("User")}{th("Endpoint")}{th("Model")}{th("Spans", "spans", true)}{th("Duration", "duration", true)}{th("Tokens in/out", undefined, true)}{th("Cost", "cost", true)}{th("Outcome")}{th("Route")}{th("")}
             </tr></thead>
@@ -287,7 +291,7 @@ export function Traces({ initialTraceId }: { initialTraceId?: string }) {
               {items.map((r) => (
                 <tr key={r.trace_id} onClick={() => open(r.trace_id)} className="hover:bg-white/[0.02] cursor-pointer">
                   <td className="px-2.5 py-1.5 text-zinc-300 whitespace-nowrap tabular-nums">{when(r.started_at)}</td>
-                  <td className="px-2.5 py-1.5 font-mono text-[11px] text-zinc-400 whitespace-nowrap" title={r.trace_id}>{r.trace_id.slice(0, 8)}… <button aria-label="Copy trace ID" className="align-middle text-zinc-600 hover:text-zinc-200" onClick={(e) => { e.stopPropagation(); navigator.clipboard?.writeText(r.trace_id); toast.success("Trace ID copied"); }}><Copy className="inline h-3 w-3" /></button></td>
+                  <td className="px-2.5 py-1.5 tabular-nums text-[11px] text-zinc-400 whitespace-nowrap" title={r.trace_id}>{r.trace_id.slice(0, 8)}… <button aria-label="Copy trace ID" className="align-middle text-zinc-600 hover:text-zinc-200" onClick={(e) => { e.stopPropagation(); navigator.clipboard?.writeText(r.trace_id); toast.success("Trace ID copied"); }}><Copy className="inline h-3 w-3" /></button></td>
                   <td className="px-2.5 py-1.5 text-zinc-300 max-w-[160px] truncate" title={r.user_email ?? ""}>{r.user_email ?? "system"}</td>
                   <td className="px-2.5 py-1.5 text-zinc-300 max-w-[200px] truncate" title={r.endpoint ?? ""}>{r.endpoint ?? r.task_type ?? "—"}</td>
                   <td className="px-2.5 py-1.5 text-zinc-300 max-w-[160px] truncate" title={r.model ?? ""}>{r.model ?? "—"}</td>
@@ -297,13 +301,13 @@ export function Traces({ initialTraceId }: { initialTraceId?: string }) {
                   <td className="px-2.5 py-1.5 text-right tabular-nums text-zinc-300">{r.unpriced_spans && r.cost_usd === 0 ? "unpriced" : fmtUsd(r.cost_usd)}</td>
                   <td className="px-2.5 py-1.5"><OutcomeBadge outcome={r.outcome} /></td>
                   <td className="px-2.5 py-1.5"><span className="inline-flex h-5 px-2 items-center rounded-md border border-[var(--app-border)] text-[11px] text-zinc-400">{r.fallback_served ? "fallback" : "primary"}</span></td>
-                  <td className="px-2.5 py-1.5 text-right">{r.langfuse_url && <a href={r.langfuse_url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} title="Open this trace in Langfuse" className="text-[11px] text-zinc-500 hover:text-white">Langfuse ↗</a>}</td>
+                  <td className="px-2.5 py-1.5 text-right">{r.langfuse_url && <a href={r.langfuse_url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} title="Open this trace in Langfuse" aria-label="Open this trace in Langfuse" className="inline-flex h-7 w-7 items-center justify-center rounded-md text-zinc-500 hover:text-white hover:bg-white/[0.06] transition-colors"><LangfuseLogo className="h-4 w-4" /></a>}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <div className="flex items-center justify-between px-3 py-2 text-[11.5px] text-zinc-500 border-t border-[var(--app-border)]">
+        <div className="flex items-center justify-between px-3 py-2 text-[11px] text-zinc-500 border-t border-[var(--app-border)]">
           <span>{list.data ? `${fmtInt(list.data.total)} traces` : ""}</span>
           <span className="inline-flex items-center gap-2">
             <button disabled={page <= 1} onClick={() => setPage(page - 1)} className="hover:text-white disabled:opacity-40">Previous</button>
@@ -312,7 +316,7 @@ export function Traces({ initialTraceId }: { initialTraceId?: string }) {
           </span>
         </div>
       </div>
-      <Link href={logsHref(filters)} className="text-[12px] text-zinc-500 hover:text-white">View as attempt-level request logs →</Link>
+      <Link href={logsHref(filters)} className="text-[11px] text-zinc-500 hover:text-white">View as attempt-level request logs →</Link>
 
       <Drawer open={!!selected} onClose={() => open(null)} title="Trace" description={selected ?? undefined} width="max-w-2xl">
         {selected && <TraceDetailView traceId={selected} filters={filters} />}

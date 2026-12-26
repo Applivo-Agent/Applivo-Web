@@ -1,5 +1,6 @@
 "use client";
 
+import { JOB_TITLES } from "@/lib/job-titles";
 import React, { useState, useEffect } from "react";
 import {
   Loader2,
@@ -103,12 +104,13 @@ export function CareerPreferencesSection({
           </div>
         </header>
 
-        <PrefRow label="Target job titles" hint="Roles Applivo should look for. Press Enter to add.">
+        <PrefRow label="Target job titles" hint="Roles Applivo should look for. Pick from the list, or type your own and press Enter.">
           <TagInput
             value={form.desired_roles}
             onChange={(roles) => setForm({ ...form, desired_roles: roles })}
-            placeholder="e.g. Backend Engineer"
+            placeholder="e.g. Backend Development"
             label="Target job titles"
+            suggestions={JOB_TITLES}
           />
         </PrefRow>
 

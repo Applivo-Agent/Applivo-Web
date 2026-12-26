@@ -9,7 +9,7 @@ const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://applivo.in").repl
 export const metadata: Metadata = {
   title: "Integrations and job sources",
   description:
-    "Internshala supports full Chrome Companion automation; Pro and Premium unlock additional assisted boards, Google Workspace sync, calendars, notes, Slack, Telegram, and webhooks.",
+    "Internshala supports full Chrome extension automation; Pro and Premium unlock additional assisted boards, Google Workspace sync, calendars, notes, Slack, Telegram, and webhooks.",
   alternates: { canonical: "/integrations" },
 };
 

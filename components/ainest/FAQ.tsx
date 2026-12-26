@@ -13,7 +13,7 @@ const FAQ_ITEMS: FAQItem[] = [
   {
     question: "How fast does Applivo prepare applications?",
     answer:
-      "In our benchmark on a 9-question application form, Applivo drafted all screening answers in 3.6 seconds (median of 10 runs). Typing the same words by hand takes about 2 minutes 10 seconds at an average speed, which is where our 25x comes from. Total form submission time still includes page loading and any review step you choose to keep.",
+      "In our benchmark on a 9-question application form, Applivo drafted all screening answers in 3.6 seconds (median of 10 runs). Total form submission time still includes page loading and any review step you choose to keep.",
   },
   {
     question: "Can Internshala close my account for using this?",
@@ -33,17 +33,17 @@ const FAQ_ITEMS: FAQItem[] = [
   {
     question: "Who is Applivo for, and what do I need to start?",
     answer:
-      "College students, fresh graduates, and early-career professionals with 1–3 years of experience. You need an Applivo account, a PDF or DOCX resume, and—for Chrome form filling on Internshala—Google Chrome, the Applivo Companion extension, and an active paid subscription.",
+      "College students, fresh graduates, and early-career professionals with 1–3 years of experience. You need an Applivo account, a PDF or DOCX resume, and—for Chrome form filling on Internshala—Google Chrome, the Applivo extension, and a plan or the 7-day free trial.",
   },
   {
     question: "Which job platforms does it support?",
     answer:
-      "Full Chrome Companion automation (discovery, matching, form filling, Review mode, and Authorised auto-submit) runs on Internshala. On Pro and Premium plans, additional boards including LinkedIn, Indeed, Naukri, and Wellfound support assisted preparation and tracking.",
+      "Full Chrome extension automation (discovery, matching, form filling, Review mode, and Authorised auto-submit) runs on Internshala. On Pro and Premium plans, additional boards including LinkedIn, Indeed, Naukri, and Wellfound support assisted preparation and tracking.",
   },
   {
     question: "Does it submit automatically or wait for review?",
     answer:
-      "Both modes are supported. In Review mode, Chrome Companion fills the form and holds it for your approval. In Authorised auto-submit mode, you explicitly authorise the run and eligible forms submit automatically—halting whenever a CAPTCHA, login prompt, unsupported field, or missing required detail appears.",
+      "Both modes are supported. In Review mode, the Applivo extension fills the form and holds it for your approval. In Authorised auto-submit mode, you explicitly authorise the run and eligible forms submit automatically—halting whenever a CAPTCHA, login prompt, unsupported field, or missing required detail appears.",
   },
   {
     question: "What happens to my resume and personal details?",
@@ -51,9 +51,9 @@ const FAQ_ITEMS: FAQItem[] = [
       "Your resume is parsed into a structured profile to calculate compatibility scores and draft answers. AI inference runs with OpenRouter data-collection disabled. Read our Privacy Policy and Extension Permissions guide for full details.",
   },
   {
-    question: "How do the 7-day free trial and Chrome Companion access work?",
+    question: "How does the 7-day free trial work?",
     answer:
-      "Starter starts with a 7-day web trial so you can set up your profile, parse resumes, match jobs, and explore Lumi before billing (₹199/month) begins on day 7. Live Chrome Companion automation runs activate on an active paid plan (or immediately when upgrading), and you can cancel autopay anytime from Subscription before day 7.",
+      "You get Starter free for 7 days: job matching, Lumi, and automatic applying on Internshala through the Chrome extension, up to 50 applications a day. We take ₹5 to check your card or UPI. On day 7 the first ₹199 is charged, unless you cancel on the Subscription page before then. If it is not paid, the extension stops. There is one free trial per person.",
   },
   {
     question: "What if something goes wrong or I need help?",

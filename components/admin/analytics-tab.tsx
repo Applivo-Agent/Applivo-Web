@@ -33,7 +33,7 @@ const title = (s: string) => s.replace(/_/g, " ").toLowerCase().replace(/^\w/, (
 
 const Panel = ({ title: t, subtitle, children, right }: { title: string; subtitle?: string; children: React.ReactNode; right?: React.ReactNode }) => (
   <section className="rounded-xl border border-[var(--app-border)] bg-[var(--app-card)] p-3.5 min-w-0">
-    <header className="flex items-start justify-between gap-2 mb-3"><div><h3 className="text-[13px] font-medium text-white">{t}</h3>{subtitle && <p className="text-[11.5px] text-[var(--app-text-dim)]">{subtitle}</p>}</div>{right}</header>
+    <header className="flex items-start justify-between gap-2 mb-3"><div><h3 className="text-[13px] font-semibold text-white">{t}</h3>{subtitle && <p className="text-[11px] text-[var(--app-text-dim)]">{subtitle}</p>}</div>{right}</header>
     {children}
   </section>
 );
@@ -108,11 +108,11 @@ export function AnalyticsTab() {
         description={d ? `${dayTick(d.window.since.slice(0, 10))} – ${dayTick(d.window.until.slice(0, 10))} (UTC), compared with the ${d.window.days} days before` : undefined}
         toolbar={<>
           <button type="button" aria-pressed={compare} onClick={() => setCompare(!compare)} title="Overlay the previous period of the same length"
-            className={`h-8 px-3 rounded-md border text-[12px] transition-colors ${compare ? "bg-white/[0.08] border-white/25 text-white" : "border-[var(--app-border)] text-zinc-400 hover:text-zinc-200"}`}>Compare previous period</button>
+            className={`h-8 px-3 rounded-md border text-[11px] transition-colors ${compare ? "bg-white/[0.08] border-white/25 text-white" : "border-[var(--app-border)] text-zinc-400 hover:text-zinc-200"}`}>Compare previous period</button>
           <SegmentedControl options={Object.keys(RANGES).map((k) => ({ label: k, value: k }))} value={range} onChange={setRange} />
         </>} />
-      {g.isError && <p className="text-[13px] text-rose-300">{getErrorMessage(g.error, "Could not load analytics")}</p>}
-      {!d && g.isLoading && <p className="text-[13px] text-[var(--app-text-dim)]">Loading analytics…</p>}
+      {g.isError && <p className="text-[12px] text-rose-300">{getErrorMessage(g.error, "Could not load analytics")}</p>}
+      {!d && g.isLoading && <p className="text-[12px] text-[var(--app-text-dim)]">Loading analytics…</p>}
       {d && (
         <>
           <KpiStrip items={kpis} columns={6} />
@@ -171,13 +171,13 @@ export function AnalyticsTab() {
               )}
               <p className="mt-3 text-[11px] text-[var(--app-text-dim)]">{funnel?.note}</p>
             </Panel>
-            <Panel title="Payment outcomes" subtitle="Orders created in this period" right={<Link href="/admin/payments/overview" className="text-[11.5px] text-[var(--app-text-dim)] hover:text-white">Details</Link>}>
-              {stateRows.length ? <BarList rows={stateRows} /> : <p className="text-[12.5px] text-[var(--app-text-dim)]">No orders in this period.</p>}
+            <Panel title="Payment outcomes" subtitle="Orders created in this period" right={<Link href="/admin/payments/overview" className="text-[11px] text-[var(--app-text-dim)] hover:text-white">Details</Link>}>
+              {stateRows.length ? <BarList rows={stateRows} /> : <p className="text-[12px] text-[var(--app-text-dim)]">No orders in this period.</p>}
             </Panel>
             <Panel title="Subscribers by plan" subtitle="Active subscriptions today and revenue this period">
               {d.active_subscriptions_by_plan.length || d.revenue_by_plan.length ? (
-                <table className="w-full text-[12.5px]">
-                  <thead><tr className="text-[11.5px] text-[var(--app-text-dim)]"><th className="text-left font-medium pb-1.5">Plan</th><th className="text-right font-medium pb-1.5">Active</th><th className="text-right font-medium pb-1.5" title="Active subscriptions at list price, whether or not a payment backs them">List value / mo</th><th className="text-right font-medium pb-1.5">Revenue</th></tr></thead>
+                <table className="w-full text-[12px]">
+                  <thead><tr className="text-[11px] text-[var(--app-text-dim)]"><th className="text-left font-medium pb-1.5">Plan</th><th className="text-right font-medium pb-1.5">Active</th><th className="text-right font-medium pb-1.5" title="Active subscriptions at list price, whether or not a payment backs them">List value / mo</th><th className="text-right font-medium pb-1.5">Revenue</th></tr></thead>
                   <tbody className="divide-y divide-[var(--app-border)]">
                     {["starter", "pro", "premium"].map((p) => {
                       const a = d.active_subscriptions_by_plan.find((x) => x.plan === p);
@@ -186,7 +186,7 @@ export function AnalyticsTab() {
                     })}
                   </tbody>
                 </table>
-              ) : <p className="text-[12.5px] text-[var(--app-text-dim)]">No subscriptions yet.</p>}
+              ) : <p className="text-[12px] text-[var(--app-text-dim)]">No subscriptions yet.</p>}
             </Panel>
           </div>
 
@@ -200,7 +200,7 @@ export function AnalyticsTab() {
           )}
 
           <div>
-            <h2 className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-zinc-300 mb-2">Subscription health</h2>
+            <h2 className="text-[13px] font-semibold text-white mb-2">Subscription health</h2>
             <KpiStrip items={saas} columns={6} />
           </div>
         </>

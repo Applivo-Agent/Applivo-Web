@@ -90,12 +90,12 @@ export function AuditLogs() {
     detail: (
       <div className="space-y-1">
         <div className="flex items-center gap-2 text-zinc-300">
-          <span className="font-mono text-[11px] text-zinc-400">{e.user_email || "system"}</span>
+          <span className="tabular-nums text-[11px] text-zinc-400">{e.user_email || "system"}</span>
           <span>•</span>
           <span className="text-zinc-400">{e.resource_type} {e.resource_id ? `#${e.resource_id.slice(0, 8)}` : ""}</span>
         </div>
         {Boolean(e.details?.reason) && (
-          <div className="text-[11.5px] text-zinc-400 italic">
+          <div className="text-[11px] text-zinc-400 italic">
             &ldquo;{String(e.details?.reason)}&rdquo;
           </div>
         )}
@@ -106,10 +106,10 @@ export function AuditLogs() {
   return (
     <div className="space-y-4 animate-in fade-in duration-150">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-2 border-b border-white/[0.06]">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
-          <h1 className="text-[length:var(--fs-title)] font-normal leading-7 text-white tracking-[-0.01em]">Audit Trail Logs</h1>
-          <p className="text-[12px] text-zinc-400 font-normal mt-0.5">
+          <h1 className="text-[16px] font-semibold leading-6 tracking-tight text-white">Audit Trail Logs</h1>
+          <p className="mt-0.5 text-[12px] text-zinc-400">
             Immutable log of all administrative actions, system mutations, reasons, and security events.
           </p>
         </div>
@@ -119,7 +119,7 @@ export function AuditLogs() {
             <button
               onClick={() => setViewMode("table")}
               className={cn(
-                "flex items-center gap-1.5 h-7 px-2.5 rounded text-[12px] font-medium transition-colors",
+                "flex items-center gap-1.5 h-7 px-2.5 rounded text-[11px] font-medium transition-colors",
                 viewMode === "table" ? "bg-white/[0.1] text-white" : "text-zinc-400 hover:text-white"
               )}
             >
@@ -129,7 +129,7 @@ export function AuditLogs() {
             <button
               onClick={() => setViewMode("timeline")}
               className={cn(
-                "flex items-center gap-1.5 h-7 px-2.5 rounded text-[12px] font-medium transition-colors",
+                "flex items-center gap-1.5 h-7 px-2.5 rounded text-[11px] font-medium transition-colors",
                 viewMode === "timeline" ? "bg-white/[0.1] text-white" : "text-zinc-400 hover:text-white"
               )}
             >
@@ -148,7 +148,7 @@ export function AuditLogs() {
 
           <button
             onClick={exportCsv}
-            className="flex items-center gap-1.5 h-8 px-2.5 rounded-md bg-[var(--app-card)] hover:bg-white/[0.08] border border-[var(--app-border-strong)] text-white text-[12px] font-medium transition-colors"
+            className="flex items-center gap-1.5 h-8 px-2.5 rounded-md bg-[var(--app-card)] hover:bg-white/[0.08] border border-[var(--app-border-strong)] text-white text-[11px] font-medium transition-colors"
           >
             <Download className="h-3.5 w-3.5" />
             <span>CSV</span>
@@ -168,7 +168,7 @@ export function AuditLogs() {
             setDays(Number(e.target.value));
             setPage(1);
           }}
-          className="h-8 px-2 rounded-md bg-[var(--app-card)] border border-[var(--app-border-strong)] text-[12px] text-zinc-300 outline-none"
+          className="h-8 px-2 rounded-md bg-[var(--app-card)] border border-[var(--app-border-strong)] text-[11px] text-zinc-300 outline-none"
         >
           {[1, 7, 30, 90, 365].map((n) => (
             <option key={n} value={n}>
@@ -183,7 +183,7 @@ export function AuditLogs() {
             setResult(e.target.value);
             setPage(1);
           }}
-          className="h-8 px-2 rounded-md bg-[var(--app-card)] border border-[var(--app-border-strong)] text-[12px] text-zinc-300 outline-none"
+          className="h-8 px-2 rounded-md bg-[var(--app-card)] border border-[var(--app-border-strong)] text-[11px] text-zinc-300 outline-none"
         >
           <option value="">All Results</option>
           <option value="ok">Succeeded Only</option>
@@ -197,17 +197,17 @@ export function AuditLogs() {
           {q.isLoading ? (
             <div className="py-16 text-center text-zinc-500">
               <Loader2 className="h-5 w-5 animate-spin mx-auto mb-2 text-zinc-500" />
-              <p className="text-[12px]">Loading audit events...</p>
+              <p className="text-[11px]">Loading audit events...</p>
             </div>
           ) : q.isError ? (
-            <div className="p-3 text-rose-400 text-[13px]">
+            <div className="p-3 text-rose-400 text-[12px]">
               {getErrorMessage(q.error, "Failed to load audit trail")}
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-[13px] border-collapse">
+              <table className="w-full text-left text-[12px] border-collapse">
                 <thead>
-                  <tr className="border-b border-white/[0.06] h-8 text-[11.5px] font-medium text-zinc-400 normal-case">
+                  <tr className="border-b border-white/[0.06] h-8 text-[11px] font-medium text-zinc-400">
                     <th className="py-1 px-3.5 first:pl-0 font-medium">Timestamp</th>
                     <th className="py-1 px-3.5 font-medium">Operator</th>
                     <th className="py-1 px-3.5 font-medium">Action</th>
@@ -219,7 +219,7 @@ export function AuditLogs() {
                 <tbody className="divide-y divide-white/[0.04]">
                   {q.data!.items.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="py-8 text-center text-[13px] text-zinc-500">
+                      <td colSpan={6} className="py-8 text-center text-[12px] text-zinc-500">
                         No audit events match current criteria
                       </td>
                     </tr>
@@ -230,16 +230,16 @@ export function AuditLogs() {
                         onClick={() => setSelectedEntry(e)}
                         className="h-9 hover:bg-white/[0.02] cursor-pointer transition-colors"
                       >
-                        <td className="py-2 px-3.5 first:pl-0 tabular-nums text-[12px] text-zinc-400 whitespace-nowrap">
+                        <td className="py-2 px-3.5 first:pl-0 tabular-nums text-[11px] text-zinc-400 whitespace-nowrap">
                           {e.timestamp ? new Date(e.timestamp).toLocaleString() : "—"}
                         </td>
-                        <td className="py-2 px-3.5 text-[13px] text-zinc-300">
+                        <td className="py-2 px-3.5 text-[12px] text-zinc-300">
                           {e.user_email || "system"}
                         </td>
-                        <td className="py-2 px-3.5 font-medium text-white capitalize text-[13px]">
+                        <td className="py-2 px-3.5 font-medium text-white capitalize text-[12px]">
                           {e.action.replace(/[_-]/g, " ")}
                         </td>
-                        <td className="py-2 px-3.5 font-mono text-zinc-400 text-[12px]">
+                        <td className="py-2 px-3.5 tabular-nums text-zinc-400 text-[11px]">
                           {e.resource_type}
                           {e.resource_id && (
                             <span className="text-zinc-500 ml-1">#{e.resource_id.slice(0, 8)}</span>
@@ -251,7 +251,7 @@ export function AuditLogs() {
                             label={e.success ? "Success" : e.error_code || "Failed"}
                           />
                         </td>
-                        <td className="py-2 px-3.5 last:pr-0 text-right font-mono text-[11.5px] text-zinc-500">
+                        <td className="py-2 px-3.5 last:pr-0 text-right tabular-nums text-[11px] text-zinc-500">
                           {e.ip_address || "—"}
                         </td>
                       </tr>
@@ -263,23 +263,23 @@ export function AuditLogs() {
           )}
 
           {q.data && (
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2.5 mt-2.5 border-t border-white/[0.04] text-[11.5px] text-zinc-400">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2.5 mt-2.5 border-t border-white/[0.04] text-[11px] text-zinc-400">
               <span className="tabular-nums">{q.data.total.toLocaleString()} total audit entries</span>
               <div className="flex items-center gap-1.5">
                 <button
                   disabled={page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="h-8 px-2.5 rounded-md bg-[var(--app-card)] hover:bg-white/[0.06] border border-[var(--app-border-strong)] text-zinc-300 text-[12px] font-medium disabled:opacity-40 transition-colors"
+                  className="h-8 px-2.5 rounded-md bg-[var(--app-card)] hover:bg-white/[0.06] border border-[var(--app-border-strong)] text-zinc-300 text-[11px] font-medium disabled:opacity-40 transition-colors"
                 >
                   Previous
                 </button>
-                <span className="tabular-nums text-zinc-300 text-[12px] px-1">
+                <span className="tabular-nums text-zinc-300 text-[11px] px-1">
                   {page} / {pages}
                 </span>
                 <button
                   disabled={page >= pages}
                   onClick={() => setPage((p) => Math.min(pages, p + 1))}
-                  className="h-8 px-2.5 rounded-md bg-[var(--app-card)] hover:bg-white/[0.06] border border-[var(--app-border-strong)] text-zinc-300 text-[12px] font-medium disabled:opacity-40 transition-colors"
+                  className="h-8 px-2.5 rounded-md bg-[var(--app-card)] hover:bg-white/[0.06] border border-[var(--app-border-strong)] text-zinc-300 text-[11px] font-medium disabled:opacity-40 transition-colors"
                 >
                   Next
                 </button>
@@ -314,7 +314,7 @@ export function AuditLogs() {
               <DrawerStatTile label="Operator" value={selectedEntry.user_email || "System"} />
             </div>
 
-            <div className="p-3 rounded-lg bg-white/[0.02] border border-white/[0.06] space-y-2 text-[11.5px]">
+            <div className="p-3 rounded-lg bg-white/[0.02] border border-white/[0.06] space-y-2 text-[11px]">
               <div className="text-[11px] font-medium text-zinc-400 mb-1.5">
                 Event Metadata
               </div>
@@ -328,7 +328,7 @@ export function AuditLogs() {
               </div>
               <div className="flex justify-between items-center py-1 border-b border-white/[0.04]">
                 <span className="text-zinc-400">Target</span>
-                <span className="font-mono text-zinc-200">{selectedEntry.resource_type} {selectedEntry.resource_id ? `#${selectedEntry.resource_id}` : ""}</span>
+                <span className="tabular-nums text-zinc-200">{selectedEntry.resource_type} {selectedEntry.resource_id ? `#${selectedEntry.resource_id}` : ""}</span>
               </div>
               {selectedEntry.request_id && (
                 <div className="flex justify-between items-center py-1 border-b border-white/[0.04]">
@@ -339,7 +339,7 @@ export function AuditLogs() {
               {selectedEntry.ip_address && (
                 <div className="flex justify-between items-center py-1">
                   <span className="text-zinc-400">Client IP</span>
-                  <span className="font-mono text-zinc-300">{selectedEntry.ip_address}</span>
+                  <span className="tabular-nums text-zinc-300">{selectedEntry.ip_address}</span>
                 </div>
               )}
             </div>

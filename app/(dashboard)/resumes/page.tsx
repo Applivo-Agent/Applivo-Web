@@ -1,5 +1,7 @@
 "use client";
 
+import { useConfirm } from "@/components/ui/use-confirm";
+import { RESUME_RULE } from "@/lib/resume-files";
 import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { resumesApi } from "@/lib/api";
@@ -22,6 +24,7 @@ import { HeroBanner } from "@/components/resumes/hero-banner";
 import { TemplateCard, TemplateItem } from "@/components/resumes/template-card";
 import { UploadedResumeCard, UserResumeItem } from "@/components/resumes/uploaded-resume-card";
 import { ResumeUploadModal } from "@/components/resumes/resume-upload-modal";
+import { ResumeImportDialog } from "@/components/resumes/resume-import-dialog";
 import { TemplatePreviewModal } from "@/components/resumes/template-preview-modal";
 import { ResumeCustomizeModal } from "@/components/resumes/resume-customize-modal";
 
@@ -100,18 +103,6 @@ const TEMPLATE_CATALOG: TemplateItem[] = [
     description: "High-contrast editorial typography with academic publication, teaching, and research sections.",
   },
   {
-    id: "resume_mteck",
-    name: "resume_mteck",
-    displayName: "Structured Career Resume",
-    creator: "Alex Williams",
-    publishedText: "Updated this week",
-    style: "professional",
-    industry: "software",
-    isAiGenerated: true,
-    isAtsFriendly: true,
-    description: "Comprehensive engineering resume template with distinct skill matrices and project timelines.",
-  },
-  {
     id: "resume_academic",
     name: "resume_academic",
     displayName: "Structured Skills Resume",
@@ -148,8 +139,9 @@ export default function ResumesPage() {
       fd.append("name", file.name.replace(/\.pdf$/i, ""));
       return resumesApi.upload(fd);
     },
-    onSuccess: () => {
-      toast.success("Resume uploaded successfully!");
+    onSuccess: (_res, file) => {
+      toast.success("Resume uploaded. Check what we found for your profile.");
+      setImportFile(file);              // the same review step as "Import from Resume" on the Profile page
       qc.invalidateQueries({ queryKey: ["resumes"] });
     },
     onError: (err: any) =>
@@ -200,7 +192,9 @@ export default function ResumesPage() {
   const [savedTemplates, setSavedTemplates] = useState<string[]>(["default", "resume_puneet"]);
 
   // Modals & Popovers state
+  const [ask, confirmBox] = useConfirm();
   const [uploadModalOpen, setUploadModalOpen] = useState(false);
+  const [importFile, setImportFile] = useState<File | null>(null);
   const [previewTemplate, setPreviewTemplate] = useState<TemplateItem | null>(null);
   const [customizeResume, setCustomizeResume] = useState<any | null>(null);
   const [creationTypeOpen, setCreationTypeOpen] = useState(false);
@@ -480,10 +474,10 @@ export default function ResumesPage() {
       <section className="space-y-2 pt-1">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="text-[14px] font-bold text-[var(--app-text)] tracking-tight">
+            <h3 className="text-[14px] font-semibold text-[var(--app-text)] tracking-tight">
               Your Resume
             </h3>
-            <p className="text-[11.5px] text-[var(--app-text-dim)]">
+            <p className="text-[12px] text-[var(--app-text-dim)]">
               Your uploaded resume, ready to customize.
             </p>
           </div>
@@ -491,9 +485,9 @@ export default function ResumesPage() {
           <button
             type="button"
             onClick={() => setUploadModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--app-text)] text-[var(--app-bg)] text-[11.5px] font-semibold hover:opacity-90 transition-opacity cursor-pointer shadow-xs"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[var(--app-text)] px-3 text-[12.5px] font-semibold text-[var(--app-bg)] hover:opacity-90 transition-opacity cursor-pointer"
           >
-            <Upload className="w-3 h-3" />
+            <Upload className="w-3.5 h-3.5" />
             <span>Upload Resume</span>
           </button>
         </div>
@@ -508,9 +502,8 @@ export default function ResumesPage() {
                 isPrimary={Boolean(r.is_default)}
                 onSelectPrimary={() => setDefaultMut.mutate(r.id)}
                 onDelete={() => {
-                  if (confirm(`Are you sure you want to delete ${r.name}?`)) {
-                    deleteMut.mutate(r.id);
-                  }
+                  void ask({ title: `Delete ${r.name}?`, description: "The file is removed from Applivo. This cannot be undone.", confirmLabel: "Delete", destructive: true })
+                    .then((yes) => { if (yes) deleteMut.mutate(r.id); });
                 }}
                 onDownload={() => handleDownload(r.id, r.name)}
                 onPreview={() => setCustomizeResume(r)}
@@ -520,7 +513,7 @@ export default function ResumesPage() {
             // Empty state placeholder matching exact card proportions
             <div
               onClick={() => setUploadModalOpen(true)}
-              className="flex flex-col items-center justify-center p-4 rounded-xl border border-dashed border-neutral-300 dark:border-white/20 bg-[#f4f5f7] dark:bg-[#18181b] hover:border-[#0f172a] dark:hover:border-white transition-all cursor-pointer min-h-[190px] text-center space-y-1.5 group shadow-2xs"
+              className="flex flex-col items-center justify-center p-4 rounded-xl border border-dashed border-[var(--app-border-strong)] bg-[var(--app-card)] hover:border-[var(--app-text-dim)] transition-all cursor-pointer min-h-[190px] text-center space-y-1.5 group shadow-2xs"
             >
               <div className="w-8 h-8 rounded-full bg-[var(--app-inset)] flex items-center justify-center text-[var(--app-text-dim)] group-hover:text-[var(--app-text)] group-hover:scale-105 transition-all">
                 <Plus className="w-4 h-4" />
@@ -530,7 +523,7 @@ export default function ResumesPage() {
                   Upload your resume
                 </p>
                 <p className="text-[11px] text-[var(--app-text-dim)] max-w-xs">
-                  Upload a PDF document to customize with templates and AI autofill.
+                  {RESUME_RULE}
                 </p>
               </div>
             </div>
@@ -540,11 +533,11 @@ export default function ResumesPage() {
 
       {/* ── 4. Freshly Published Templates ── */}
       <section id="templates-catalog-section" className="space-y-2 pt-2 scroll-mt-6">
-        <div className="flex items-center gap-1 text-[14px] font-bold text-[var(--app-text)] tracking-tight">
+        <div className="flex items-center gap-1 text-[14px] font-semibold text-[var(--app-text)] tracking-tight">
           <span>Freshly Published</span>
           <ChevronRight className="w-3.5 h-3.5 text-[var(--app-text-dim)]" />
         </div>
-        <p className="text-[11.5px] text-[var(--app-text-dim)] -mt-1.5">
+        <p className="text-[12px] text-[var(--app-text-dim)] -mt-1.5">
           Our newest templates, hot off the press.
         </p>
 
@@ -564,11 +557,11 @@ export default function ResumesPage() {
 
       {/* ── 5. AI-Generated Templates ── */}
       <section className="space-y-2 pt-2">
-        <div className="flex items-center gap-1 text-[14px] font-bold text-[var(--app-text)] tracking-tight">
+        <div className="flex items-center gap-1 text-[14px] font-semibold text-[var(--app-text)] tracking-tight">
           <span>AI-Generated Templates</span>
           <ChevronRight className="w-3.5 h-3.5 text-[var(--app-text-dim)]" />
         </div>
-        <p className="text-[11.5px] text-[var(--app-text-dim)] -mt-1.5">
+        <p className="text-[12px] text-[var(--app-text-dim)] -mt-1.5">
           Templates created by AI based on job roles, experience level, and industry needs.
         </p>
 
@@ -589,11 +582,11 @@ export default function ResumesPage() {
       {/* ── 6. Most Popular Templates ── */}
       {mostPopularTemplates.length > 0 && (
         <section className="space-y-2 pt-2">
-          <div className="flex items-center gap-1 text-[14px] font-bold text-[var(--app-text)] tracking-tight">
+          <div className="flex items-center gap-1 text-[14px] font-semibold text-[var(--app-text)] tracking-tight">
             <span>Most Popular Templates</span>
             <ChevronRight className="w-3.5 h-3.5 text-[var(--app-text-dim)]" />
           </div>
-          <p className="text-[11.5px] text-[var(--app-text-dim)] -mt-1.5">
+          <p className="text-[12px] text-[var(--app-text-dim)] -mt-1.5">
             Frequently used templates with proven results across top tech, product, and engineering roles.
           </p>
 
@@ -612,12 +605,25 @@ export default function ResumesPage() {
         </section>
       )}
 
+      {confirmBox}
+
       {/* ── Upload Resume Modal ── */}
       <ResumeUploadModal
         isOpen={uploadModalOpen}
         onClose={() => setUploadModalOpen(false)}
         onUpload={(file) => uploadMut.mutateAsync(file)}
         isUploading={uploadMut.isPending}
+      />
+
+      {/* ── What the uploaded resume says, reviewed before it goes into the profile ── */}
+      <ResumeImportDialog
+        open={Boolean(importFile)}
+        initialFile={importFile}
+        onOpenChange={(open) => { if (!open) setImportFile(null); }}
+        onSuccess={() => {
+          qc.invalidateQueries({ queryKey: ["profile"] });
+          qc.invalidateQueries({ queryKey: ["profile-skills"] });
+        }}
       />
 
       {/* ── Detailed Template Preview Modal ── */}

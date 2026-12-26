@@ -27,11 +27,6 @@
       "count": 3
     }
   },
-  "app/(dashboard)/profile/_components/resume-import-dialog.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 9
-    }
-  },
   "app/(dashboard)/profile/_sections/account.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 3
@@ -86,11 +81,6 @@
       "count": 7
     }
   },
-  "app/(dashboard)/security/page.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    }
-  },
   "app/forgot-password/page.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 1
@@ -129,11 +119,6 @@
   "components/NavBar.tsx": {
     "react-hooks/set-state-in-effect": {
       "count": 1
-    }
-  },
-  "components/admin/ai/investigations.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 5
     }
   },
   "components/ainest/Pricing.tsx": {
@@ -176,11 +161,6 @@
       "count": 1
     }
   },
-  "components/jobs/job-card.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    }
-  },
   "components/jobs/job-details-drawer.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 1
@@ -201,22 +181,19 @@
       "count": 4
     }
   },
-  "components/resumes/my-resumes-manager.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    }
-  },
   "components/resumes/resume-customize-modal.tsx": {
     "react-hooks/set-state-in-effect": {
       "count": 1
     }
   },
-  "components/resumes/resume-upload-modal.tsx": {
+  "components/resumes/resume-import-dialog.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    },
+      "count": 8
+    }
+  },
+  "components/resumes/resume-upload-modal.tsx": {
     "react-hooks/set-state-in-effect": {
-      "count": 2
+      "count": 1
     }
   },
   "components/resumes/template-preview-canvas.tsx": {
@@ -236,11 +213,6 @@
   },
   "components/sidebar.tsx": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    }
-  },
-  "lib/agent-status.tsx": {
-    "react-hooks/set-state-in-effect": {
       "count": 1
     }
   },

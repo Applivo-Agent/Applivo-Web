@@ -41,7 +41,7 @@ export function UnderlineTabs<T extends string = string>({
             aria-selected={isSelected}
             onClick={() => onChange(t.id)}
             className={cn(
-              "relative flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium transition-colors duration-150 outline-none whitespace-nowrap -mb-px",
+              "relative flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-medium transition-colors duration-150 outline-none whitespace-nowrap -mb-px",
               isSelected
                 ? "text-white font-semibold"
                 : "text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.02]"

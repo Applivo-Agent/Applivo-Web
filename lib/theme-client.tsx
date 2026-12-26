@@ -33,6 +33,9 @@ export function ThemedToaster() {
   return (
     <Toaster
       position="top-right"
+      offset={{ top: 64, right: 24 }}          // below the header, so its buttons stay free
+      mobileOffset={{ top: 64 }}
+      closeButton
       theme={resolvedTheme === "light" ? "light" : "dark"}
       toastOptions={{ style: { background: "var(--app-menu)", color: "var(--app-text)", border: "1px solid var(--app-border-strong)" } }}
     />

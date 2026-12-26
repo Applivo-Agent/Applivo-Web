@@ -55,6 +55,15 @@ interface RunPanelProps {
   currentTask?: string | null;
 }
 
+const RECENT_MS = 24 * 60 * 60 * 1000;
+
+/** Active, or ended within the last day (a run without an end time has only just stopped). */
+export function isRecentRun(run: Pick<ExtRun, "status" | "ended_at"> | null | undefined, now = Date.now()): boolean {
+  if (!run) return false;
+  if (run.status === "active" || !run.ended_at) return true;
+  return now - new Date(run.ended_at).getTime() < RECENT_MS;
+}
+
 export function RunPanel({
   totalJobs = 0,
   jobsToday = 0,

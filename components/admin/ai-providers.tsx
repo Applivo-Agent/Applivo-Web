@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { Card, CardHeader } from "./ui/card";
 import { StatusChip } from "./ui/status-chip";
 import { formatAdaptiveUsd } from "./ui/chart-theme";
+import { ModelCostCard } from "./model-cost-card";
 import { ProviderAnalytics } from "./ai/providers-analytics";
 import { creditsQuery } from "./queries";
 
@@ -29,10 +30,21 @@ interface Providers {
   days: number;
   providers: Provider[];
   policy: {
-    allowed_providers: string[];
-    allowed_models: string[];
-    fallback_providers: string[];
-    model_escalation_allowed: boolean;
+    default_model: string;
+    backup_enabled: boolean;
+    pricing_version: string;
+    routes: {
+      model: string;
+      provider: string;
+      order: number;
+      input_usd_per_m: number;
+      output_usd_per_m: number;
+      cached_usd_per_m: number | null;
+      used: boolean;
+      healthy: boolean;
+      failures_in_a_row: number;
+      retry_in_s: number;
+    }[];
     user_daily_usd_cap: number;
     global_daily_usd_cap: number;
     openrouter_data_collection: string;
@@ -100,10 +112,10 @@ export function AiProviders() {
   return (
     <div className="space-y-4 animate-in fade-in duration-150">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-white/[0.06]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-[length:var(--fs-title)] font-normal leading-7 text-white tracking-[-0.01em]">AI Providers &amp; Credits</h1>
-          <p className="text-[12px] text-zinc-400 mt-0.5 truncate">
+          <h1 className="text-[16px] font-semibold leading-6 tracking-tight text-white">AI Providers &amp; Credits</h1>
+          <p className="mt-0.5 text-[12px] text-zinc-400">
             Upstream account balance, key counters, cost reconciliation, and inference provider routing states.
           </p>
         </div>
@@ -114,7 +126,7 @@ export function AiProviders() {
             c.refetch();
             r.refetch();
           }}
-          className="flex items-center gap-1.5 h-8 px-3 rounded-md border border-[var(--app-border-strong,rgba(255,255,255,0.08))] bg-[var(--app-card)] hover:bg-[var(--sx-bg-202022)] text-zinc-300 text-[12px] font-medium transition-colors w-fit"
+          className="flex items-center gap-1.5 h-8 px-3 rounded-md border border-[var(--app-border-strong,rgba(255,255,255,0.08))] bg-[var(--app-card)] hover:bg-[var(--sx-bg-202022)] text-zinc-300 text-[11px] font-medium transition-colors w-fit"
         >
           <RefreshCw className={cn("h-3.5 w-3.5", (p.isFetching || c.isFetching || r.isFetching) && "animate-spin")} />
           <span>Refresh All</span>
@@ -129,14 +141,14 @@ export function AiProviders() {
               <KeyRound className="h-3.5 w-3.5" />
             </div>
             <div>
-              <h2 className="text-[13.5px] font-semibold text-white tracking-tight">OpenRouter Account Balance</h2>
-              <p className="text-[12px] text-zinc-400 truncate">
+              <h2 className="text-[13px] font-semibold text-white">OpenRouter Account Balance</h2>
+              <p className="text-[11px] text-zinc-400 truncate">
                 Live upstream snapshot directly from OpenRouter API
               </p>
             </div>
           </div>
 
-          <span className={cn("text-[10.5px] tabular-nums", isStale ? "text-amber-400" : "text-zinc-500")}>
+          <span className={cn("text-[11px] tabular-nums", isStale ? "text-amber-400" : "text-zinc-500")}>
             {isStale
               ? `Showing last good snapshot from ${when(c.data?.last_good?.synced_at)}`
               : `Synced ${when(c.data?.synced_at)}`}
@@ -144,11 +156,11 @@ export function AiProviders() {
         </div>
 
         {c.isLoading ? (
-          <div className="py-4 text-center text-zinc-500 text-[12px]">
+          <div className="py-4 text-center text-zinc-500 text-[11px]">
             Querying OpenRouter balance endpoint...
           </div>
         ) : c.data?.status === "not_configured" ? (
-          <div className="p-3 rounded-lg bg-zinc-800/40 border border-white/5 text-[12px] text-zinc-400">
+          <div className="p-3 rounded-lg bg-zinc-800/40 border border-white/5 text-[11px] text-zinc-400">
             No OpenRouter API key configured in system environment.
           </div>
         ) : (
@@ -156,32 +168,32 @@ export function AiProviders() {
             {/* 3 Main Stat Columns */}
             <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.08] p-3 rounded-lg bg-white/[0.02] border border-white/[0.06]">
               <div className="pb-2.5 sm:pb-0 sm:pr-3">
-                <span className="text-[10.5px] font-medium text-zinc-400">
+                <span className="text-[11px] font-medium text-zinc-400">
                   Total purchased
                 </span>
-                <div className="text-[20px] font-semibold text-white tabular-nums mt-0.5">
+                <div className="text-[18px] font-semibold text-white tabular-nums mt-0.5">
                   {formatAdaptiveUsd(snap?.credits?.total_credits)}
                 </div>
                 <span className="text-[11px] text-zinc-500">Lifetime credited</span>
               </div>
 
               <div className="py-2 sm:py-0 sm:px-3">
-                <span className="text-[10.5px] font-medium text-zinc-400">
+                <span className="text-[11px] font-medium text-zinc-400">
                   Total used
                 </span>
-                <div className="text-[20px] font-semibold text-zinc-300 tabular-nums mt-0.5">
+                <div className="text-[18px] font-semibold text-zinc-300 tabular-nums mt-0.5">
                   {formatAdaptiveUsd(snap?.credits?.total_usage)}
                 </div>
                 <span className="text-[11px] text-zinc-500">All-time consumption</span>
               </div>
 
               <div className="pt-2.5 sm:pt-0 sm:pl-3">
-                <span className="text-[10.5px] font-medium text-zinc-400">
+                <span className="text-[11px] font-medium text-zinc-400">
                   Remaining balance
                 </span>
                 <div
                   className={cn(
-                    "text-[20px] font-semibold tabular-nums mt-0.5",
+                    "text-[18px] font-semibold tabular-nums mt-0.5",
                     isDepleted ? "text-rose-400" : "text-emerald-400"
                   )}
                 >
@@ -193,7 +205,7 @@ export function AiProviders() {
 
             {/* Red Alert Banner if Depleted */}
             {isDepleted && (
-              <div className="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-rose-500/10 border border-rose-500/30 text-[12px] text-rose-300 animate-in fade-in">
+              <div className="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-rose-500/10 border border-rose-500/30 text-[11px] text-rose-300 animate-in fade-in">
                 <ShieldAlert className="h-4 w-4 text-rose-400 shrink-0" />
                 <span className="truncate">
                   <span className="font-semibold text-white">
@@ -206,7 +218,7 @@ export function AiProviders() {
 
             {/* Key Usage Chips */}
             {snap?.key && (
-              <div className="flex flex-wrap items-center gap-2 pt-1 text-[11.5px] text-zinc-400">
+              <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px] text-zinc-400">
                 <span className="text-zinc-500">Key Usage:</span>
                 <span className="px-2 py-0.5 rounded-md bg-white/[0.03] border border-white/[0.06] tabular-nums text-zinc-200">
                   Total: {formatAdaptiveUsd(snap.key.usage)}
@@ -239,9 +251,9 @@ export function AiProviders() {
         />
 
         <div className="overflow-x-auto mt-2">
-          <table className="w-full text-left text-[13px] border-collapse">
+          <table className="w-full text-left text-[12px] border-collapse">
             <thead>
-              <tr className="h-8 border-b border-white/[0.08] text-[11.5px] font-medium text-zinc-400 normal-case">
+              <tr className="h-8 border-b border-white/[0.08] text-[11px] font-medium text-zinc-400">
                 <th className="py-2 px-3.5 first:pl-0">Window (UTC)</th>
                 <th className="py-2 px-3">Applivo calls</th>
                 <th className="py-2 px-3">Ledger reported</th>
@@ -254,7 +266,7 @@ export function AiProviders() {
             <tbody className="divide-y divide-white/[0.04]">
               {r.isLoading ? (
                 <tr>
-                  <td colSpan={7} className="py-5 text-center text-[13px] text-zinc-500">
+                  <td colSpan={7} className="py-5 text-center text-[12px] text-zinc-500">
                     Reconciling ledger records...
                   </td>
                 </tr>
@@ -304,12 +316,12 @@ export function AiProviders() {
                         ) : isExternalKey ? (
                           <span className="inline-flex items-center gap-1 text-amber-300" title="OpenRouter key usage exceeds Applivo ledger; indicates external/shared API key usage outside Applivo">
                             {formatAdaptiveUsd(diff, 6)}
-                            <span className="text-[10.5px] px-1 py-0.2 rounded bg-amber-500/10 border border-amber-500/20 text-amber-400 font-normal">Shared key</span>
+                            <span className="text-[11px] px-1 py-0.2 rounded bg-amber-500/10 border border-amber-500/20 text-amber-400 font-normal">Shared key</span>
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 text-rose-400" title="Applivo ledger exceeds upstream reported key usage; review unbilled calls">
                             {formatAdaptiveUsd(diff, 6)}
-                            <span className="text-[10.5px] px-1 py-0.2 rounded bg-rose-500/10 border border-rose-500/20 text-rose-400 font-normal">Discrepancy</span>
+                            <span className="text-[11px] px-1 py-0.2 rounded bg-rose-500/10 border border-rose-500/20 text-rose-400 font-normal">Discrepancy</span>
                           </span>
                         )}
                       </td>
@@ -342,15 +354,15 @@ export function AiProviders() {
       {/* Provider Operational Cards Grid */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-[13.5px] font-semibold text-white tracking-tight">Active Providers (Last 7 Days)</h2>
-          <span className="text-[12px] tabular-nums text-zinc-400">
-            {p.data?.providers.length ?? 0} endpoints tracked
+          <h2 className="text-[13px] font-semibold text-white">Active Providers (Last 7 Days)</h2>
+          <span className="text-[11px] tabular-nums text-zinc-400">
+            {p.data?.providers.length ?? 0} {(p.data?.providers.length ?? 0) === 1 ? "provider" : "providers"}
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className={`grid grid-cols-1 gap-3 ${(p.data?.providers.length ?? 0) > 1 ? "md:grid-cols-2 lg:grid-cols-3" : ""}`}>
           {p.isLoading ? (
-            <div className="col-span-full py-8 text-center text-[12px] text-zinc-500">Loading providers...</div>
+            <div className="col-span-full py-8 text-center text-[11px] text-zinc-500">Loading providers...</div>
           ) : (
             p.data?.providers.map((prov) => {
               const stateStatus = !prov.key_present
@@ -387,18 +399,18 @@ export function AiProviders() {
                     {/* 3 Stat Cells */}
                     <div className="grid grid-cols-3 gap-2 py-1.5 border-y border-white/[0.04] text-center">
                       <div>
-                        <span className="text-[10px] text-zinc-500 font-medium">Calls</span>
-                        <div className="text-[13px] font-semibold text-white tabular-nums mt-0.5">{prov.calls}</div>
+                        <span className="text-[11px] text-zinc-500 font-medium">Calls</span>
+                        <div className="text-[12px] font-semibold text-white tabular-nums mt-0.5">{prov.calls}</div>
                       </div>
                       <div>
-                        <span className="text-[10px] text-zinc-500 font-medium">Error Rate</span>
-                        <div className="text-[13px] font-semibold text-zinc-300 tabular-nums mt-0.5">
+                        <span className="text-[11px] text-zinc-500 font-medium">Error Rate</span>
+                        <div className="text-[12px] font-semibold text-zinc-300 tabular-nums mt-0.5">
                           {prov.error_rate == null ? "—" : `${prov.error_rate}%`}
                         </div>
                       </div>
                       <div>
-                        <span className="text-[10px] text-zinc-500 font-medium">Latency</span>
-                        <div className="text-[13px] font-semibold text-zinc-300 tabular-nums mt-0.5">
+                        <span className="text-[11px] text-zinc-500 font-medium">Latency</span>
+                        <div className="text-[12px] font-semibold text-zinc-300 tabular-nums mt-0.5">
                           {prov.avg_success_latency_ms == null ? "—" : `${prov.avg_success_latency_ms}ms`}
                         </div>
                       </div>
@@ -428,6 +440,8 @@ export function AiProviders() {
         </div>
       </div>
 
+      <ModelCostCard />
+
       {/* Read-Only Routing Policy */}
       {p.data && (
         <Card>
@@ -436,44 +450,42 @@ export function AiProviders() {
             description="Server-enforced dispatch rules (read-only configuration)"
           />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-2 text-[12px]">
-            <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/[0.04]">
-              <span className="text-zinc-500 text-[10.5px] font-medium">Allowed Providers</span>
-              <div className="text-white font-medium mt-0.5">
-                {p.data.policy.allowed_providers.join(", ") || "None"}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-2 text-[11px]">
+            {[...new Set(p.data.policy.routes.map((r) => r.model))].map((model) => (
+              <div key={model} className="sm:col-span-2 lg:col-span-3 p-2.5 rounded-lg bg-white/[0.02] border border-white/[0.04]">
+                <span className="text-zinc-500 text-[11px] font-medium">
+                  {model}
+                  {model === p.data!.policy.default_model
+                    ? " · default for everything"
+                    : p.data!.policy.backup_enabled ? " · backup for everything" : " · backup, switched off"}
+                </span>
+                <ol className="mt-1 space-y-0.5">
+                  {p.data!.policy.routes.filter((r) => r.model === model).map((r) => (
+                    <li key={r.provider} className="flex flex-wrap justify-between gap-x-3 text-white">
+                      <span>{r.order}. {r.provider}{r.healthy ? "" : ` · paused, retry in ${r.retry_in_s}s`}</span>
+                      <span className="tabular-nums text-zinc-400">${r.input_usd_per_m} in · ${r.output_usd_per_m} out per 1M</span>
+                    </li>
+                  ))}
+                </ol>
               </div>
-            </div>
+            ))}
 
             <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/[0.04]">
-              <span className="text-zinc-500 text-[10.5px] font-medium">Fallback Providers</span>
-              <div className="text-white font-medium mt-0.5">
-                {p.data.policy.fallback_providers.join(", ") || "None"}
-              </div>
-            </div>
-
-            <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/[0.04]">
-              <span className="text-zinc-500 text-[10.5px] font-medium">Cross-Model Escalation</span>
-              <div className="text-white font-medium mt-0.5">
-                {p.data.policy.model_escalation_allowed ? "Enabled" : "Disabled"}
-              </div>
-            </div>
-
-            <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/[0.04]">
-              <span className="text-zinc-500 text-[10.5px] font-medium">Per-User Daily Cap</span>
+              <span className="text-zinc-500 text-[11px] font-medium">Per-User Daily Cap</span>
               <div className="text-white tabular-nums font-medium mt-0.5">
                 {formatAdaptiveUsd(p.data.policy.user_daily_usd_cap)}
               </div>
             </div>
 
             <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/[0.04]">
-              <span className="text-zinc-500 text-[10.5px] font-medium">Global Daily Cap</span>
+              <span className="text-zinc-500 text-[11px] font-medium">Global Daily Cap</span>
               <div className="text-white tabular-nums font-medium mt-0.5">
                 {formatAdaptiveUsd(p.data.policy.global_daily_usd_cap)}
               </div>
             </div>
 
             <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/[0.04]">
-              <span className="text-zinc-500 text-[10.5px] font-medium">OpenRouter Data Collection</span>
+              <span className="text-zinc-500 text-[11px] font-medium">OpenRouter Data Collection</span>
               <div className="text-white font-medium mt-0.5">
                 {p.data.policy.openrouter_data_collection || "standard"}
               </div>

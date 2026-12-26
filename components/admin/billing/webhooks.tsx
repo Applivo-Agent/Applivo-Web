@@ -41,12 +41,12 @@ export function Webhooks() {
         </>} />
       {q.isError && <StateMessage kind="error" title="Could not load webhook events" detail={getErrorMessage(q.error, "Request failed")} />}
       {d && (
-        <div className="rounded-xl border border-white/[0.08] bg-[var(--app-card)] p-3 text-[12.5px] space-y-1.5">
+        <div className="rounded-xl border border-white/[0.08] bg-[var(--app-card)] p-3 text-[12px] space-y-1.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-zinc-300">Endpoint <span className="text-[11.5px] font-mono text-zinc-400">/api/payments/webhook</span></span>
+            <span className="text-zinc-300">Endpoint <span className="text-[11px] tabular-nums text-zinc-400">/api/payments/webhook</span></span>
             <span className="text-[11px] text-zinc-400">Each delivery must carry a valid HMAC-SHA256 signature</span>
           </div>
-          <p className="text-[11.5px] text-zinc-400">
+          <p className="text-[11px] text-zinc-400">
             Events handled: <code className="text-zinc-300">payment.captured</code>, <code className="text-zinc-300">payment.failed</code>, <code className="text-zinc-300">subscription.authenticated</code>, <code className="text-zinc-300">subscription.activated</code>, <code className="text-zinc-300">subscription.charged</code>, <code className="text-zinc-300">subscription.cancelled</code>, <code className="text-zinc-300">subscription.completed</code>, <code className="text-zinc-300">refund.created</code>, <code className="text-zinc-300">refund.processed</code>, <code className="text-zinc-300">payment.dispute.created</code>.
           </p>
         </div>
@@ -66,7 +66,7 @@ export function Webhooks() {
                 <tr key={e.id}>
                   <td className={`${td} whitespace-nowrap`}>{when(e.received_at)}</td>
                   <td className={td}>{e.event_type}</td>
-                  <td className={td}><span className="font-mono text-[12px]">{e.entity_id ?? "—"}</span></td>
+                  <td className={td}><span className="tabular-nums text-[11px]">{e.entity_id ?? "—"}</span></td>
                   <td className={`${td} text-right tabular-nums`}>{e.attempts}</td>
                   <td className={`${td} text-right tabular-nums`}>{e.duplicates}</td>
                   <td className={td}><Pill tone={TONE[e.status] ?? "neutral"}>{e.status === "received" ? "stuck" : e.status}</Pill></td>
@@ -75,7 +75,7 @@ export function Webhooks() {
               ))}
             </tbody>
           </table>
-          <div className="flex items-center justify-between px-3 py-2 border-t border-[var(--app-border)] text-[12px] text-[var(--app-text-dim)]">
+          <div className="flex items-center justify-between px-3 py-2 border-t border-[var(--app-border)] text-[11px] text-[var(--app-text-dim)]">
             <span>{d.total} events</span>
             <span className="inline-flex gap-3">
               <button disabled={page <= 1} onClick={() => setPage(page - 1)} className="hover:text-white disabled:opacity-40">Previous</button>
@@ -84,7 +84,7 @@ export function Webhooks() {
           </div>
         </div>
       )}
-      <p className="text-[11.5px] text-[var(--app-text-dim)]">Signatures are verified before an event is logged. Repeat deliveries of an already processed event are acknowledged and skipped. Raw payloads and secrets are never stored.</p>
+      <p className="text-[11px] text-[var(--app-text-dim)]">Signatures are verified before an event is logged. Repeat deliveries of an already processed event are acknowledged and skipped. Raw payloads and secrets are never stored.</p>
     </div>
   );
 }

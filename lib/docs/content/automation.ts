@@ -1,4 +1,4 @@
-import { DocArticle, h2, h3, p, ul, ol, note, warn, limit, img, vid, diagram, code, table } from "../types";
+import { DocArticle, h2, h3, p, ul, ol, img, vid, diagram, code, table } from "../types";
 
 export const automation: DocArticle[] = [
   {
@@ -21,16 +21,16 @@ export const automation: DocArticle[] = [
       diagram("Web app and Chrome extension architecture", "docs-extension-architecture.png", "21 / 9"),
       h2("Architectural division of responsibilities"),
       table(
-        ["Component", "Execution Boundary", "Core Responsibilities"],
-        ["Applivo Cloud Server", "FastAPI / Celery / Redis", "Maintains candidate profile ground truth, ingests job listings, computes skill-and-experience match scores, synthesizes AI answers, enforces daily quotas (50/100/150), and tracks application states."],
-        ["Applivo Web App", "Next.js 16 (Candidate Browser)", "Provides visual pipeline tracking (Kanban & Table), allows candidates to review/approve staged jobs, configure automation preferences, and launch Deploy runs."],
-        ["Chrome Extension", "Manifest V3 (Candidate Browser)", "Polls active runs, manages a single background tab, extracts form fields, injects human-paced synthetic typing (50-150ms delays), validates required inputs, and verifies portal confirmation receipts."],
+        ["Component", "Environment", "Core Responsibilities"],
+        ["Applivo Cloud Server", "Applivo Cloud", "Maintains candidate profile ground truth, ingests job listings, computes skill-and-experience match scores, synthesizes AI answers, enforces daily quotas (50/100/150), and tracks application states."],
+        ["Applivo Web App", "Candidate Browser", "Provides visual pipeline tracking (Kanban & Table), allows candidates to review/approve staged jobs, configure automation preferences, and launch Deploy runs."],
+        ["Applivo extension", "Chrome Extension", "Syncs active runs, manages a single background tab, detects form fields, enters answers at a natural pace, validates required inputs, and confirms portal submission receipts."],
         ["Internshala Portal", "External Web Platform", "Authenticates candidate session via standard cookies, renders application forms, validates inputs, and issues official submission receipts."],
       ),
-      h2("Manifest V3 background service worker model"),
-      p("The Applivo extension is built on Chrome's modern Manifest V3 specification. Unlike deprecated Manifest V2 extensions that ran continuous background pages, Manifest V3 uses an event-driven background service worker:"),
+      h2("Event-driven Chrome extension model"),
+      p("The Applivo extension uses Chrome's modern event-driven extension architecture so it only wakes up when you run an application batch or open the popup:"),
       ul(
-        "Event-Driven Wakeup: The service worker activates in response to alarms or browser actions, polls `/api/ext/runs` for active tasks, and enters idle when inactive.",
+        "Event-Driven Wakeup: The extension checks for active runs you started and stays idle when no run is active.",
         "Single Reusable Tab: To avoid cluttering your browser or triggering anti-bot alarms, the extension opens and reuses a single tab (`active: false`) in the background. The Applivo dashboard remains focused in the foreground.",
         "Sequential Processing: Applications in a run batch are processed one after another in strict sequence. Applivo never opens concurrent tabs or executes parallel form submissions.",
         "Human-Paced Interaction: Form fields are populated using randomized typing cadences (50-150ms per character) with synthetic DOM event dispatch (`focus`, `input`, `change`, `blur`), perfectly mirroring real human interaction.",
@@ -39,7 +39,7 @@ export const automation: DocArticle[] = [
       table(
         ["Run Mode", "How It Operates", "Recommended For"],
         ["Review Mode", "The extension navigates to each job, populates screening answers, validates all required fields, and pauses at the final 'Ready to Submit' stage. It leaves the form open for candidate visual inspection and manual submission.", "New candidates, custom screening questions, or high-priority dream companies."],
-        ["Auto-Submit Mode", "The candidate provides explicit server-side authorization during run initialization. The extension populates answers, validates fields, and automatically clicks submit upon verified validation, advancing to the next application.", "High-volume daily applications to standard internship roles meeting high match thresholds (>= 75%)."],
+        ["Auto-Submit Mode", "The candidate provides explicit server-side authorization during run initialization. The extension populates answers, validates fields, and automatically clicks submit upon verified validation, advancing to the next application.", "High-volume daily applications to standard internship roles meeting high match scores (>= 60%)."],
       ),
       h2("Operational constraints and limits"),
       ul(
@@ -47,8 +47,6 @@ export const automation: DocArticle[] = [
         "Concurrency: Strictly 1 active run per candidate account. Attempting to start a concurrent run returns HTTP 409 Conflict.",
         "Supported Portals: Starter — Internshala (`https://internshala.com`). Pro and Premium — Internshala, LinkedIn, Indeed, Naukri, Wellfound, Greenhouse, Lever and Workday.",
       ),
-      limit("Automated form filling executes in the candidate's active browser. To prevent detection and respect platform limits, Applivo operates sequentially in a single background tab with human-paced typing delays (50-150ms). We recommend starting with 2-3 applications to observe the process."),
-      note("The extension is not a replacement for candidate judgement. You remain fully responsible for the accuracy of your profile data and for all applications submitted in your name."),
     ],
     related: ["install-extension", "connect-extension", "starting-a-run", "supported-sites"],
   },
@@ -56,52 +54,50 @@ export const automation: DocArticle[] = [
     slug: "install-extension",
     group: "automation",
     title: "Installing the Chrome extension",
-    description: "Compiling the extension build and loading it into Google Chrome in Developer Mode.",
+    description: "Install Applivo from the Chrome Web Store, connect your account, and run your first automated application batch.",
     blocks: [
-      p("The Applivo Chrome Extension is distributed as an unpacked Manifest V3 extension within the project repository. Because it interacts directly with candidate browser sessions and local APIs, it is compiled using Python build scripts and loaded into Google Chrome using Developer Mode."),
-      h2("Compiling the extension build"),
-      p("Before loading into Chrome, run the repository build script to package the Manifest V3 JavaScript content scripts, background service worker, and environment-specific manifest configurations:"),
-      code(
-        `# Production build (targets https://applivo.in and https://api.applivo.in)
-python3 extension/build.py
-
-# Development build (allows http://localhost:3000 and http://localhost:8000)
-python3 extension/build.py --dev`,
-        "bash",
-        "Extension compilation commands",
-      ),
-      h2("Build environment target matrix"),
-      table(
-        ["Build Target", "Output Directory", "Allowed API Origins", "When to Use"],
-        ["Production", "`extension/dist`", "`https://applivo.in`, `https://api.applivo.in`", "Using the deployed cloud Applivo platform."],
-        ["Development", "`extension/dist-dev`", "`http://localhost:3000`, `http://localhost:8000`, and production origins", "Developing locally or running Applivo inside Docker on your local workstation."],
-      ),
-      h2("Loading into Google Chrome"),
+      p("The Applivo extension runs directly inside Google Chrome so applications submit securely from your own signed-in browser session. Everything installs in minutes from the official Chrome Web Store with no developer setup required."),
+      h2("1. Install from the Chrome Web Store"),
       ol(
-        "Open Google Chrome and navigate to `chrome://extensions` in the address bar.",
-        "In the top-right corner, toggle 'Developer mode' to ON.",
-        "In the top-left toolbar, click the 'Load unpacked' button.",
-        "In the file picker dialog, select the compiled output directory: `extension/dist` (for production) or `extension/dist-dev` (for local development).",
-        "Verify that the 'Applivo' card appears in your extensions list.",
-        "Click the puzzle icon in Chrome's toolbar and pin the Applivo extension for quick access.",
+        "Open Google Chrome on a desktop computer (Chrome on macOS, Windows, or Linux).",
+        "Click **Install Chrome Extension** from your Applivo Dashboard or Connections page, or search for **Applivo** in the official Chrome Web Store.",
+        "Click **Add to Chrome**, then select **Add extension** when Chrome prompts you to confirm.",
+        "Click the puzzle piece icon in the top-right Chrome toolbar and pin **Applivo** so you can monitor runs in one click.",
       ),
-      img("Chrome extension unpacked installation", "docs-extension-installation.png"),
-      h2("Verifying extension installation"),
-      p("Click the pinned Applivo icon in your Chrome toolbar. The popup window will open displaying:"),
-      ul(
-        "Extension Version (matching `extension/manifest.json`, e.g., `1.0.0 (Manifest V3)`).",
-        "Connection Status: Displays 'Not Connected' with an 'Open Applivo' button.",
-        "Build Target: Displays 'Production' or 'Development (Localhost)'.",
+      img("Installing Applivo in Google Chrome", "docs-extension-installation.png"),
+      h2("2. Sign in to Applivo"),
+      ol(
+        "Visit `https://applivo.in` and sign in to your Applivo account.",
+        "Complete your candidate profile and upload your primary resume so screening answers and resume attachments are ready before you pair.",
       ),
-      h2("Troubleshooting installation problems"),
+      h2("3. Connect the extension"),
+      ol(
+        "Open **Connections** or click **Connect Extension** in your Applivo Dashboard.",
+        "Review the pairing prompt and click **Authorize Extension** to link your browser session to your Applivo account.",
+        "Click the pinned Applivo icon in your Chrome toolbar to verify that your connection status shows **Connected** along with your active plan and remaining daily quota.",
+      ),
+      h2("4. Grant required browser permissions"),
+      p("Chrome asks you to approve the minimal permissions Applivo needs to autofill forms and keep run progress synchronized. Applivo does not read unrelated browsing history, passwords, or tabs outside supported job workflows. For a full breakdown, see [Permissions and privacy](/docs/extension-permissions-privacy)."),
+      h2("5. Open supported job platforms"),
+      p("Before starting an application run, open Google Chrome in the same profile and make sure you are signed in to the job portal you plan to use (for example, Internshala on Starter plans, or additional supported portals available on Pro and Premium plans). Applivo uses your active browser session and never asks for your third-party portal password."),
+      h2("6. Start an application run"),
+      ol(
+        "Open **Applications** -> **Deploy** (or click **Deploy** from your Dashboard).",
+        "Choose **Review Mode** (fills fields and pauses for your review before submitting) or **Auto-Submit Mode** (automatically submits eligible matches once you confirm the run authorization).",
+        "Select up to 30 queued applications within your daily limit and click **Start Run**.",
+      ),
+      h2("7. Monitor application progress"),
+      p("Click the pinned Applivo extension icon or watch your **Applications** board in real time. Applivo processes one application at a time in a background browser tab, updates statuses (`Applying`, `Applied`, `Needs Attention`, or `Skipped`), and pauses immediately if a CAPTCHA, login prompt, or missing screening question needs your input."),
+      h2("8. Troubleshoot common installation and connection issues"),
       table(
-        ["Error / Symptom", "Likely Cause", "Resolution"],
-        ["'Manifest file is missing or unreadable'", "You selected the `extension/` source directory instead of the compiled `extension/dist` directory.", "Run `python3 extension/build.py` first, then select the `extension/dist` folder in the file picker."],
-        ["Extension icon missing after browser restart", "The compiled build directory was deleted or moved.", "Keep the `extension/dist` directory in a permanent local path."],
-        ["Origin Mismatch / Pairing Loop", "Loaded production build while running on localhost, or vice versa.", "Run `python3 extension/build.py --dev` and reload the extension in `chrome://extensions`."],
+        ["Issue / Symptom", "Likely Cause", "How to Fix It"],
+        ["Extension icon is not visible after installing", "Chrome hides newly installed extensions under the toolbar puzzle menu.", "Click the puzzle icon next to the Chrome address bar and click the pin next to **Applivo**."],
+        ["Status still shows 'Not Connected'", "Pairing was not completed, or you are signed into a different browser profile.", "Make sure you are signed in at `https://applivo.in` in the same Chrome profile, open **Connections**, and click **Connect Extension** again."],
+        ["Run pauses on 'Session Expired' or 'Sign in required'", "Your session on the target job portal timed out or was signed out.", "Sign back in to the job portal in Chrome, verify you can view listings, then click **Resume** in Applivo."],
+        ["Extension stops updating or appears out of date", "Chrome has an older version cached or the session token was disconnected.", "Remove and reinstall **Applivo** from the Chrome Web Store, then reconnect your account from **Connections**."],
       ),
     ],
-    related: ["connect-extension", "extension-permissions-privacy", "extension-troubleshooting"],
+    related: ["connect-extension", "extension-permissions-privacy", "starting-a-run", "extension-troubleshooting"],
   },
   {
     slug: "connect-extension",
@@ -109,43 +105,28 @@ python3 extension/build.py --dev`,
     title: "Connecting the extension via PKCE pairing",
     description: "The cryptographic challenge-response pairing protocol, scoped bearer tokens, and session revocation.",
     blocks: [
-      p("To allow the Chrome extension to retrieve your queued applications and submit screening answers without ever exposing your Applivo account password, Applivo implements a cryptographically secure challenge-response pairing handshake inspired by RFC 7636 PKCE (Proof Key for Code Exchange)."),
-      diagram("Extension PKCE pairing handshake", "docs-extension-connection.png", "21 / 9"),
-      h2("The 5-step PKCE pairing handshake"),
+      p("To allow the Applivo extension to retrieve your queued applications and fill screening answers without ever asking for your Applivo password, Applivo uses a short-lived one-time pairing handshake that issues a scoped, revocable device credential."),
+      diagram("Extension pairing handshake", "docs-extension-connection.png", "21 / 9"),
+      h2("How extension pairing works"),
       ol(
-        "Pairing Initiation: In the web app, the dashboard starts pairing via `POST /api/ext/pair/start`. The backend generates a single-use authorization code with a short TTL and stores it alongside the PKCE `code_challenge`.",
-        "Cryptographic Challenge Generation: The extension generates a cryptographically random `code_verifier` and computes its SHA-256 `code_challenge`.",
-        "Challenge Transmission: The challenge is sent during `pair/start`; the resulting code is exchanged by the extension.",
-        "Token Redemption: The extension redeems the code at `POST /api/ext/pair/exchange`, proving possession of the original verifier. The backend validates the PKCE challenge and issues an isolated extension token.",
-        "Scoped Token Issuance: The backend issues an extension-specific bearer token stored in `chrome.storage.local`. The extension popup updates to 'Connected'.",
-      ),
-      code(
-        `// Backend pairing endpoints (app/api/routes/ext.py)
-@router.post("/pair/start")
-async def pair_start(payload: PairStartReq, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
-    # stores code_challenge, returns a single-use pairing code (no token issued)
-
-@router.post("/pair/exchange")
-async def pair_exchange(payload: PairExchangeReq, db: AsyncSession = Depends(get_db)):
-    # validates code_verifier against stored challenge, issues ext_token`,
-        "python",
-        "FastAPI extension PKCE pairing endpoints",
+        "Start Pairing: In the Applivo web app, click **Connect Extension** from Dashboard or Connections.",
+        "Cryptographic Challenge Verification: Your browser generates a single-use verification handshake so only the local extension instance requesting pairing can complete activation.",
+        "Scoped Credential Issued: Applivo verifies the signed-in session and saves a scoped pairing token in Chrome's isolated extension storage. The extension popup updates to 'Connected'.",
       ),
       h2("Scoped token security boundaries"),
-      p("The issued extension bearer token is strictly scoped to minimize risk:"),
+      p("The issued extension pairing credential is strictly scoped to minimize risk:"),
       ul(
-        "Restricted Endpoints: The token is authorized ONLY for `/api/ext/*` endpoints (fetching runs, reporting progress, requesting screening answers).",
-        "Zero Account Access: The token CANNOT read candidate billing details, change passwords, view other users, or access admin APIs.",
-        "Protected Storage: Stored exclusively in Chrome's sandboxed extension storage (`chrome.storage.local`). It is never injected into webpage DOM or `window.localStorage`.",
-        "Automatic Replacement: Re-pairing on the same device automatically revokes the prior token, preventing orphaned active credentials.",
+        "Automation-Only Access: The credential only permits fetching queued runs, updating progress, and requesting profile-grounded screening answers.",
+        "Zero Account Access: It cannot view billing settings, change passwords, manage other devices, or read unrelated sites.",
+        "Protected Storage: Stored inside Chrome's sandboxed extension storage (`chrome.storage.local`), inaccessible to websites.",
+        "Automatic Replacement: Re-connecting on the same browser automatically revokes the prior pairing credential.",
       ),
       h2("Disconnecting and revoking extension access"),
-      p("You can revoke an extension token at any time:"),
+      p("You can revoke extension access at any time:"),
       ul(
-        "From Extension Popup: Click 'Disconnect'. The extension notifies the backend and clears its local storage.",
-        "From Web App: Open the extension connection page and revoke the token. The backend sets `revoked_at`, so every later request with that token is rejected.",
+        "From Extension Popup: Click 'Disconnect'. The extension notifies Applivo and clears its local pairing state.",
+        "From Web App: Open Connections and revoke the device pairing so all future requests with that credential are rejected immediately.",
       ),
-      warn("Never copy, share, or export your extension bearer token. The pairing protocol is fully automated; you will never be asked to manually paste a token."),
     ],
     related: ["eligibility", "extension-permissions-privacy", "extension-troubleshooting"],
   },
@@ -160,35 +141,23 @@ async def pair_exchange(payload: PairExchangeReq, db: AsyncSession = Depends(get
       h2("Plan tiers and automation entitlements"),
       table(
         ["Subscription Tier", "Price (INR)", "Daily Application Limit", "Automation Features", "AI Answer Allowance"],
-        ["Free / Trial", "₹0", "0 automated runs", "Manual tracking and listing search only.", "5 chat messages/mo"],
+        ["No plan", "₹0", "None", "Look around the dashboard and set up your profile.", "None"],
+        ["Free trial of Starter", "₹0 for 7 days", "50 applications / day", "Everything in Starter, once per account.", "Standard AI answers"],
         ["Starter", "₹199 / mo", "50 applications / day", "Full browser automation on Internshala, Review Mode and Auto-Submit.", "Standard AI answers"],
         ["Pro", "₹399 / mo", "100 applications / day", "Full automation, priority run queues, tailored LaTeX resumes, Cover Letters, Interview prep.", "High-capacity AI answers"],
         ["Premium", "₹599 / mo", "150 applications / day", "Full automation, maximum speed, unlimited LaTeX compilation, full Interview Coach, Market Insights.", "Priority unthrottled AI"],
       ),
-      h2("Server-side verification mechanics"),
-      p("When the extension issues an API call to `/api/ext/runs`:"),
+      h2("Server-side verification"),
+      p("When the Applivo extension prepares an automation step, Applivo verifies everything server-side:"),
       ol(
-        "Token Validation: The backend validates the cryptographic signature and expiration of the extension bearer token.",
-        "Subscription Lookup: `get_ext_entitlement` resolves the live plan; routes that require entitlement depend on `get_entitled_ext_user` and return HTTP 402 when no paid plan is active.",
-        "Platform Check: `allowed_platforms` re-checks the job's source against the plan at claim time, so a downgrade cannot be bypassed by an old run.",
-        "Daily Quota Metering: Claims reserve a slot under a per-user PostgreSQL lock. The DB count (plus in-flight claims) is compared with the plan limit; exceeding it returns HTTP 429 `quota_exhausted`.",
-        "Grace Period Protection: A canceled subscription stays usable until the paid billing period ends.",
-      ),
-      code(
-        `# Claim-time checks (app/api/routes/ext_runs.py, simplified)
-ent = request.state.ext_entitlement
-allowed = await allowed_platforms(db, current_user, ent.plan)
-if job_source not in allowed:
-    raise platform_denied(job_source, allowed)
-
-await quota_service.lock_user(db, str(current_user.id))
-if await quota_service.reserved_today(db, str(current_user.id)) >= daily_limit:
-    raise HTTPException(status_code=429, detail="quota_exhausted")`,
-        "python",
-        "FastAPI automation entitlement and quota guard",
+        "Credential Check: Validates your active device pairing credential and ensures it has not been revoked.",
+        "Subscription Check: Confirms you have a plan, or a running free trial, matching the run's target platform.",
+        "Platform Enforcement: Verifies the job platform is included in your current plan even if your subscription recently changed.",
+        "Daily Quota Check: Reserves a slot against your daily UTC allowance (50 / 100 / 150) before allowing a submission.",
+        "Grace Period Protection: A canceled subscription remains usable until the current billing period ends.",
       ),
       h2("Handling subscription lapses mid-run"),
-      p("If your subscription expires or payment fails while an automation run is queued, the backend rejects the next item lease with HTTP 402 Payment Required. The extension pauses execution gracefully, logs the reason, and directs you to the billing renewal portal."),
+      p("If your subscription expires or payment fails while an automation run is queued, the next step pauses cleanly, logs a plan-required notice, and directs you to the Subscription page to renew."),
     ],
     related: ["plans-overview", "starting-a-run", "connect-extension"],
   },
@@ -240,7 +209,6 @@ if await quota_service.reserved_today(db, str(current_user.id)) >= daily_limit:
         "External redirect: When a supported portal sends you to an unlisted Applicant Tracking System or company career page, the extension does not interact with it.",
         "Candidate action: Open the listing manually from the application drawer and apply directly on the employer's portal.",
       ),
-      limit("The platform list reflects the extension adapters and the server-side plan policy. Not every adapter is live-verified against every site variant; Internshala is the most heavily tested."),
     ],
     related: ["unsupported-forms", "automation-overview", "starting-a-run"],
   },
@@ -254,7 +222,7 @@ if await quota_service.reserved_today(db, str(current_user.id)) >= daily_limit:
       img("Starting an automated application run", "docs-starting-run.png"),
       h2("Pre-run verification checklist"),
       ul(
-        "Eligible Paid Plan: Active paid Starter, Pro, or Premium subscription (7-day web trials exclude Chrome Companion runs).",
+        "Eligible plan: Starter, Pro, or Premium, or the 7-day free trial of Starter.",
         "Connected Extension: Extension icon shows green 'Connected' status badge.",
         "Authenticated Portal Session: Signed in to your Internshala candidate account in the same Chrome profile.",
         "Queued Applications: At least one application in the 'Queued' state on your board.",
@@ -267,7 +235,7 @@ if await quota_service.reserved_today(db, str(current_user.id)) >= daily_limit:
         "• Review Mode: The extension fills answers and pauses before submitting, allowing you to inspect each application.",
         "• Auto-Submit Mode: The extension populates answers, validates fields, and automatically clicks submit upon verified validation.",
         "Acknowledge Authorization: If choosing Auto-Submit, tick the legal acknowledgement checkbox: 'I authorize Applivo to submit these applications on my behalf using my profile context.'",
-        "Click 'Start Run': The web app sends a POST request to `/api/ext/runs`, registering the run and leasing the first application.",
+        "Click 'Start Run': Applivo registers your automation run and prepares the first selected application.",
       ),
       h2("Live runtime monitoring and controls"),
       p("Once launched, the dashboard displays the live Run Monitor panel with real-time controls:"),
@@ -286,7 +254,7 @@ if await quota_service.reserved_today(db, str(current_user.id)) >= daily_limit:
         ["Item State at Launch", "Must be 'Queued'", "Applications in 'Pending approval' or 'Applied' cannot be launched."],
         ["Duplicate Deduplication", "Automatic", "If the same job ID is selected twice, the server collapses it to a single item."],
       ),
-      warn("Only one run can execute at a time. If an existing run is active or paused, starting a new run returns an error until the previous run is stopped or completed."),
+      p("Only one run can be active at a time. Stop or finish it before you start another."),
     ],
     related: ["run-queue-and-stages", "submission-confirmation", "applications-overview"],
   },
@@ -303,7 +271,7 @@ if await quota_service.reserved_today(db, str(current_user.id)) >= daily_limit:
         ["Stage Name", "Stage Code", "What the Extension is Executing"],
         ["Opening Tab", "opening_tab", "Background tab navigates to the Internshala application form URL."],
         ["Detecting Fields", "detecting_fields", "Content script scans the DOM, identifying question labels, input types, and required constraints."],
-        ["Preparing Answers", "preparing_answers", "Extension requests context-grounded AI answers from `/api/ext/answers`."],
+        ["Preparing Answers", "preparing_answers", "Extension requests context-grounded AI answers from Applivo using your profile and job details."],
         ["Injecting Keystrokes", "injecting_keystrokes", "Content script populates fields using human-paced typing delays (50-150ms per character)."],
         ["Validating Form", "validating_form", "Pre-submission validation engine verifies character counts, required fields, and radio selections."],
         ["Ready to Submit", "ready_to_submit", "Form is valid. In Review Mode, the extension pauses here for candidate inspection."],
@@ -320,16 +288,8 @@ if await quota_service.reserved_today(db, str(current_user.id)) >= daily_limit:
         ["Validation Failed", "Form validation failed and could not be corrected.", "Item marked 'Failed' with diagnostic error log."],
         ["Uncertain Outcome", "Submit clicked, but no confirmation receipt detected within 30s.", "Item parked in 'Uncertain Outcome'; candidate prompted to verify portal."],
       ),
-      h2("Redis distributed lease management"),
-      p("To guarantee that two workers or tabs never process the same application simultaneously, Applivo uses Redis distributed locks:"),
-      code(
-        `# Redis distributed lock key format
-claim:app:{application_id} -> { "run_id": "run_9a8b7c", "worker": "ext_worker_1", "leased_at": 1729761000 }
-# Time-to-Live: 120 seconds (auto-renewed while tab is actively working)`,
-        "bash",
-        "Redis distributed lock key",
-      ),
-      p("If the browser tab crashes or Chrome is forcefully quit, the lease expires after 120 seconds. The backend automatically reclaims the orphaned item and returns it to 'Queued'."),
+      h2("Automatic recovery for interrupted runs"),
+      p("To prevent duplicate work or orphaned locks if your computer sleeps or Chrome closes unexpectedly, each active application claim expires automatically after 120 seconds of inactivity. Any unstarted item is safely returned to 'Queued' so you can resume cleanly later."),
     ],
     related: ["starting-a-run", "submission-confirmation", "answers-and-validation"],
   },
@@ -344,28 +304,9 @@ claim:app:{application_id} -> { "run_id": "run_9a8b7c", "worker": "ext_worker_1"
       h2("The 4-step answer population sequence"),
       ol(
         "DOM Field Extraction: The injected content script inspects all visible `<form>` elements. It identifies textareas, inputs, and selects, extracting associated `<label>` text, `placeholder` strings, and HTML5 validation attributes (`required`, `maxlength`).",
-        "Context Assembly: The field metadata is sent to `/api/ext/answers`. The backend merges the candidate's verified profile data (skills, projects, experience) with the specific job requirements.",
-        "AI Synthesis: The managed LLM generates a concise, professional response tailored specifically to the question and constrained by the character limit.",
-        "Synthetic Keystroke Injection: The content script populates the field character-by-character with randomized delays (50-150ms), dispatching synthetic `input` and `change` events so modern reactive frontend frameworks recognize the new value.",
-      ),
-      h2("Human keystroke simulation code pattern"),
-      code(
-        `// Content script human-paced typing simulation (extension/content.js)
-async function simulateTyping(element, text) {
-  element.focus();
-  element.value = "";
-  for (let i = 0; i < text.length; i++) {
-    element.value += text[i];
-    element.dispatchEvent(new Event("input", { bubbles: true }));
-    // Random human typing delay between 50ms and 150ms
-    const delay = Math.floor(Math.random() * 100) + 50;
-    await new Promise(r => setTimeout(r, delay));
-  }
-  element.dispatchEvent(new Event("change", { bubbles: true }));
-  element.blur();
-}`,
-        "javascript",
-        "Synthetic typing emulation in content script",
+        "Context Assembly: Question prompts are matched on Applivo's servers with your verified profile data (skills, projects, experience) and target job requirements.",
+        "AI Synthesis: Applivo drafts a concise, professional response tailored to the question and character limits.",
+        "Natural Form Entry: The Applivo extension types answers cleanly into each field and triggers standard form validation events so modern web forms register every input.",
       ),
       h2("Strict safety and zero-hallucination rules"),
       ul(
@@ -374,7 +315,6 @@ async function simulateTyping(element, text) {
         "No Marketing Checkboxes: Applivo strictly refuses to check optional marketing, newsletter, or third-party partner consent checkboxes.",
         "Character Limit Safety: Answers exceeding portal `maxlength` bounds are truncated gracefully at word boundaries to prevent form submission rejections.",
       ),
-      note("Generated answers are derived entirely from your candidate profile. To improve answer depth and relevance, ensure your profile projects and work experience are thoroughly detailed."),
     ],
     related: ["answers-and-validation", "submission-confirmation", "unsupported-forms"],
   },
@@ -403,7 +343,6 @@ async function simulateTyping(element, text) {
         "Log in to Internshala and upload this PDF as your official profile resume.",
         "Launch your automation runs knowing that employers will receive your most optimized, up-to-date document.",
       ),
-      limit("If an employer listing explicitly requires a custom, non-standard file attachment (such as a design portfolio ZIP or video pitch), the extension will pause and prompt you to attach the file manually."),
     ],
     related: ["resume-management", "answers-and-validation", "unsupported-forms"],
   },
@@ -418,15 +357,15 @@ async function simulateTyping(element, text) {
       h2("The 4-stage submit gate"),
       ol(
         "Validation Check: The content script verifies that all required fields are satisfied and character limits are met.",
-        "Server-Side Authorization Check: The extension performs a server-side check against `/api/ext/runs/{id}/submit-check` to confirm daily quota availability and active candidate authorization.",
-        "Submit Action: The extension triggers the submit button click event in the background tab.",
-        "DOM Receipt Verification: The extension actively monitors the browser tab for explicit confirmation indicators.",
+        "Server-Side Authorization Check: Before submitting, Applivo performs a final server check confirming daily quota availability and active run authorization.",
+        "Submit Action: The Applivo extension submits the form inside the background tab.",
+        "Confirmation Receipt Verification: The extension waits for official portal confirmation before reporting completion.",
       ),
       h2("What counts as verified confirmation"),
       ul(
-        "Confirmation Modal: Appearance of the Internshala post-submission modal dialog (`#internshala_resume_success` or `.application-submitted-modal`).",
-        "Success Receipt Banner: A visible confirmation alert reading 'Application submitted successfully'.",
-        "URL Redirection: Browser navigation away from the form URL to `/student/applications` with matching job reference parameters.",
+        "Confirmation Modal: Appearance of the job portal's post-submission confirmation popup.",
+        "Success Receipt Banner: A visible confirmation banner indicating your application was submitted.",
+        "Submitted Page Navigation: Redirect to your submitted applications dashboard with the matching listing.",
       ),
       h2("The 'Uncertain Outcome' protocol"),
       p("If the submit button is clicked, but no confirmation banner or redirect is detected within 30 seconds:"),
@@ -436,7 +375,6 @@ async function simulateTyping(element, text) {
         "No Automatic Retry: Applivo strictly prohibits automated retries for uncertain applications, protecting candidates from duplicate submissions.",
         "Candidate Action: You are prompted to check your Internshala applications dashboard. If verified, you can mark it 'Applied' with one click in the Applivo drawer.",
       ),
-      warn("Never blind-retry an uncertain application. Retrying an application that already went through can send duplicate alerts to hiring managers, potentially leading to immediate disqualification."),
     ],
     related: ["run-queue-and-stages", "submission-results", "applications-troubleshooting"],
   },
@@ -474,7 +412,6 @@ async function simulateTyping(element, text) {
         ["Laptop went to sleep / Wi-Fi lost", "Network timeouts on active form.", "Restore Wi-Fi connection; click 'Resume Run' in extension popup."],
         ["Internshala portal layout updated", "Content script misses form selectors.", "Apply manually; report listing URL to support for selector update."],
       ),
-      warn("Applivo will never ask you to disable browser security headers, install untrusted proxy certificates, or reveal your Internshala password. Reject any external tool claiming to bypass platform security."),
     ],
     related: ["unsupported-forms", "extension-troubleshooting", "applications-troubleshooting"],
   },
@@ -503,7 +440,6 @@ async function simulateTyping(element, text) {
         "The Application Details Drawer logs the specific DOM selector or field that triggered the halt.",
         "The daily quota is NOT consumed for skipped or halted applications.",
       ),
-      limit("Applivo never reports an application as 'Applied' unless confirmed by the portal. Halted or unsupported forms will never appear in your 'Applied' column."),
     ],
     related: ["supported-sites", "login-expiry-and-captcha", "applications-troubleshooting"],
   },
@@ -554,9 +490,9 @@ async function simulateTyping(element, text) {
       ul(
         "Symptoms: Pinned extension icon shows gray badge; popup displays 'Not Connected' with 'Open Applivo' button.",
         "Likely Causes: Extension was just installed, pairing token expired (30-day lifetime), or token was revoked.",
-        "Diagnostic Steps: Open the extension popup; verify if build target matches your web app URL (Production vs Development).",
-        "Resolution: In the web app, navigate to `/extension/connect` while signed in. Click 'Connect Extension' and follow the pairing prompt. The popup will refresh to 'Connected'.",
-        "When to Contact Support: If pairing repeatedly reports 'Invalid handshake', clear `chrome.storage.local` by reloading the extension.",
+        "Diagnostic Steps: Open the extension popup to confirm it is enabled for your current Chrome profile and check the connection indicator.",
+        "Resolution: Open **Connections**, reconnect if needed, and re-install the extension from the Chrome Web Store if the toolbar icon stays inactive.",
+        "When to Contact Support: If pairing repeatedly reports an error across browser restarts.",
       ),
       h3("2. HTTP 402 / 'Active Subscription Required'"),
       ul(
@@ -569,10 +505,10 @@ async function simulateTyping(element, text) {
       h3("3. Deploy Button Does Nothing / Extension Remains Idle"),
       ul(
         "Symptoms: Clicking 'Start Run' creates a run on the website, but the extension never opens a background tab.",
-        "Likely Causes: Extension is disabled in `chrome://extensions`, background service worker went inactive, or host origin mismatch.",
-        "Diagnostic Steps: Open `chrome://extensions` and verify that 'Applivo' is toggled ON. Click 'Inspect views: service worker' to check console errors.",
-        "Resolution: Click the reload icon on the extension card in `chrome://extensions`. Refresh the Applivo web app and re-launch Deploy.",
-        "When to Contact Support: If service worker console displays persistent WebSocket or fetch errors.",
+        "Likely Causes: Chrome profile mismatch, extension toggled off in Chrome's extension manager, or browser was offline when starting the run.",
+        "Diagnostic Steps: Open Chrome's Extensions menu from the toolbar puzzle icon and confirm **Applivo** is enabled and pinned.",
+        "Resolution: Refresh the Applivo web app tab, check extension connection status from the popup, and re-launch Deploy.",
+        "When to Contact Support: If the run stays idle while your internet connection and portal session are both active.",
       ),
       h3("4. Applications Pause Immediately with 'Needs Attention'"),
       ul(
@@ -590,13 +526,13 @@ async function simulateTyping(element, text) {
         "Resolution: Click 'Stop Run'. The unstarted applications will safely return to 'Queued'. Click 'Deploy' to start a fresh run with a new background tab.",
         "When to Contact Support: Not applicable; expected browser recovery behavior.",
       ),
-      h3("6. Handshake Loop / Pairing Never Completes"),
+      h3("6. Pairing Never Completes / Repeatedly Redirects"),
       ul(
-        "Symptoms: Clicking 'Connect' reloads the page repeatedly without connecting.",
-        "Likely Causes: Mismatch between extension build target and web app origin (e.g. running production extension build against `http://localhost:3000`).",
-        "Diagnostic Steps: Check extension popup footer for build environment.",
-        "Resolution: If running locally, compile the dev build using `python3 extension/build.py --dev` and load `extension/dist-dev` into Chrome.",
-        "When to Contact Support: If origin matches but handshake continues to loop.",
+        "Symptoms: Clicking 'Connect' reloads the page without switching the popup to 'Connected'.",
+        "Likely Causes: Stale browser session, blocked cookies, or using two different Chrome profiles between the popup and web app.",
+        "Diagnostic Steps: Confirm you are signed in at `https://applivo.in` in the same Chrome window where Applivo is installed.",
+        "Resolution: Sign out and back in to Applivo, then re-open **Connections** and click **Connect Extension** once more. If needed, reinstall Applivo from the Chrome Web Store.",
+        "When to Contact Support: If pairing continues to fail in an up-to-date Chrome profile with standard cookie settings.",
       ),
       h2("Safe diagnostic hygiene"),
       p("When requesting assistance from support or community channels, provide the extension version, the exact stage where the run halted, and the diagnostic error message. Never share passwords, session cookies, or extension tokens."),

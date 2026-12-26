@@ -61,14 +61,17 @@ export function timeAgo(date: string | Date | null | undefined): string {
   return formatDate(date);
 }
 
+/** A "High match", for every user. The server counts with the same number (app/services/skill_match.py). */
+export const HIGH_MATCH = 60;
+
 export function getMatchColor(score: number): string {
-  if (score >= 75) return "match-high";
+  if (score >= HIGH_MATCH) return "match-high";
   if (score >= 50) return "match-medium";
   return "match-low";
 }
 
 export function getMatchBadgeClass(score: number): string {
-  if (score >= 75) return "bg-white/10 text-white border border-white/20";
+  if (score >= HIGH_MATCH) return "bg-white/10 text-white border border-white/20";
   if (score >= 50) return "bg-white/5 text-zinc-300 border border-white/10";
   return "bg-zinc-800/10 text-zinc-500 border border-white/5";
 }

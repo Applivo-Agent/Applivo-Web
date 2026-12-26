@@ -35,7 +35,8 @@ interface ExtensionContextType {
   busy: boolean;
   connect: () => Promise<boolean>;
   disconnect: () => Promise<void>;
-  refresh: () => Promise<void>;
+  /** Ask the extension again; resolves with the status it reported. */
+  refresh: () => Promise<ExtensionStatus>;
   /** Live state of the apply run the extension is doing in the background. */
   run: RunState | null;
   getQueue: () => Promise<QueueReply>;
@@ -43,6 +44,7 @@ interface ExtensionContextType {
   startRun: (runId: string) => Promise<StartReply>;
   stopRun: () => Promise<void>;
   syncMessages: () => Promise<SyncMessagesReply>;
+  syncApplied: () => Promise<void>;
 }
 
 const ExtensionContext = createContext<ExtensionContextType | null>(null);
@@ -75,10 +77,11 @@ function toStatus(s: ExtensionState | null): ExtensionStatus {
 }
 
 export function ExtensionProvider({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const qc = useQueryClient();
   const { refresh: refreshPlan } = useSubscription();
   const refreshPlanRef = useRef(refreshPlan);
+  const changedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   refreshPlanRef.current = refreshPlan;
   const [info, setInfo] = useState<ExtensionState | null>(null);
   const [status, setStatus] = useState<ExtensionStatus>("checking");
@@ -90,8 +93,10 @@ export function ExtensionProvider({ children }: { children: React.ReactNode }) {
     setStatus(toStatus(s));
   }, []);
 
-  const refresh = useCallback(async () => {
-    apply(await bridgeRequest("getState"));
+  const refresh = useCallback(async (): Promise<ExtensionStatus> => {
+    const s = await bridgeRequest<ExtensionState>("getState");
+    apply(s);
+    return toStatus(s);
   }, [apply]);
 
   const connect = useCallback(async (): Promise<boolean> => {
@@ -121,8 +126,7 @@ export function ExtensionProvider({ children }: { children: React.ReactNode }) {
         window.location.assign("/subscription?return_to=" + encodeURIComponent("/extension/connect"));
         return false;
       }
-      if (res?.pending) toast.info(res.message ?? "Approve the connection in the Applivo extension window.");
-      else await refresh();
+      if (!res?.pending) await refresh();      // pending: the extension's own pop-up is already asking on this page
       try { localStorage.removeItem(AUTO_KEY); } catch {}
       return !!res?.ok;
     } catch {
@@ -160,8 +164,12 @@ export function ExtensionProvider({ children }: { children: React.ReactNode }) {
       if (type === "run") setRun(payload as RunState);
       else if (type === "changed") {
         // The extension recorded an application or the user edited something in its card: show it here without a reload.
-        void qc.invalidateQueries({ predicate: (q) => LIVE_KEYS.some((k) => String(q.queryKey[0]).startsWith(k)) });
-        void refreshPlanRef.current();
+        // During a run this comes every few seconds: once per four seconds is live enough.
+        if (!changedTimer.current) changedTimer.current = setTimeout(() => {
+          changedTimer.current = null;
+          void qc.invalidateQueries({ predicate: (q) => LIVE_KEYS.some((k) => String(q.queryKey[0]).startsWith(k)) });
+          void refreshPlanRef.current();
+        }, 4000);
       }
       else apply(payload as ExtensionState);
     });
@@ -203,6 +211,19 @@ export function ExtensionProvider({ children }: { children: React.ReactNode }) {
     if (r) setRun(r);
   }, []);
 
+  /** Reads which internships were already applied to on Internshala, so they are not collected or queued again. Best effort. */
+  const syncApplied = useCallback(async (): Promise<void> => {
+    if (status !== "connected") return;
+    // At most 45 s: the first reading of a long list. If it takes longer it goes on in the background and cleans the queue when it is done.
+    const res = await bridgeRequest<{ ok: boolean; error?: string }>("syncApplied", undefined, 45000, 2000);
+    if (res?.error === "not_supported") {
+      toast.info("Reload the Applivo extension", {
+        id: "extension-outdated", duration: 15000,
+        description: "This version cannot tell which jobs you already applied to. In chrome://extensions, press reload on Applivo, then refresh this page.",
+      });
+    }
+  }, [status]);
+
   const syncMessages = useCallback(async (): Promise<SyncMessagesReply> => {
     if (status === "not_installed") {
       return {
@@ -231,6 +252,23 @@ export function ExtensionProvider({ children }: { children: React.ReactNode }) {
 
   // No auto-connect: pairing is always started by the user (the Connect button) and approved in the extension's own window.
 
+  // One browser, two accounts: an extension still linked to somebody else must not fill forms with their profile or use
+  // their plan. It is unlinked, and this account can then connect it.
+  const unlinked = useRef<string | null>(null);
+  const myEmail = user?.email?.trim().toLowerCase();
+  const linkedEmail = info?.connected ? info.email?.trim().toLowerCase() : undefined;
+  useEffect(() => {
+    if (!myEmail || !linkedEmail) return;
+    if (myEmail === linkedEmail) { unlinked.current = null; return; }
+    if (unlinked.current === linkedEmail) return;                 // asked once; the extension did not let go
+    unlinked.current = linkedEmail;
+    void bridgeRequest("disconnect", undefined, 6000).then((s) => {
+      if (!s) return;
+      apply(s);
+      toast.info("The extension was linked to another account.", { description: "We disconnected it. Connect it again to use it with this account." });
+    });
+  }, [myEmail, linkedEmail, apply]);
+
   // Signing out of Applivo also detaches the extension from this account.
   const wasAuthed = useRef(false);
   useEffect(() => {
@@ -241,7 +279,7 @@ export function ExtensionProvider({ children }: { children: React.ReactNode }) {
   }, [isAuthenticated, apply]);
 
   return (
-    <ExtensionContext.Provider value={{ status, info, busy, connect, disconnect, refresh, run, getQueue, startRun, stopRun, syncMessages }}>
+    <ExtensionContext.Provider value={{ status, info, busy, connect, disconnect, refresh, run, getQueue, startRun, stopRun, syncMessages, syncApplied }}>
       {children}
     </ExtensionContext.Provider>
   );

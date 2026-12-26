@@ -48,7 +48,7 @@ export function Timeline({
 
             <div className="space-y-0.5">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <span className="text-[13px] font-medium text-white">{item.event}</span>
+                <span className="text-[12px] font-medium text-white">{item.event}</span>
                 {item.at && (
                   <span className="text-[11px] text-zinc-500 tabular-nums">
                     {new Date(item.at).toLocaleString()}
@@ -56,7 +56,7 @@ export function Timeline({
                 )}
               </div>
               {item.detail && (
-                <div className="text-[11.5px] text-zinc-400 leading-normal">
+                <div className="text-[11px] text-zinc-400 leading-normal">
                   {item.detail}
                 </div>
               )}

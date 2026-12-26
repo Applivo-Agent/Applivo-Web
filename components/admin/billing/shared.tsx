@@ -10,9 +10,9 @@ export const day = (iso: string | null | undefined) =>
   iso ? new Date(iso).toLocaleDateString([], { timeZone: "UTC", year: "numeric", month: "short", day: "numeric" }) : "—";
 
 export const card = "rounded-xl border border-[var(--app-border)] bg-[var(--app-card)]";
-export const th = "px-3 py-2 text-[11.5px] font-medium text-[var(--app-text-dim)] whitespace-nowrap";
-export const td = "px-3 py-2 text-[13px] text-zinc-200";
-export const ctl = "h-8 rounded-md bg-transparent border border-[var(--app-border-strong)] px-2.5 text-[13px] text-zinc-200 outline-none focus:border-white/35";
+export const th = "px-3 py-2 text-[11px] font-medium text-[var(--app-text-dim)] whitespace-nowrap";
+export const td = "px-3 py-2 text-[12px] text-zinc-200";
+export const ctl = "h-8 rounded-md bg-transparent border border-[var(--app-border-strong)] px-2.5 text-[12px] text-zinc-200 outline-none focus:border-white/35";
 
 export type Tone = "success" | "warning" | "danger" | "neutral" | "purple" | "info";
 export function Pill({ tone = "neutral", children, title }: { tone?: Tone; children: React.ReactNode; title?: string }) {
@@ -29,8 +29,8 @@ export const DISPLAY_TONE: Record<string, Tone> = { paid: "success", refunded: "
 export function StateMessage({ kind, title, detail, action }: { kind: "empty" | "error" | "loading"; title: string; detail?: string; action?: React.ReactNode }) {
   return (
     <div className={cn("px-6 py-10 text-center", card)}>
-      <p className={cn("text-[13px] font-medium", kind === "error" ? "text-rose-300" : "text-zinc-200")}>{title}</p>
-      {detail && <p className="mt-1 text-[12px] text-[var(--app-text-dim)] max-w-xl mx-auto">{detail}</p>}
+      <p className={cn("text-[12px] font-medium", kind === "error" ? "text-rose-300" : "text-zinc-200")}>{title}</p>
+      {detail && <p className="mt-1 text-[11px] text-[var(--app-text-dim)] max-w-xl mx-auto">{detail}</p>}
       {action && <div className="mt-3">{action}</div>}
     </div>
   );

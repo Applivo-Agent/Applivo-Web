@@ -1,5 +1,6 @@
 "use client";
 
+import { VendorLogo, vendorOf } from "@/components/admin/ui/vendor-logo";
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
@@ -7,9 +8,7 @@ import {
   Download,
   Loader2,
   RefreshCw,
-  Bot,
   ArrowRight,
-  Shield,
   Cpu,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -127,10 +126,10 @@ export function AiLogs() {
   return (
     <div className="space-y-4 animate-in fade-in duration-150">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-2 border-b border-white/[0.06]">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
-          <h1 className="text-[length:var(--fs-title)] font-normal leading-7 text-white tracking-[-0.01em]">AI Request Logs</h1>
-          <p className="text-[12px] text-zinc-400 mt-0.5 truncate">
+          <h1 className="text-[16px] font-semibold leading-6 tracking-tight text-white">AI Request Logs</h1>
+          <p className="mt-0.5 text-[12px] text-zinc-400">
             Low-level execution logs per provider attempt. Prompts and completions are omitted for user privacy.
           </p>
         </div>
@@ -138,14 +137,14 @@ export function AiLogs() {
         <div className="flex items-center gap-2">
           <button
             onClick={() => q.refetch()}
-            className="flex items-center gap-1.5 h-8 px-3 rounded-md border border-[var(--app-border-strong,rgba(255,255,255,0.08))] bg-[var(--app-card)] hover:bg-[var(--sx-bg-202022)] text-zinc-300 text-[12px] font-medium transition-colors"
+            className="flex items-center gap-1.5 h-8 px-3 rounded-md border border-[var(--app-border-strong,rgba(255,255,255,0.08))] bg-[var(--app-card)] hover:bg-[var(--sx-bg-202022)] text-zinc-300 text-[11px] font-medium transition-colors"
           >
             <RefreshCw className={cn("h-3.5 w-3.5", q.isFetching && "animate-spin")} />
             <span>Refresh</span>
           </button>
           <button
             onClick={exportCsv}
-            className="flex items-center gap-1.5 h-8 px-3 rounded-md bg-white/[0.05] hover:bg-white/[0.09] border border-white/10 text-white text-[12px] font-medium transition-colors"
+            className="flex items-center gap-1.5 h-8 px-3 rounded-md bg-white/[0.05] hover:bg-white/[0.09] border border-white/10 text-white text-[11px] font-medium transition-colors"
           >
             <Download className="h-3.5 w-3.5" />
             <span>Export CSV</span>
@@ -161,7 +160,7 @@ export function AiLogs() {
             setApplied(v);
             setPage(1);
           }}
-          placeholder="Search request ID, user email, model, error..."
+          placeholder="Request ID, Langfuse trace ID, user ID or email, model, error..."
           className="flex-1 min-w-[220px] max-w-sm"
         />
 
@@ -180,7 +179,7 @@ export function AiLogs() {
             key={k}
             onClick={() => { setDrill((d) => { const n = { ...d }; delete n[k]; return n; }); setPage(1); }}
             title="Remove filter"
-            className="h-8 px-2.5 rounded-md bg-white/[0.04] border border-[var(--app-border-strong)] text-[11.5px] text-zinc-200 hover:bg-white/[0.08] flex items-center gap-1"
+            className="h-8 px-2.5 rounded-md bg-white/[0.04] border border-[var(--app-border-strong)] text-[11px] text-zinc-200 hover:bg-white/[0.08] flex items-center gap-1"
           >
             {k === "user_id" ? "user" : k.replace("_", " ")}: {chipText(k, v)} ×
           </button>
@@ -206,7 +205,7 @@ export function AiLogs() {
             setOutcome(e.target.value);
             setPage(1);
           }}
-          className="h-8 px-2.5 rounded-md bg-[var(--app-nested,#18181b)] border border-[var(--app-border-strong,rgba(255,255,255,0.08))] text-[12px] text-zinc-300 outline-none focus:border-zinc-500 transition-colors"
+          className="h-8 px-2.5 rounded-md bg-[var(--app-nested,#18181b)] border border-[var(--app-border-strong,rgba(255,255,255,0.08))] text-[11px] text-zinc-300 outline-none focus:border-zinc-500 transition-colors"
         >
           <option value="">All outcomes</option>
           <option value="ok">Success (200 OK)</option>
@@ -219,14 +218,14 @@ export function AiLogs() {
             setFallback(e.target.value);
             setPage(1);
           }}
-          className="h-8 px-2.5 rounded-md bg-[var(--app-nested,#18181b)] border border-[var(--app-border-strong,rgba(255,255,255,0.08))] text-[12px] text-zinc-300 outline-none focus:border-zinc-500 transition-colors"
+          className="h-8 px-2.5 rounded-md bg-[var(--app-nested,#18181b)] border border-[var(--app-border-strong,rgba(255,255,255,0.08))] text-[11px] text-zinc-300 outline-none focus:border-zinc-500 transition-colors"
         >
           <option value="">All routes</option>
           <option value="yes">Fallback routing</option>
           <option value="no">Primary only</option>
         </select>
 
-        <label className="flex items-center gap-1.5 text-[12px] text-zinc-400 cursor-pointer select-none">
+        <label className="flex items-center gap-1.5 text-[11px] text-zinc-400 cursor-pointer select-none">
           <input
             type="checkbox"
             checked={includeTest}
@@ -245,18 +244,18 @@ export function AiLogs() {
         {q.isLoading ? (
           <div className="py-8 text-center text-zinc-500 flex flex-col items-center">
             <Loader2 className="h-4 w-4 animate-spin text-zinc-500 mb-1.5" />
-            <p className="text-[13px]">Loading AI logs...</p>
+            <p className="text-[12px]">Loading AI logs...</p>
           </div>
         ) : q.isError ? (
-          <div className="p-3 text-rose-400 text-[12px]">
+          <div className="p-3 text-rose-400 text-[11px]">
             {getErrorMessage(q.error, "Failed to load logs")}
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-[13px] border-collapse">
+            <table className="w-full text-left text-[12px] border-collapse">
               <thead>
-                <tr className="h-8 border-b border-white/[0.08] text-[11.5px] font-medium text-zinc-400 normal-case">
-                  <th className="py-2 px-3.5 first:pl-0">Logged time</th>
+                <tr className="h-8 border-b border-white/[0.08] text-[11px] font-medium text-zinc-400">
+                  <th className="py-2 px-3.5 first:pl-0">Your local time</th>
                   <th className="py-2 px-3">Request ID</th>
                   <th className="py-2 px-3">User</th>
                   <th className="py-2 px-3">Task / Endpoint</th>
@@ -271,7 +270,7 @@ export function AiLogs() {
               <tbody className="divide-y divide-white/[0.04]">
                 {q.data!.items.length === 0 ? (
                   <tr>
-                    <td colSpan={10} className="py-8 text-center text-[13px] text-zinc-500">
+                    <td colSpan={10} className="py-8 text-center text-[12px] text-zinc-500">
                       No matching AI requests found in this window
                     </td>
                   </tr>
@@ -282,10 +281,10 @@ export function AiLogs() {
                       onClick={() => item.request_id && setSelectedRequestId(item.request_id)}
                       className="h-9 hover:bg-white/[0.03] cursor-pointer transition-colors"
                     >
-                      <td className="py-2 px-3.5 first:pl-0 tabular-nums text-[11.5px] text-zinc-400 whitespace-nowrap">
+                      <td className="py-2 px-3.5 first:pl-0 tabular-nums text-[11px] text-zinc-400 whitespace-nowrap">
                         {new Date(item.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
                       </td>
-                      <td className="py-2 px-3 font-mono text-[11px] text-zinc-300">
+                      <td className="py-2 px-3 tabular-nums text-[11px] text-zinc-300">
                         {item.request_id ? (
                           <span className="hover:text-white underline decoration-white/20">
                             {item.request_id.slice(0, 8)}...
@@ -295,7 +294,7 @@ export function AiLogs() {
                           "—"
                         )}
                       </td>
-                      <td className="py-2 px-3 text-zinc-300 text-[12px] truncate max-w-[150px]">
+                      <td className="py-2 px-3 text-zinc-300 text-[11px] truncate max-w-[150px]">
                         {item.user_email || "system"}
                       </td>
                       <td className="py-2 px-3 text-zinc-300 font-medium whitespace-nowrap">
@@ -341,7 +340,7 @@ export function AiLogs() {
 
         {/* Server-side Pagination Footer */}
         {q.data && (
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2.5 mt-2.5 border-t border-white/[0.04] text-[12px] text-zinc-400">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2.5 mt-2.5 border-t border-white/[0.04] text-[11px] text-zinc-400">
             <span>
               Showing {q.data.items.length} of {q.data.total.toLocaleString()} attempts (costs prefixed with ~ are estimates)
             </span>
@@ -349,17 +348,17 @@ export function AiLogs() {
               <button
                 disabled={page <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="h-8 px-3 rounded-md bg-[var(--app-card)] hover:bg-[var(--sx-bg-202022)] border border-[var(--app-border-strong,rgba(255,255,255,0.08))] text-zinc-300 disabled:opacity-40 text-[12px] font-medium transition-colors"
+                className="h-8 px-3 rounded-md bg-[var(--app-card)] hover:bg-[var(--sx-bg-202022)] border border-[var(--app-border-strong,rgba(255,255,255,0.08))] text-zinc-300 disabled:opacity-40 text-[11px] font-medium transition-colors"
               >
                 Previous
               </button>
-              <span className="tabular-nums text-zinc-300 px-1.5 font-medium text-[12px]">
+              <span className="tabular-nums text-zinc-300 px-1.5 font-medium text-[11px]">
                 {page} / {pages}
               </span>
               <button
                 disabled={page >= pages}
                 onClick={() => setPage((p) => Math.min(pages, p + 1))}
-                className="h-8 px-3 rounded-md bg-[var(--app-card)] hover:bg-[var(--sx-bg-202022)] border border-[var(--app-border-strong,rgba(255,255,255,0.08))] text-zinc-300 disabled:opacity-40 text-[12px] font-medium transition-colors"
+                className="h-8 px-3 rounded-md bg-[var(--app-card)] hover:bg-[var(--sx-bg-202022)] border border-[var(--app-border-strong,rgba(255,255,255,0.08))] text-zinc-300 disabled:opacity-40 text-[11px] font-medium transition-colors"
               >
                 Next
               </button>
@@ -414,7 +413,7 @@ function GenerationDetailsDrawer({
       {q.isLoading ? (
         <div className="py-20 text-center text-zinc-500">
           <Loader2 className="h-6 w-6 animate-spin mx-auto mb-2 text-zinc-500" />
-          <p className="text-[13px]">Tracing request attempts...</p>
+          <p className="text-[12px]">Tracing request attempts...</p>
         </div>
       ) : q.data ? (
         <div className="space-y-4">
@@ -432,30 +431,31 @@ function GenerationDetailsDrawer({
 
           {/* Provider Waterfall Component (Routing → Provider → Generation) */}
           <div className="p-3 rounded-lg bg-white/[0.02] border border-white/[0.06] space-y-2.5">
-            <div className="text-[10.5px] font-medium uppercase tracking-[0.06em] text-zinc-500">
+            <div className="text-[11px] font-medium text-zinc-500">
               Provider Execution Waterfall
             </div>
-            <div className="flex items-center gap-1.5 text-[11.5px]">
+            <div className="flex items-center gap-1.5 text-[11px]">
               <div className="px-2.5 py-1 rounded-md bg-white/[0.04] border border-[var(--app-border-strong)] text-zinc-200 font-medium flex items-center gap-1">
-                <Shield className="h-3 w-3" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/logo-icon.png" alt="" className="h-3.5 w-3.5 object-contain" />
                 <span>Applivo Gateway</span>
               </div>
               <ArrowRight className="h-3 w-3 text-zinc-600" />
               <div className="px-2.5 py-1 rounded-md bg-white/[0.04] border border-[var(--app-border-strong)] text-zinc-200 font-medium flex items-center gap-1">
-                <Cpu className="h-3 w-3" />
+                {vendorOf(primaryAttempt?.upstream_provider || primaryAttempt?.provider) ? <VendorLogo name={primaryAttempt?.upstream_provider || primaryAttempt?.provider} /> : <Cpu className="h-3.5 w-3.5" />}
                 <span>{primaryAttempt?.upstream_provider || primaryAttempt?.provider || "OpenRouter"}</span>
               </div>
               <ArrowRight className="h-3 w-3 text-zinc-600" />
               <div className="px-2.5 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 font-medium flex items-center gap-1">
-                <Bot className="h-3 w-3" />
+                <VendorLogo name={lastAttempt?.model} />
                 <span>{lastAttempt?.model.split("/").pop()}</span>
               </div>
             </div>
           </div>
 
           {/* Request Overview Key/Value list */}
-          <div className="p-3 rounded-lg bg-white/[0.02] border border-white/[0.06] space-y-2 text-[12px]">
-            <div className="text-[10.5px] font-medium uppercase tracking-[0.06em] text-zinc-500 mb-1.5">
+          <div className="p-3 rounded-lg bg-white/[0.02] border border-white/[0.06] space-y-2 text-[11px]">
+            <div className="text-[11px] font-medium text-zinc-500 mb-1.5">
               Request Metadata
             </div>
             <div className="flex justify-between items-center py-1 border-b border-white/[0.04]">
@@ -489,13 +489,13 @@ function GenerationDetailsDrawer({
 
           {/* Individual Attempts */}
           <div className="space-y-2.5">
-            <div className="text-[10.5px] font-medium uppercase tracking-[0.06em] text-zinc-500">
+            <div className="text-[11px] font-medium text-zinc-500">
               Attempt Trace Log ({attempts.length})
             </div>
             {attempts.map((att) => (
               <div
                 key={att.id}
-                className="p-2.5 rounded-lg bg-white/[0.02] border border-white/[0.06] space-y-1.5 text-[12px]"
+                className="p-2.5 rounded-lg bg-white/[0.02] border border-white/[0.06] space-y-1.5 text-[11px]"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
@@ -508,7 +508,7 @@ function GenerationDetailsDrawer({
                   <span className="tabular-nums text-zinc-400 text-[11px]">{att.latency_ms}ms</span>
                 </div>
 
-                <div className="text-zinc-400 text-[11.5px]">
+                <div className="text-zinc-400 text-[11px]">
                   <span className="text-white font-medium">{att.provider}</span>
                   {att.upstream_provider && <span> via {att.upstream_provider}</span>}
                   <span> • {att.model}</span>

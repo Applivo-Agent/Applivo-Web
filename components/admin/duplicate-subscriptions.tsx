@@ -58,18 +58,18 @@ export function DuplicateSubscriptions() {
     <div className="space-y-4 animate-in fade-in duration-150">
       <Link
         href="/admin/subscriptions"
-        className="inline-flex items-center gap-1.5 text-[12px] text-zinc-400 hover:text-white transition-colors"
+        className="inline-flex items-center gap-1.5 text-[11px] text-zinc-400 hover:text-white transition-colors"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
         <span>Back to Subscriptions</span>
       </Link>
 
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-2 border-b border-white/[0.06]">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
-          <h1 className="text-[length:var(--fs-title)] font-normal leading-7 text-white tracking-[-0.01em]">
+          <h1 className="text-[16px] font-semibold leading-6 tracking-tight text-white">
             Duplicate Active Subscriptions
           </h1>
-          <p className="text-[11.5px] text-zinc-500 font-normal mt-0.5">
+          <p className="mt-0.5 text-[12px] text-zinc-400">
             Resolve overlapping autopay mandates. Users should hold only one active plan.
           </p>
         </div>
@@ -77,7 +77,7 @@ export function DuplicateSubscriptions() {
         <button
           disabled={q.isFetching}
           onClick={() => setCheck(true)}
-          className="flex items-center gap-1.5 h-7 px-2.5 rounded-lg border border-white/10 hover:bg-white/5 text-zinc-300 text-[11.5px] font-medium transition-colors w-fit disabled:opacity-50"
+          className="flex items-center gap-1.5 h-7 px-2.5 rounded-lg border border-white/10 hover:bg-white/5 text-zinc-300 text-[11px] font-medium transition-colors w-fit disabled:opacity-50"
         >
           <RefreshCw className={cn("h-3.5 w-3.5", q.isFetching && "animate-spin")} />
           <span>{check ? "Provider State Verified" : "Check Each with Razorpay"}</span>
@@ -85,7 +85,7 @@ export function DuplicateSubscriptions() {
       </div>
 
       {!check && (
-        <div className="px-3 py-2 rounded-lg bg-white/[0.02] border border-white/[0.06] text-[11.5px] text-zinc-400">
+        <div className="px-3 py-2 rounded-lg bg-white/[0.02] border border-white/[0.06] text-[11px] text-zinc-400">
           Proposals below currently rely on local DB state only. Click &ldquo;Check Each with Razorpay&rdquo; above to verify live upstream payment status.
         </div>
       )}
@@ -93,12 +93,12 @@ export function DuplicateSubscriptions() {
       {q.isLoading && (
         <div className="py-16 text-center text-zinc-500">
           <Loader2 className="h-5 w-5 animate-spin mx-auto mb-2 text-zinc-500" />
-          <p className="text-[12px]">Scanning for duplicate active subscriptions...</p>
+          <p className="text-[11px]">Scanning for duplicate active subscriptions...</p>
         </div>
       )}
 
       {q.isError && (
-        <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-300 text-[13px]">
+        <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-300 text-[12px]">
           {getErrorMessage(q.error, "Failed to load duplicate subscriptions")}
         </div>
       )}
@@ -106,8 +106,8 @@ export function DuplicateSubscriptions() {
       {q.data && q.data.groups.length === 0 && (
         <div className="py-12 text-center text-zinc-500">
           <CheckCircle2 className="h-6 w-6 text-emerald-400 mx-auto mb-1.5" />
-          <p className="text-[13px] font-semibold text-white">No Duplicate Subscriptions Found</p>
-          <p className="text-[11.5px] text-zinc-500 mt-0.5">Every active subscriber holds exactly one plan.</p>
+          <p className="text-[12px] font-semibold text-white">No Duplicate Subscriptions Found</p>
+          <p className="text-[11px] text-zinc-500 mt-0.5">Every active subscriber holds exactly one plan.</p>
         </div>
       )}
 
@@ -160,23 +160,23 @@ function GroupCard({ group }: { group: Group }) {
         <div>
           <Link
             href={`/admin/users/detail/?id=${group.user_id}`}
-            className="text-[13px] font-semibold text-white hover:underline"
+            className="text-[12px] font-semibold text-white hover:underline"
           >
             {group.user_email}
           </Link>
-          <span className="text-[11.5px] text-zinc-500 ml-2 tabular-nums">
+          <span className="text-[11px] text-zinc-500 ml-2 tabular-nums">
             ({group.subscriptions.length} active subscription rows)
           </span>
         </div>
-        <div className="text-[11.5px] text-zinc-400">
-          Suggested Keep: <span className="font-mono text-white font-medium">{group.proposal.keep_id.slice(0, 8)}</span> — {group.proposal.basis}
+        <div className="text-[11px] text-zinc-400">
+          Suggested Keep: <span className="tabular-nums text-white font-medium">{group.proposal.keep_id.slice(0, 8)}</span> — {group.proposal.basis}
         </div>
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-[13px] border-collapse">
+        <table className="w-full text-left text-[12px] border-collapse">
           <thead>
-            <tr className="border-b border-white/[0.06] h-8 text-[11px] font-medium text-zinc-500 normal-case">
+            <tr className="border-b border-white/[0.06] h-8 text-[11px] font-medium text-zinc-500">
               <th className="py-1 px-3 first:pl-0 font-medium">Keep Selection</th>
               <th className="py-1 px-3 font-medium">Subscription Row</th>
               <th className="py-1 px-3 font-medium">Razorpay Mandate ID</th>
@@ -204,7 +204,7 @@ function GroupCard({ group }: { group: Group }) {
                       onChange={() => setKeep(s.id)}
                       className="accent-white"
                     />
-                    <span className="text-[11.5px] font-medium text-white">{s.id === keep ? "Preserve" : "Cancel"}</span>
+                    <span className="text-[11px] font-medium text-white">{s.id === keep ? "Preserve" : "Cancel"}</span>
                   </label>
                 </td>
                 <td className="py-1 px-3 text-zinc-300">
@@ -213,12 +213,12 @@ function GroupCard({ group }: { group: Group }) {
                 <td className="py-1 px-3 text-zinc-400">
                   {s.razorpay_subscription_id ? <CopyId id={s.razorpay_subscription_id} /> : "—"}
                 </td>
-                <td className="py-1 px-3 tabular-nums text-zinc-400 text-[11.5px]">{d(s.start_date)}</td>
-                <td className="py-1 px-3 tabular-nums text-zinc-400 text-[11.5px]">{d(s.end_date)}</td>
+                <td className="py-1 px-3 tabular-nums text-zinc-400 text-[11px]">{d(s.start_date)}</td>
+                <td className="py-1 px-3 tabular-nums text-zinc-400 text-[11px]">{d(s.end_date)}</td>
                 <td className="py-1 px-3 tabular-nums text-zinc-300">
                   {s.confirmed_payments} / {s.linked_payments}
                 </td>
-                <td className="py-1 px-3 last:pr-0 text-[11.5px]">
+                <td className="py-1 px-3 last:pr-0 text-[11px]">
                   {!s.provider ? (
                     <span className="text-zinc-500">Not checked</span>
                   ) : !s.provider.checked ? (
@@ -243,12 +243,12 @@ function GroupCard({ group }: { group: Group }) {
       </div>
 
       {result ? (
-        <div className="p-3 rounded-lg bg-white/[0.02] border border-white/[0.06] space-y-1.5 text-[11.5px]">
+        <div className="p-3 rounded-lg bg-white/[0.02] border border-white/[0.06] space-y-1.5 text-[11px]">
           <span className="font-semibold text-white">Reconciliation Outcome:</span>
           {result.results.map((r) => (
             <div
               key={r.id}
-              className={cn("font-mono text-[11.5px]", r.local === "cancelled" ? "text-emerald-400" : "text-rose-400")}
+              className={cn("tabular-nums text-[11px]", r.local === "cancelled" ? "text-emerald-400" : "text-rose-400")}
             >
               {r.id.slice(0, 8)}: upstream {r.upstream}, local {r.local}
               {r.error ? ` — error: ${r.error}` : ""}
@@ -259,17 +259,17 @@ function GroupCard({ group }: { group: Group }) {
         <div className="space-y-2.5 pt-1">
           <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-2.5 items-end">
             <div className="space-y-1">
-              <label className="text-[11.5px] font-medium text-zinc-300">
+              <label className="text-[11px] font-medium text-zinc-300">
                 Audit Reason (Required for cancellation)
               </label>
               <input
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 placeholder="e.g. duplicate autopay mandate from repeated signups"
-                className="w-full h-7 px-2.5 rounded-lg bg-white/[0.03] border border-white/10 text-[13px] text-white outline-none focus:border-white/20"
+                className="w-full h-7 px-2.5 rounded-lg bg-white/[0.03] border border-white/10 text-[12px] text-white outline-none focus:border-white/20"
               />
             </div>
-            <label className="flex items-center gap-2 text-[11.5px] text-zinc-300 cursor-pointer select-none pb-1">
+            <label className="flex items-center gap-2 text-[11px] text-zinc-300 cursor-pointer select-none pb-1">
               <input
                 type="checkbox"
                 checked={upstream}
@@ -285,20 +285,20 @@ function GroupCard({ group }: { group: Group }) {
             <button
               disabled={!reason.trim()}
               onClick={() => setConfirming(true)}
-              className="inline-flex items-center gap-1.5 h-7 px-3 rounded-lg bg-white text-black font-semibold text-[11.5px] hover:bg-zinc-200 transition-colors disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 h-7 px-3 rounded-lg bg-white text-black font-semibold text-[11px] hover:bg-zinc-200 transition-colors disabled:opacity-40"
             >
               <ShieldCheck className="h-3.5 w-3.5" />
               <span>Review Reconciliation Proposal…</span>
             </button>
           ) : (
-            <div className="p-3 rounded-lg bg-amber-500/[0.08] border border-amber-500/30 text-[12px] text-amber-200 space-y-2.5 animate-in fade-in">
+            <div className="p-3 rounded-lg bg-amber-500/[0.08] border border-amber-500/30 text-[11px] text-amber-200 space-y-2.5 animate-in fade-in">
               <div className="font-semibold text-white flex items-center gap-2">
                 <AlertTriangle className="h-3.5 w-3.5 text-amber-400" />
                 <span>Confirm Duplicate Subscription Cancellation</span>
               </div>
-              <p className="text-[11.5px] leading-relaxed">
-                Will preserve active subscription <b className="font-mono text-white">{keep.slice(0, 8)}</b> and permanently cancel {cancelIds.length} duplicate subscription(s):{" "}
-                <span className="font-mono text-white">{cancelIds.map((i) => i.slice(0, 8)).join(", ")}</span>.
+              <p className="text-[11px] leading-relaxed">
+                Will preserve active subscription <b className="tabular-nums text-white">{keep.slice(0, 8)}</b> and permanently cancel {cancelIds.length} duplicate subscription(s):{" "}
+                <span className="tabular-nums text-white">{cancelIds.map((i) => i.slice(0, 8)).join(", ")}</span>.
                 {upstream
                   ? " Each will be cancelled upstream at Razorpay first, then recorded locally."
                   : " Locally cancelled only; any Razorpay mandate will continue billing."}
@@ -312,14 +312,14 @@ function GroupCard({ group }: { group: Group }) {
                 <button
                   disabled={apply.isPending}
                   onClick={() => apply.mutate()}
-                  className="h-7 px-3 rounded-lg bg-rose-500 hover:bg-rose-600 text-white font-semibold text-[11.5px] transition-colors disabled:opacity-50"
+                  className="h-7 px-3 rounded-lg bg-rose-500 hover:bg-rose-600 text-white font-semibold text-[11px] transition-colors disabled:opacity-50"
                 >
                   {apply.isPending ? "Applying Reconcile..." : "Apply Cancellation"}
                 </button>
                 <button
                   disabled={apply.isPending}
                   onClick={() => setConfirming(false)}
-                  className="h-7 px-3 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 text-[11.5px] font-medium"
+                  className="h-7 px-3 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 text-[11px] font-medium"
                 >
                   Cancel &amp; Edit
                 </button>

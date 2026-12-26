@@ -74,7 +74,7 @@ export function StatusChip({ status, label, tone, dot = true, className }: Statu
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 h-5 px-2 rounded-md text-[11px] font-medium tracking-normal select-none border",
+        "inline-flex items-center gap-1.5 h-5 px-2 rounded-md text-[11px] font-medium select-none border",
         actualTone === "success" && "bg-emerald-950/40 text-emerald-300 border-emerald-800/40",
         actualTone === "warning" && "bg-amber-950/40 text-amber-300 border-amber-800/40",
         actualTone === "danger" && "bg-rose-950/40 text-rose-300 border-rose-800/40",

@@ -20,6 +20,8 @@ export interface EducationItem {
   degree: string;
   field?: string;
   institution: string;
+  start_date?: string | null;            // from a resume: "2023-08"
+  end_date?: string | null;
   start_year?: string | number;
   graduation_year?: string | number | null;
   year?: string | number; // backwards compatibility
@@ -77,12 +79,12 @@ export function EducationSection({
       degree: item.degree || "",
       field: item.field || "",
       institution: item.institution || "",
-      start_year: item.start_year ? String(item.start_year) : "",
+      start_year: item.start_year ? String(item.start_year) : (item.start_date ?? "").slice(0, 4),
       graduation_year: item.graduation_year
         ? String(item.graduation_year)
         : item.year
         ? String(item.year)
-        : "",
+        : (item.end_date ?? "").slice(0, 4),
       is_current: Boolean(item.is_current),
       gpa: item.gpa ? String(item.gpa) : "",
       description: item.description || "",
@@ -158,8 +160,8 @@ export function EducationSection({
         {educationList.length > 0 ? (
           <div>
             {educationList.map((edu, index) => {
-              const startYear = edu.start_year ? String(edu.start_year) : "";
-              const endYear = edu.is_current ? "Present" : edu.graduation_year ? String(edu.graduation_year) : edu.year ? String(edu.year) : "";
+              const startYear = edu.start_year ? String(edu.start_year) : (edu.start_date ?? "").slice(0, 4);
+              const endYear = edu.is_current ? "Present" : edu.graduation_year ? String(edu.graduation_year) : edu.year ? String(edu.year) : (edu.end_date ?? "").slice(0, 4);
               const period = startYear && endYear ? `${startYear} – ${endYear}` : endYear || startYear || "";
 
               return (
@@ -249,11 +251,11 @@ export function EducationSection({
 
       {/* Add / Edit Education Dialog */}
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent className="max-w-md border-[var(--app-border-strong)] bg-[var(--app-menu)] text-white">
+        <DialogContent className="max-w-md">
           <form onSubmit={handleSave}>
             <DialogHeader>
               <DialogTitle>{editingIndex !== null ? "Edit Education" : "Add Education"}</DialogTitle>
-              <DialogDescription className="text-zinc-400 text-[13px]">
+              <DialogDescription>
                 Enter details about your degree, institution, and graduation timeline.
               </DialogDescription>
             </DialogHeader>

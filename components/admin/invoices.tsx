@@ -79,17 +79,17 @@ export function Invoices() {
 
   return (
     <div className="space-y-4 animate-in fade-in duration-150">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-2 border-b border-white/[0.06]">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
-          <h1 className="text-[length:var(--fs-title)] font-normal leading-7 text-white tracking-[-0.01em]">Invoices</h1>
-          <p className="text-[11.5px] text-zinc-500 font-normal mt-0.5">
-            Official GST-compliant tax invoices generated for confirmed customer subscription payments.
+          <h1 className="text-[16px] font-semibold leading-6 tracking-tight text-white">Invoices</h1>
+          <p className="mt-0.5 text-[12px] text-zinc-400">
+            Invoices created for confirmed subscription payments, each with a PDF.
           </p>
         </div>
 
         <button
           onClick={() => q.refetch()}
-          className="flex items-center gap-1.5 h-7 px-2.5 rounded-lg border border-white/10 hover:bg-white/5 text-zinc-300 text-[11.5px] font-medium transition-colors w-fit"
+          className="flex items-center gap-1.5 h-7 px-2.5 rounded-lg border border-white/10 hover:bg-white/5 text-zinc-300 text-[11px] font-medium transition-colors w-fit"
         >
           <RefreshCw className={cn("h-3.5 w-3.5", q.isFetching && "animate-spin")} />
           <span>Refresh</span>
@@ -104,7 +104,7 @@ export function Invoices() {
             setApplied(v);
             setPage(1);
           }}
-          placeholder="Search email, payment ID, order ID…"
+          placeholder="Invoice number, email, payment or order ID…"
           className="flex-1 min-w-[220px] max-w-sm"
         />
 
@@ -114,7 +114,7 @@ export function Invoices() {
             setStatus(e.target.value);
             setPage(1);
           }}
-          className="h-7 px-2 rounded-lg bg-white/[0.03] border border-white/10 text-[11.5px] text-zinc-300 outline-none"
+          className="h-7 px-2 rounded-lg bg-white/[0.03] border border-white/10 text-[11px] text-zinc-300 outline-none"
         >
           <option value="">All Statuses</option>
           <option value="captured">Captured</option>
@@ -132,17 +132,17 @@ export function Invoices() {
         {q.isLoading ? (
           <div className="py-16 text-center text-zinc-500">
             <Loader2 className="h-5 w-5 animate-spin mx-auto mb-2 text-zinc-500" />
-            <p className="text-[12px]">Loading tax invoices...</p>
+            <p className="text-[11px]">Loading tax invoices...</p>
           </div>
         ) : q.isError ? (
-          <div className="p-3 text-rose-400 text-[13px]">
+          <div className="p-3 text-rose-400 text-[12px]">
             {getErrorMessage(q.error, "Failed to load invoices")}
           </div>
         ) : (
           <div className="overflow-x-auto mt-1">
-            <table className="w-full text-left text-[13px] border-collapse">
+            <table className="w-full text-left text-[12px] border-collapse">
               <thead>
-                <tr className="border-b border-white/[0.06] h-8 text-[11px] font-medium text-zinc-500 normal-case">
+                <tr className="border-b border-white/[0.06] h-8 text-[11px] font-medium text-zinc-500">
                   <th className="py-1 px-3 first:pl-0 font-medium">Invoice Number</th>
                   <th className="py-1 px-3 font-medium">Date</th>
                   <th className="py-1 px-3 font-medium">Customer User</th>
@@ -156,26 +156,26 @@ export function Invoices() {
               <tbody className="divide-y divide-white/[0.04]">
                 {q.data!.items.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="py-8 text-center text-[13px] text-zinc-500">
+                    <td colSpan={8} className="py-8 text-center text-[12px] text-zinc-500">
                       No tax invoices match current query
                     </td>
                   </tr>
                 ) : (
                   q.data!.items.map((r) => (
                     <tr key={r.payment_id} className="h-9 hover:bg-white/[0.02] transition-colors">
-                      <td className="py-1 px-3 first:pl-0 font-mono font-medium text-white text-[12px]">
+                      <td className="py-1 px-3 first:pl-0 tabular-nums font-medium text-white text-[11px]">
                         {r.invoice_ref}
                       </td>
-                      <td className="py-1 px-3 tabular-nums text-zinc-400 text-[11.5px]">
+                      <td className="py-1 px-3 tabular-nums text-zinc-400 text-[11px]">
                         {r.payment_date ? new Date(r.payment_date).toLocaleDateString() : "—"}
                       </td>
-                      <td className="py-1 px-3 text-zinc-300 text-[13px]">
+                      <td className="py-1 px-3 text-zinc-300 text-[12px]">
                         {r.user_email || "system"}
                       </td>
-                      <td className="py-1 px-3 font-medium text-zinc-300 text-[13px]">
+                      <td className="py-1 px-3 font-medium text-zinc-300 text-[12px]">
                         {r.plan ? titleCase(r.plan) : "—"}
                       </td>
-                      <td className="py-1 px-3 tabular-nums font-semibold text-white text-[13px]">
+                      <td className="py-1 px-3 tabular-nums font-semibold text-white text-[12px]">
                         {inr(r.amount_paise)}
                       </td>
                       <td className="py-1 px-3">
@@ -184,14 +184,14 @@ export function Invoices() {
                           label={r.refunded ? "Refunded" : titleCase(r.payment_status)}
                         />
                       </td>
-                      <td className="py-1 px-3 font-mono text-[11px] text-zinc-400">
+                      <td className="py-1 px-3 tabular-nums text-[11px] text-zinc-400">
                         <CopyId id={r.razorpay_payment_id || r.razorpay_order_id || r.payment_id} />
                       </td>
                       <td className="py-1 px-3 last:pr-0 text-right">
                         {r.file_available ? (
                           <button
                             onClick={() => download(r)}
-                            className="inline-flex items-center gap-1.5 h-7 px-2 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-white text-[11.5px] font-medium border border-white/10 transition-colors"
+                            className="inline-flex items-center gap-1.5 h-7 px-2 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-white text-[11px] font-medium border border-white/10 transition-colors"
                           >
                             <Download className="h-3 w-3" />
                             <span>PDF</span>
@@ -206,7 +206,7 @@ export function Invoices() {
                                 regen.mutate(r.payment_id);
                               }
                             }}
-                            className="text-amber-400 hover:underline text-[11.5px] disabled:opacity-50"
+                            className="text-amber-400 hover:underline text-[11px] disabled:opacity-50"
                           >
                             Regenerate
                           </button>
@@ -221,23 +221,23 @@ export function Invoices() {
         )}
 
         {q.data && (
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2.5 mt-2.5 border-t border-white/[0.04] text-[11.5px] text-zinc-400">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2.5 mt-2.5 border-t border-white/[0.04] text-[11px] text-zinc-400">
             <span className="tabular-nums">{q.data.total.toLocaleString()} total invoices</span>
             <div className="flex items-center gap-1.5">
               <button
                 disabled={page <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="h-7 px-2.5 rounded-lg bg-white/[0.03] hover:bg-white/[0.06] border border-white/10 text-zinc-300 text-[11.5px] font-medium disabled:opacity-40 transition-colors"
+                className="h-7 px-2.5 rounded-lg bg-white/[0.03] hover:bg-white/[0.06] border border-white/10 text-zinc-300 text-[11px] font-medium disabled:opacity-40 transition-colors"
               >
                 Previous
               </button>
-              <span className="tabular-nums text-zinc-300 text-[11.5px] px-1">
+              <span className="tabular-nums text-zinc-300 text-[11px] px-1">
                 {page} / {pages}
               </span>
               <button
                 disabled={page >= pages}
                 onClick={() => setPage((p) => Math.min(pages, p + 1))}
-                className="h-7 px-2.5 rounded-lg bg-white/[0.03] hover:bg-white/[0.06] border border-white/10 text-zinc-300 text-[11.5px] font-medium disabled:opacity-40 transition-colors"
+                className="h-7 px-2.5 rounded-lg bg-white/[0.03] hover:bg-white/[0.06] border border-white/10 text-zinc-300 text-[11px] font-medium disabled:opacity-40 transition-colors"
               >
                 Next
               </button>

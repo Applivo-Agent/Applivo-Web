@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-export const dynamic = "force-static";
+export const dynamic = "force-static";       // built once; a static export refuses the file without this
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://applivo.in").replace(/\/$/, "");
 

@@ -45,7 +45,7 @@ export function ErrorsTab({ failedJobs, setFailedJobs, loading }: ErrorsTabProps
     return (
       <div className="py-6 text-center text-zinc-500 flex flex-col items-center">
         <AlertCircle className="h-4 w-4 text-zinc-500 mb-1.5 animate-pulse" />
-        <p className="text-[13px] text-zinc-300">Synchronizing failure registry...</p>
+        <p className="text-[12px] text-zinc-300">Synchronizing failure registry...</p>
       </div>
     );
   }
@@ -53,8 +53,8 @@ export function ErrorsTab({ failedJobs, setFailedJobs, loading }: ErrorsTabProps
   return (
     <div className="space-y-4 animate-in fade-in duration-150">
       <div>
-        <h1 className="text-[length:var(--fs-title)] font-normal leading-7 text-white tracking-[-0.01em]">Critical Failure Registry</h1>
-        <p className="text-[12px] text-zinc-400 mt-0.5 truncate">
+        <h1 className="text-[16px] font-semibold leading-6 tracking-tight text-white">Critical Failure Registry</h1>
+        <p className="mt-0.5 text-[12px] text-zinc-400">
           Jobs and applications that halted or exceeded retry limits. Operators can inspect signatures and trigger retries.
         </p>
       </div>
@@ -64,16 +64,16 @@ export function ErrorsTab({ failedJobs, setFailedJobs, loading }: ErrorsTabProps
           title="Active Failure Signatures"
           description={`${failedJobs.length} unresolved failures require attention`}
           action={
-            <span className="text-[12px] tabular-nums text-zinc-400">
+            <span className="text-[11px] tabular-nums text-zinc-400">
               {failedJobs.length === 0 ? "Registry clear" : `${failedJobs.length} signatures`}
             </span>
           }
         />
 
         <div className="overflow-x-auto mt-1">
-          <table className="w-full text-left border-collapse text-[13px]">
+          <table className="w-full text-left border-collapse text-[12px]">
             <thead>
-              <tr className="h-8 border-b border-white/[0.08] text-[11.5px] font-medium text-zinc-400 normal-case">
+              <tr className="h-8 border-b border-white/[0.08] text-[11px] font-medium text-zinc-400">
                 <th className="py-2 px-3.5 first:pl-0">Bot process / Job</th>
                 <th className="py-2 px-3">Target entity</th>
                 <th className="py-2 px-3">Failure signature</th>
@@ -89,8 +89,8 @@ export function ErrorsTab({ failedJobs, setFailedJobs, loading }: ErrorsTabProps
                     <div className="h-8 w-8 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mx-auto mb-2">
                       <ShieldCheck className="h-4 w-4 text-emerald-400" />
                     </div>
-                    <p className="text-[13px] font-semibold text-white">Registry Completely Clear</p>
-                    <p className="text-[12px] text-zinc-400 max-w-sm mx-auto mt-0.5">
+                    <p className="text-[12px] font-semibold text-white">Registry Completely Clear</p>
+                    <p className="text-[11px] text-zinc-400 max-w-sm mx-auto mt-0.5">
                       No high-severity application failure events detected in the current operational cycle.
                     </p>
                   </td>
@@ -108,14 +108,14 @@ export function ErrorsTab({ failedJobs, setFailedJobs, loading }: ErrorsTabProps
                       {job.company || "Direct Portal"}
                     </td>
                     <td className="py-2 px-3">
-                      <span className="inline-flex items-center max-w-[300px] truncate h-5 text-[11px] font-mono px-2 rounded-md bg-rose-500/[0.08] text-rose-300 border border-rose-500/20">
+                      <span className="inline-flex items-center max-w-[300px] truncate h-5 text-[11px] tabular-nums px-2 rounded-md bg-rose-500/[0.08] text-rose-300 border border-rose-500/20">
                         {job.error || "Unknown Application Exception"}
                       </span>
                     </td>
                     <td className="py-2 px-3 tabular-nums text-zinc-400">
                       {job.retry_count ?? 0}
                     </td>
-                    <td className="py-2 px-3 text-[11.5px] tabular-nums text-zinc-500">
+                    <td className="py-2 px-3 text-[11px] tabular-nums text-zinc-500">
                       {job.updated_at ? new Date(job.updated_at).toLocaleString() : "—"}
                     </td>
                     <td className="py-2 px-3.5 last:pr-0 text-right">
@@ -129,7 +129,7 @@ export function ErrorsTab({ failedJobs, setFailedJobs, loading }: ErrorsTabProps
                               ? `Already retried ${MAX_RETRIES} times`
                               : undefined
                         }
-                        className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-[var(--app-card)] hover:bg-[var(--sx-bg-202022)] border border-[var(--app-border-strong,rgba(255,255,255,0.08))] text-zinc-200 text-[12px] font-medium transition-colors disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-[var(--app-card)] hover:bg-[var(--sx-bg-202022)] border border-[var(--app-border-strong,rgba(255,255,255,0.08))] text-zinc-200 text-[11px] font-medium transition-colors disabled:opacity-50"
                       >
                         <RotateCcw className={`h-3.5 w-3.5 ${retryingId === job.id ? "animate-spin" : ""}`} />
                         <span>Retry</span>

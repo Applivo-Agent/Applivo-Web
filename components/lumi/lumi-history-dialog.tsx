@@ -1,5 +1,6 @@
 "use client";
 
+import { useConfirm } from "@/components/ui/use-confirm";
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import {
   Search,
@@ -115,6 +116,8 @@ export function LumiHistoryDialog({ open, onClose }: LumiHistoryDialogProps) {
     setRenameValue(c.title || "New conversation");
   };
 
+  const [ask, confirmBox] = useConfirm();
+
   const handleConfirmRename = async (id: string, e?: React.MouseEvent | React.FormEvent) => {
     if (e) e.stopPropagation();
     if (e && "preventDefault" in e) e.preventDefault();
@@ -127,7 +130,7 @@ export function LumiHistoryDialog({ open, onClose }: LumiHistoryDialogProps) {
   const handleDelete = async (id: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
     setActiveMenuId(null);
-    if (window.confirm("Are you sure you want to delete this conversation?")) {
+    if (await ask({ title: "Delete this conversation?", description: "Its messages are removed. This cannot be undone.", confirmLabel: "Delete", destructive: true })) {
       await deleteConversation(id);
     }
   };
@@ -135,6 +138,8 @@ export function LumiHistoryDialog({ open, onClose }: LumiHistoryDialogProps) {
   const GROUP_ORDER = ["Today", "Yesterday", "Previous 7 Days", "Previous 30 Days", "Older"] as const;
 
   return (
+    <>
+    {confirmBox}
     <AnimatePresence>
       {open && (
         <>
@@ -144,7 +149,7 @@ export function LumiHistoryDialog({ open, onClose }: LumiHistoryDialogProps) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm"
+            className="fixed inset-0 z-50 bg-[rgba(0,0,0,0.6)] backdrop-blur-sm"
           />
 
           {/* Modal Card */}
@@ -153,7 +158,7 @@ export function LumiHistoryDialog({ open, onClose }: LumiHistoryDialogProps) {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: -8 }}
             transition={{ duration: 0.15, ease: "easeOut" }}
-            className="fixed left-1/2 top-20 -translate-x-1/2 z-50 w-full max-w-lg p-0 bg-[var(--app-card)] border border-[var(--app-border-strong)] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[75vh]"
+            className="fixed left-1/2 top-20 -translate-x-1/2 z-50 w-full max-w-lg p-0 bg-[var(--app-card)] border border-[var(--app-border-strong)] rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[75vh]"
           >
             {/* Header / Search */}
             <div className="p-3.5 border-b border-[var(--app-border-strong)] flex items-center gap-2.5 bg-[var(--app-card)]">
@@ -318,6 +323,7 @@ export function LumiHistoryDialog({ open, onClose }: LumiHistoryDialogProps) {
         </>
       )}
     </AnimatePresence>
+    </>
   );
 }
 

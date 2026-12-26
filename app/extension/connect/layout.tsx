@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Connect Chrome Companion",
-  description: "Pair the Applivo Companion browser extension with your account.",
+  title: "Connect the Applivo extension",
+  description: "Pair the Applivo browser extension with your account.",
   robots: { index: false, follow: false },
 };
 

@@ -57,8 +57,8 @@ export function Settlements() {
                 return (
                   <tr key={s.id} className="hover:bg-white/[0.02] cursor-pointer" onClick={() => setSel(s.id)}>
                     <td className={`${td} whitespace-nowrap`}>{when(s.created_at)}</td>
-                    <td className={td}><span className="font-mono text-[12px]">{s.id}</span></td>
-                    <td className={td}><span className="font-mono text-[12px]">{s.utr ?? "—"}</span></td>
+                    <td className={td}><span className="tabular-nums text-[11px]">{s.id}</span></td>
+                    <td className={td}><span className="tabular-nums text-[11px]">{s.utr ?? "—"}</span></td>
                     <td className={`${td} text-right tabular-nums text-zinc-400`}>{inr(gross)}</td>
                     <td className={`${td} text-right tabular-nums text-rose-300`}>-{inr(s.fees_paise)}</td>
                     <td className={`${td} text-right tabular-nums text-rose-300`}>-{inr(s.tax_paise)}</td>
@@ -69,7 +69,7 @@ export function Settlements() {
               })}
             </tbody>
           </table>
-          <div className="flex items-center justify-between px-3 py-2 border-t border-[var(--app-border)] text-[12px] text-[var(--app-text-dim)]">
+          <div className="flex items-center justify-between px-3 py-2 border-t border-[var(--app-border)] text-[11px] text-[var(--app-text-dim)]">
             <span>Showing {page * PAGE + 1}–{page * PAGE + items.length}</span>
             <span className="inline-flex gap-3">
               <button disabled={page === 0} onClick={() => setPage(page - 1)} className="hover:text-white disabled:opacity-40">Previous</button>
@@ -78,10 +78,10 @@ export function Settlements() {
           </div>
         </div>
       )}
-      <p className="text-[11.5px] text-[var(--app-text-dim)]">Values are read directly from Razorpay&apos;s live settlement API. A settlement is an automated bank transfer; net amount equals gross minus payment gateway fees and applicable GST.</p>
+      <p className="text-[11px] text-[var(--app-text-dim)]">Values are read directly from Razorpay&apos;s live settlement API. A settlement is an automated bank transfer; net amount equals gross minus payment gateway fees and applicable GST.</p>
 
       <Drawer open={!!sel} onClose={() => setSel(null)} title="Settlement" description={sel ?? undefined} width="max-w-lg">
-        <div className="p-4 space-y-3 text-[13px]">
+        <div className="p-4 space-y-3 text-[12px]">
           {detail.isLoading && <p className="text-[var(--app-text-dim)]">Loading…</p>}
           {detail.isError && <p className="text-rose-300">{getErrorMessage(detail.error, "Could not load this settlement")}</p>}
           {detail.data && (
@@ -96,11 +96,11 @@ export function Settlements() {
                   ["Created (UTC)", when(detail.data.created_at)],
                   ["UTR number", detail.data.utr ?? "—"]
                 ] as [string, string][]).map(([k, v]) => (
-                  <div key={k}><dt className="text-[11.5px] text-[var(--app-text-dim)]">{k}</dt><dd className="text-zinc-100 tabular-nums break-all">{v}</dd></div>))}
+                  <div key={k}><dt className="text-[11px] text-[var(--app-text-dim)]">{k}</dt><dd className="text-zinc-100 tabular-nums break-all">{v}</dd></div>))}
               </dl>
               <CopyId id={detail.data.id} truncate={false} label="Settlement ID" />
               <ol className="border-l border-[var(--app-border)] pl-3 space-y-2">
-                {(detail.data.timeline ?? []).map((t) => <li key={t.event}><div className="text-zinc-100">{t.event}</div><div className="text-[12px] text-[var(--app-text-dim)]">{when(t.at)}</div></li>)}
+                {(detail.data.timeline ?? []).map((t) => <li key={t.event}><div className="text-zinc-100">{t.event}</div><div className="text-[11px] text-[var(--app-text-dim)]">{when(t.at)}</div></li>)}
               </ol>
             </>
           )}

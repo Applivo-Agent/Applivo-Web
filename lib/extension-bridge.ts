@@ -99,7 +99,7 @@ export interface SyncMessagesReply {
 
 export type BridgeRequestType =
   | "hello" | "getState" | "beginPair" | "completePair" | "disconnect"
-  | "getRun" | "getQueue" | "startRun" | "stopRun" | "kick" | "syncMessages";
+  | "getRun" | "getQueue" | "startRun" | "stopRun" | "kick" | "syncMessages" | "syncApplied";
 
 type Listener = (type: string, payload: unknown) => void;
 
@@ -114,6 +114,8 @@ export function bridgeRequest<T = ExtensionState>(
   type: BridgeRequestType,
   payload?: Record<string, unknown>,
   timeoutMs = 1500,
+  /** For slow requests: give up after this long unless the extension has said "<type>:ack". An older extension ignores what it does not know. */
+  ackMs?: number,
 ): Promise<T | null> {
   if (typeof window === "undefined") return Promise.resolve(null);
   return new Promise((resolve) => {
@@ -121,14 +123,18 @@ export function bridgeRequest<T = ExtensionState>(
     const done = (value: T | null) => {
       window.removeEventListener("message", onMessage);
       clearTimeout(timer);
+      clearTimeout(ackTimer);
       resolve(value);
     };
     const onMessage = (ev: MessageEvent) => {
       if (ev.source !== window || ev.origin !== window.location.origin) return;
-      if (!isExtMessage(ev.data) || ev.data.id !== id || ev.data.type !== `${type}:reply`) return;
+      if (!isExtMessage(ev.data) || ev.data.id !== id) return;
+      if (ev.data.type === `${type}:ack`) { clearTimeout(ackTimer); return; }
+      if (ev.data.type !== `${type}:reply`) return;
       done(ev.data.payload as T);
     };
     const timer = setTimeout(() => done(null), timeoutMs);
+    const ackTimer = ackMs ? setTimeout(() => done({ ok: false, error: "not_supported" } as T), ackMs) : undefined;
     window.addEventListener("message", onMessage);
     window.postMessage({ source: "applivo-web", v: BRIDGE_PROTOCOL, id, type, payload }, window.location.origin);
   });

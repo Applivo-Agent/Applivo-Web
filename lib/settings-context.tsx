@@ -81,8 +81,6 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       let result;
       if (section === "general") result = await settingsV2Api.updateGeneral(data);
       else if (section === "notifications") result = await settingsV2Api.updateNotifications(data);
-      else if (section === "automation") result = await settingsV2Api.updateAutomation(data);
-      else if (section === "strategy") result = await settingsV2Api.updateStrategy(data);
       else if (section === "ai") result = await settingsV2Api.updateAI(data);
       else if (section === "advanced") result = await settingsV2Api.updateAdvanced(data);
       else throw new Error(`Unknown section: ${section}`);

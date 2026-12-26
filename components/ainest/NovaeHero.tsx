@@ -4,7 +4,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { AgentRunBox } from "./AgentRunBox";
-import { ChromeStoreBadge } from "./ChromeStoreBadge";
+import { AddToChrome } from "@/components/AddToChrome";
 
 const SUGGESTIONS = ["Find internships", "Tailor my resume", "Track applications"];
 
@@ -37,7 +37,7 @@ function RevealText({ text, className, delay = 0 }: { text: string; className: s
 }
 
 /* "25x" is measured on writing the answers only: 113 words take 130 s to type at 52 words a minute, against 3.6 s (5.0 s p95).
- * A whole application done by hand has not been timed. The FAQ says so. Evidence: docs/benchmarks/ai-optimizations.md measured 3.635 s median (5.0 s p95) for drafting a 9-question
+ * A whole application done by hand has not been timed. The FAQ says so. Evidence: docs/benchmarks/ai-optimizations.md (in the Git history until December 2026) measured 3.635 s median (5.0 s p95) for drafting a 9-question
  * screening form on OpenRouter (`openai/gpt-oss-20b`). Full browser runs execute inside the user's Chrome in Review or Authorised auto-submit mode. */
 export function NovaeHero({ isLoggedIn }: { isLoggedIn: boolean }) {
   return (
@@ -58,13 +58,16 @@ export function NovaeHero({ isLoggedIn }: { isLoggedIn: boolean }) {
             <p className="max-w-[480px] text-[14px] leading-[1.6] text-zinc-400 sm:text-[15px]">
               Applivo finds matching opportunities, writes application answers from your real experience, and automatically submits applications for you. Built for students, fresh graduates and early-career professionals.
             </p>
-            <Link
-              href={isLoggedIn ? "/dashboard" : "/register"}
-              className="mt-5 inline-flex h-10 items-center gap-2.5 rounded-[10px] bg-[#ffffff] px-5 text-[14px] font-medium text-[#0a0a0a] transition-colors hover:bg-[#e9e9eb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 [html.light_&]:bg-[#0f0f11] [html.light_&]:text-[#ffffff] [html.light_&]:hover:bg-[#27272a]"
-            >
-              {isLoggedIn ? "Go to dashboard" : "Start 7-day free trial"}
-              <ArrowUpRight className="h-4 w-4" strokeWidth={1.8} />
-            </Link>
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <Link
+                href={isLoggedIn ? "/dashboard" : "/register"}
+                className="inline-flex h-10 items-center gap-2.5 rounded-[10px] bg-[#ffffff] px-5 text-[14px] font-medium text-[#0a0a0a] transition-colors hover:bg-[#e9e9eb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 [html.light_&]:bg-[#0f0f11] [html.light_&]:text-[#ffffff] [html.light_&]:hover:bg-[#27272a]"
+              >
+                {isLoggedIn ? "Go to dashboard" : "Start 7-day free trial"}
+                <ArrowUpRight className="h-4 w-4" strokeWidth={1.8} />
+              </Link>
+              <AddToChrome />
+            </div>
           </motion.div>
         </div>
 
@@ -109,7 +112,6 @@ export function NovaeHero({ isLoggedIn }: { isLoggedIn: boolean }) {
         <p className="mt-5 text-center text-[12.5px] text-zinc-500">
           7 days free on Starter, then ₹199 a month. Card needed, cancel anytime. Automatic applying works on Internshala.
         </p>
-        <ChromeStoreBadge />
       </div>
     </section>
   );

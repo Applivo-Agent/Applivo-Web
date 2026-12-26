@@ -9,7 +9,7 @@ const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://applivo.in").repl
 type Params = Promise<{ slug: string[] }>;
 
 export function generateStaticParams() {
-  return articles.map((a) => ({ slug: [a.slug] }));
+  return articles.filter((a) => !a.ownPage).map((a) => ({ slug: [a.slug] }));
 }
 
 const resolve = (slug: string[]) => (slug.length === 1 ? getArticle(slug[0]) : undefined);

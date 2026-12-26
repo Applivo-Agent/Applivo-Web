@@ -48,7 +48,7 @@ export function SegmentedControl<T extends string | number>({
             aria-checked={isSelected}
             onClick={() => onChange(opt.value)}
             className={cn(
-              "relative flex items-center justify-center gap-1.5 h-7 px-2.5 rounded text-[12px] font-medium transition-colors outline-none",
+              "relative flex items-center justify-center gap-1.5 h-7 px-2.5 rounded text-[11px] font-medium transition-colors outline-none",
               isSelected
                 ? "bg-zinc-800 text-white shadow-xs font-semibold"
                 : "text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.04]"

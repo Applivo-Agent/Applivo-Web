@@ -7,7 +7,7 @@ import { Briefcase, TrendingUp, Send, FileText, Star, CheckCircle2, LayoutDashbo
  */
 const KPIS = [
   { label: "Total jobs", value: "403", sub: "sample data", Icon: Briefcase },
-  { label: "High match", value: "27", sub: "≥75% match", Icon: TrendingUp },
+  { label: "High match", value: "27", sub: "≥60% match", Icon: TrendingUp },
   { label: "Applied", value: "18", sub: "this month", Icon: Send },
   { label: "Pending approval", value: "4", sub: "awaiting review", Icon: FileText },
   { label: "Interviews", value: "3", sub: "scheduled", Icon: Star },

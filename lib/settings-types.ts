@@ -24,23 +24,8 @@ export interface SettingsState {
   };
   frequency: "instant" | "hourly" | "daily";
 
-  // Job Automation
-  autonomousMode: boolean;
-  autoScrapeJobs: boolean;
-  autoAnalyzeJobs: boolean;
-  autoQueueJobs: boolean;
-  autoApply: boolean;
-  dailyApplicationLimit: number;
-  weeklyApplicationLimit: number;
-  requireManualApproval: boolean;
-  autoApprovalThreshold: number;
-  scheduleInterval: "30min" | "1hour" | "6hours" | "daily";
-
-  // Agent Strategy
-  strategyMode: "aggressive" | "balanced" | "quality";
-
   // AI Settings
-  aiProvider: "openrouter" | "gemini" | "openai" | "anthropic";
+  aiProvider: "openrouter";
   aiModel: string;
   reasoningDepth: "fast" | "balanced" | "deep";
   applicationStyle: "professional" | "technical" | "startup" | "enterprise";
@@ -97,17 +82,6 @@ export function backendToFrontend(b: Record<string, any>): SettingsState {
       workflowFailures: ty.workflow_failures ?? true,
     },
     frequency: (b.frequency ?? "instant") as SettingsState["frequency"],
-    autonomousMode: b.agent_mode === "full_auto",
-    autoScrapeJobs: b.auto_scrape_jobs ?? true,
-    autoAnalyzeJobs: b.auto_analyze_jobs ?? true,
-    autoQueueJobs: b.auto_queue_jobs ?? false,
-    autoApply: b.auto_apply ?? false,
-    dailyApplicationLimit: b.daily_application_limit ?? 10,
-    weeklyApplicationLimit: b.weekly_application_limit ?? 50,
-    requireManualApproval: b.require_manual_approval ?? true,
-    autoApprovalThreshold: b.auto_approval_threshold ?? 75,
-    scheduleInterval: (b.schedule_interval ?? "6hours") as SettingsState["scheduleInterval"],
-    strategyMode: (b.agent_strategy ?? "balanced") as SettingsState["strategyMode"],
     aiProvider: (b.ai_provider ?? "openrouter") as SettingsState["aiProvider"],
     aiModel: b.ai_model ?? "auto",
     reasoningDepth: (b.reasoning_depth ?? "balanced") as SettingsState["reasoningDepth"],
@@ -145,17 +119,6 @@ export function frontendToBackend(s: SettingsState): Record<string, any> {
       workflow_failures: s.types.workflowFailures,
     },
     frequency: s.frequency,
-    agent_mode: s.autonomousMode ? "full_auto" : "manual",
-    auto_scrape_jobs: s.autoScrapeJobs,
-    auto_analyze_jobs: s.autoAnalyzeJobs,
-    auto_queue_jobs: s.autoQueueJobs,
-    auto_apply: s.autoApply,
-    daily_application_limit: s.dailyApplicationLimit,
-    weekly_application_limit: s.weeklyApplicationLimit,
-    require_manual_approval: s.requireManualApproval,
-    auto_approval_threshold: s.autoApprovalThreshold,
-    schedule_interval: s.scheduleInterval,
-    agent_strategy: s.strategyMode,
     ai_provider: s.aiProvider,
     ai_model: s.aiModel,
     reasoning_depth: s.reasoningDepth,
@@ -184,19 +147,6 @@ export const DEFAULT_SETTINGS: SettingsState = {
     workflowFailures: true,
   },
   frequency: "instant",
-
-  autonomousMode: false,
-  autoScrapeJobs: true,
-  autoAnalyzeJobs: true,
-  autoQueueJobs: false,
-  autoApply: false,
-  dailyApplicationLimit: 10,
-  weeklyApplicationLimit: 50,
-  requireManualApproval: true,
-  autoApprovalThreshold: 75,
-  scheduleInterval: "6hours",
-
-  strategyMode: "balanced",
 
   aiProvider: "openrouter",
   aiModel: "auto",

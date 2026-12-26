@@ -27,7 +27,7 @@ export function CopyId({
 }) {
   const [copied, setCopied] = useState(false);
 
-  if (!id) return <span className="text-zinc-500 font-mono text-[11px]">—</span>;
+  if (!id) return <span className="text-zinc-500 tabular-nums text-[11px]">—</span>;
 
   const handleCopy = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -49,7 +49,7 @@ export function CopyId({
       onClick={handleCopy}
       title={`Click to copy: ${id}`}
       className={cn(
-        "group inline-flex items-center gap-1 font-mono text-[11px] text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer select-all",
+        "group inline-flex items-center gap-1 tabular-nums text-[11px] text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer select-all",
         className
       )}
     >

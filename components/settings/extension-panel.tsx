@@ -71,6 +71,7 @@ const REASONS: Record<string, string> = {
   no_subscription: "You don't have an active plan yet.",
   expired: "Your plan has ended.",
   cancelled: "Your plan was cancelled and its paid period is over.",
+  trial_ended: "Your free trial has ended. The extension works again once your plan is paid.",
   payment_failed: "The last payment did not go through.",
   plan_not_eligible: "Your current plan does not include the extension.",
 };

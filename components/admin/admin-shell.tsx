@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useIsFetching, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ChevronDown, LogOut, Menu, Search, X, Bell,
-  RefreshCw, PanelLeft, AlertTriangle, ExternalLink,
+  RefreshCw, PanelLeft, AlertTriangle,
   CheckCircle2, Clock, AlertCircle
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
@@ -15,7 +15,7 @@ import { ADMIN_NAV, isActive } from "./admin-nav";
 import { CommandPalette } from "./command-palette";
 import { budgetsQuery, creditsQuery, duplicatesQuery, healthQuery } from "./queries";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { settingsV2Api } from "@/lib/api";
+import { api, settingsV2Api } from "@/lib/api";
 import { useAccountThemeSync } from "@/lib/theme-client";
 
 interface WarningItem {
@@ -87,6 +87,11 @@ interface CreditsOverviewData {
 
   // Queries for warning notifications (shared keys: see queries.ts)
   const healthQ = useQuery({ ...healthQuery<HealthOverviewData>(), refetchInterval: 60_000 });
+  const maintenanceQ = useQuery({
+    queryKey: ["maintenance-status"],
+    queryFn: () => api.get<{ maintenance: boolean }>("/maintenance").then((r) => r.data),
+    refetchInterval: 30_000,
+  });
   const dupesQ = useQuery({ ...duplicatesQuery<DupesOverviewData>(false), staleTime: 60_000 });
   const budgetsQ = useQuery({ ...budgetsQuery<BudgetsOverviewData>(), staleTime: 60_000 });
   const creditsQ = useQuery(creditsQuery<CreditsOverviewData>());
@@ -188,7 +193,7 @@ interface CreditsOverviewData {
                 className="w-full flex items-center justify-between px-2.5 mb-1 text-zinc-500 hover:text-zinc-300 transition-colors group"
                 aria-expanded={!isCollapsed}
               >
-                <span className="app-nav-label !p-0 !mb-0 flex items-center gap-1.5 text-[11px] font-medium text-zinc-500 tracking-wider uppercase">
+                <span className="app-nav-label !p-0 !mb-0 flex items-center gap-1.5 text-[11px] font-medium text-zinc-500">
                   {hasActiveItem && isCollapsed && (
                     <span className="h-1.5 w-1.5 rounded-full bg-zinc-300 shrink-0" />
                   )}
@@ -218,9 +223,9 @@ interface CreditsOverviewData {
                         className={cn("app-nav-item", isRail && "justify-center px-0")}
                       >
                         <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
-                        {!isRail && <span className="flex-1 truncate text-[13px] leading-5">{item.label}</span>}
+                        {!isRail && <span className="flex-1 truncate text-[12px] leading-5">{item.label}</span>}
                         {!isRail && item.badge && (
-                          <span className="ml-auto text-[10px] font-mono px-1.5 py-0.2 rounded bg-white/[0.07] text-zinc-400 border border-white/5">
+                          <span className="ml-auto text-[11px] tabular-nums px-1.5 py-0.2 rounded bg-white/[0.07] text-zinc-400 border border-white/5">
                             {item.badge}
                           </span>
                         )}
@@ -252,7 +257,7 @@ interface CreditsOverviewData {
             {!railMode && (
               <div className="flex items-center gap-1.5 min-w-0">
                 <span className="brand-name truncate text-white">Applivo</span>
-                <span className="rounded px-1 text-[9px] font-medium leading-3 text-zinc-500 bg-white/[0.04] border border-white/[0.05]">
+                <span className="rounded px-1 text-[11px] font-medium leading-3 text-zinc-500 bg-white/[0.04] border border-white/[0.05]">
                   ADMIN
                 </span>
               </div>
@@ -287,7 +292,7 @@ interface CreditsOverviewData {
               className="app-search w-full cursor-text hover:border-white/20"
             >
               <Search className="h-4 w-4 shrink-0 text-[var(--app-text-dim)]" strokeWidth={1.75} />
-              <span className="flex-1 text-left text-[length:var(--fs-base)] text-[var(--app-text-dim)]">Search</span>
+              <span className="flex-1 text-left text-[12px] text-[var(--app-text-dim)]">Search</span>
               <kbd className="shrink-0 text-[11px] text-[var(--app-text-dim)]">⌘K</kbd>
             </button>
           )}
@@ -304,15 +309,15 @@ interface CreditsOverviewData {
               railMode && "justify-center p-0"
             )}
           >
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--sx-bg-2c2c2e)] text-[12px] font-semibold text-white">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--sx-bg-2c2c2e)] text-[11px] font-semibold text-white">
               {userInitials}
             </div>
             {!railMode && (
               <div className="min-w-0 flex-1">
-                <div className="truncate text-[length:var(--fs-base)] font-medium leading-5 text-white">
+                <div className="truncate text-[12px] font-medium leading-5 text-white">
                   {user?.full_name || "Administrator"}
                 </div>
-                <div className="truncate text-[length:var(--fs-meta)] leading-4 text-[var(--app-text-dim)]">{user?.email}</div>
+                <div className="truncate text-[11px] leading-4 text-[var(--app-text-dim)]">{user?.email}</div>
               </div>
             )}
             {!railMode && (
@@ -337,7 +342,7 @@ interface CreditsOverviewData {
               <div className="flex items-center gap-2.5">
                 <Image src="/logo.webp" alt="Applivo" width={28} height={28} className="rounded-md object-contain" />
                 <span className="brand-name text-white">Applivo</span>
-                <span className="rounded px-1 text-[9px] font-mono font-medium leading-3 text-zinc-400 bg-white/[0.06] border border-white/10">
+                <span className="rounded px-1 text-[11px] tabular-nums font-medium leading-3 text-zinc-400 bg-white/[0.06] border border-white/10">
                   ADMIN
                 </span>
               </div>
@@ -353,7 +358,7 @@ interface CreditsOverviewData {
             <div className="p-3 border-t border-[var(--app-border)]">
               <button
                 onClick={handleLogout}
-                className="w-full flex items-center justify-center gap-2 h-8 px-3 rounded-md text-[13px] text-zinc-300 hover:text-rose-400 bg-white/[0.03] border border-white/[0.06]"
+                className="w-full flex items-center justify-center gap-2 h-8 px-3 rounded-md text-[12px] text-zinc-300 hover:text-rose-400 bg-white/[0.03] border border-white/[0.06]"
               >
                 <LogOut className="h-4 w-4" strokeWidth={1.75} /> Sign out
               </button>
@@ -376,7 +381,7 @@ interface CreditsOverviewData {
             >
               <Menu className="h-4 w-4" strokeWidth={1.75} />
             </button>
-            <nav className="flex items-center gap-2 text-[13px] leading-5 truncate" aria-label="Breadcrumb">
+            <nav className="flex items-center gap-2 text-[12px] leading-5 truncate" aria-label="Breadcrumb">
               <span className="text-[var(--app-text-dim)] font-normal">{currentNav?.group ?? "Admin"}</span>
               <span className="text-zinc-600">/</span>
               <span className="text-white font-normal">{currentNav?.label ?? "Overview"}</span>
@@ -393,13 +398,13 @@ interface CreditsOverviewData {
             >
               <Search className="h-3.5 w-3.5 text-zinc-400" strokeWidth={1.75} />
               <span className="hidden sm:inline">Search...</span>
-              <kbd className="hidden md:inline-flex items-center text-[10px] font-mono text-zinc-400 border border-white/10 rounded px-1.5 py-0.2 bg-black/40">
+              <kbd className="hidden md:inline-flex items-center text-[11px] tabular-nums text-zinc-400 border border-white/10 rounded px-1.5 py-0.2 bg-black/40">
                 ⌘K
               </kbd>
             </button>
 
             {/* Data freshness + manual refresh */}
-            <div className="flex items-center gap-1.5 text-[12px] text-zinc-500">
+            <div className="flex items-center gap-1.5 text-[11px] text-zinc-500">
               <span className="hidden lg:flex items-center gap-1.5 tabular-nums">
                 <Clock className="h-3.5 w-3.5 text-zinc-600" />
                 {fetching ? "Updating…" : updatedAt ? `Updated ${new Date(updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : ""}
@@ -440,8 +445,8 @@ interface CreditsOverviewData {
                   <div className="absolute right-0 mt-1.5 w-80 sm:w-88 rounded-xl border border-white/10 bg-[var(--app-card)] p-3 shadow-2xl z-50 animate-in fade-in slide-in-from-top-1 duration-150">
                     <div className="flex items-center justify-between px-2 py-1 border-b border-white/[0.06] mb-1.5">
                       <div className="flex items-center gap-1.5">
-                        <span className="text-[13.5px] font-semibold text-white">Alerts & Warnings</span>
-                        <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-white/[0.08] text-zinc-400">
+                        <span className="text-[13px] font-semibold text-white">Alerts & Warnings</span>
+                        <span className="text-[11px] tabular-nums px-1.5 py-0.2 rounded bg-white/[0.08] text-zinc-400">
                           {warnings.length}
                         </span>
                       </div>
@@ -452,8 +457,8 @@ interface CreditsOverviewData {
                       {warnings.length === 0 ? (
                         <div className="py-4 text-center text-zinc-500 flex flex-col items-center">
                           <CheckCircle2 className="h-5 w-5 text-emerald-500/80 mb-1.5" />
-                          <p className="text-[13px] text-zinc-300 font-medium">All systems normal</p>
-                          <p className="text-[11.5px] text-zinc-500">No unresolved warnings or duplicates</p>
+                          <p className="text-[12px] text-zinc-300 font-medium">All systems normal</p>
+                          <p className="text-[11px] text-zinc-500">No unresolved warnings or duplicates</p>
                         </div>
                       ) : (
                         warnings.map((w) => (
@@ -470,8 +475,8 @@ interface CreditsOverviewData {
                                 <AlertTriangle className="h-3.5 w-3.5 text-amber-400 shrink-0 mt-0.5" />
                               )}
                               <div className="min-w-0 flex-1">
-                                <div className="text-[13px] font-medium text-zinc-200">{w.title}</div>
-                                <div className="text-[11.5px] text-zinc-400 mt-0.5 line-clamp-2">
+                                <div className="text-[12px] font-medium text-zinc-200">{w.title}</div>
+                                <div className="text-[11px] text-zinc-400 mt-0.5 line-clamp-2">
                                   {w.description}
                                 </div>
                               </div>
@@ -485,19 +490,18 @@ interface CreditsOverviewData {
               )}
             </div>
 
-            {/* User app link */}
-            <Link
-              href="/dashboard"
-              className="app-btn hidden sm:inline-flex"
-            >
-              <span>User App</span>
-              <ExternalLink className="h-3.5 w-3.5 opacity-60" />
-            </Link>
           </div>
         </header>
 
         {/* Page Body */}
         <main className="flex-1 min-w-0 overflow-x-hidden bg-[var(--app-bg)] px-4 md:px-6 pt-4 pb-10 space-y-5">
+          {maintenanceQ.data?.maintenance && pathname !== "/admin/features" && (
+            <Link href="/admin/features" className="flex items-center gap-2.5 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-[12px] text-rose-200 hover:bg-rose-500/15">
+              <span className="h-1.5 w-1.5 rounded-full bg-rose-400 animate-pulse" />
+              Maintenance Mode is on: the site is offline for users.
+              <span className="ml-auto font-medium underline underline-offset-2">Turn it off</span>
+            </Link>
+          )}
           {children}
         </main>
 

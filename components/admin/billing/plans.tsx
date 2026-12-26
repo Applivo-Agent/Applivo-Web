@@ -27,7 +27,7 @@ export function Plans() {
         toolbar={<Link href="/admin/subscriptions" className="app-btn">Subscriptions</Link>} />
       {q.isLoading && <StateMessage kind="loading" title="Loading plans…" />}
       {q.isError && <StateMessage kind="error" title="Could not load plans" detail={getErrorMessage(q.error, "Request failed")} />}
-      {d?.provider_error && <p className="text-[12px] text-amber-300">Razorpay plan data is unavailable ({d.provider_error}); local figures are still shown.</p>}
+      {d?.provider_error && <p className="text-[11px] text-amber-300">Razorpay plan data is unavailable ({d.provider_error}); local figures are still shown.</p>}
       {d && (
         <div className={`${card} overflow-x-auto`}>
           <table className="w-full">
@@ -59,13 +59,13 @@ export function Plans() {
           </table>
         </div>
       )}
-      {d && <p className="text-[11.5px] text-[var(--app-text-dim)]">{d.note} Nothing is changed from this page.</p>}
+      {d && <p className="text-[11px] text-[var(--app-text-dim)]">{d.note} Nothing is changed from this page.</p>}
 
       <Drawer open={!!open} onClose={() => setOpen(null)} title={open ? `${open.name} plan` : ""} description={open ? `${inr(open.price_paise)} every month` : undefined} width="max-w-lg">
         {open && (
-          <div className="p-4 space-y-4 text-[13px]">
+          <div className="p-4 space-y-4 text-[12px]">
             <section>
-              <h4 className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-zinc-300 mb-1.5">Subscriptions by status</h4>
+              <h4 className="text-[13px] font-semibold text-white mb-1.5">Subscriptions by status</h4>
               {Object.keys(open.subscriptions.by_status).length === 0 ? <p className="text-[var(--app-text-dim)]">No subscriptions on this plan.</p> :
                 <ul className="divide-y divide-[var(--app-border)] rounded-lg border border-[var(--app-border)]">
                   {Object.entries(open.subscriptions.by_status).map(([k, n]) => <li key={k} className="flex justify-between px-3 py-1.5"><span className="capitalize">{k.replace(/_/g, " ")}</span><span className="tabular-nums">{n}</span></li>)}
@@ -73,13 +73,13 @@ export function Plans() {
               {open.overlapping_active_users > 0 && <p className="mt-2 text-amber-300">{open.overlapping_active_users} user(s) hold more than one active subscription. <Link className="underline" href="/admin/subscriptions/duplicates">Review duplicates</Link></p>}
             </section>
             <section>
-              <h4 className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-zinc-300 mb-1.5">Payments</h4>
+              <h4 className="text-[13px] font-semibold text-white mb-1.5">Payments</h4>
               <p>{open.payments.orders} orders · {inr(open.payments.collected_paise)} collected · first subscription {day(open.first_subscription_at)}</p>
             </section>
             <section>
-              <h4 className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-zinc-300 mb-1.5">Razorpay plan objects</h4>
+              <h4 className="text-[13px] font-semibold text-white mb-1.5">Razorpay plan objects</h4>
               {open.provider_plans.length === 0 ? <p className="text-[var(--app-text-dim)]">No matching plan found in Razorpay (it is created on first checkout).</p> :
-                <ul className="space-y-1.5">{open.provider_plans.map((x) => <li key={x.id} className="flex items-center justify-between"><CopyId id={x.id} truncate={false} /><span className="text-[12px] text-[var(--app-text-dim)]">created {day(x.created_at)}</span></li>)}</ul>}
+                <ul className="space-y-1.5">{open.provider_plans.map((x) => <li key={x.id} className="flex items-center justify-between"><CopyId id={x.id} truncate={false} /><span className="text-[11px] text-[var(--app-text-dim)]">created {day(x.created_at)}</span></li>)}</ul>}
               {open.provider_plan_count > 1 && <p className="mt-2 text-amber-300">Several Razorpay plans match this plan. Subscriptions may be attached to different plan IDs; nothing was changed.</p>}
             </section>
           </div>

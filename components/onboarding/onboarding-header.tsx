@@ -17,25 +17,16 @@ export function OnboardingHeader({ currentStep, steps }: OnboardingHeaderProps) 
         href="/"
         className="inline-flex items-center gap-2.5 mb-3 group transition-transform hover:scale-[1.01]"
       >
-        <div className="w-9 h-9 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center p-1.5 shadow-sm">
-          <Image
-            src="/logo.webp"
-            alt="Applivo"
-            width={32}
-            height={32}
-            className="w-full h-full object-contain"
-            priority
-          />
-        </div>
-        <span className="brand-name text-zinc-100">
+        <Image src="/logo.webp" alt="" width={32} height={32} className="h-8 w-8 object-contain" priority />
+        <span className="brand-name text-[var(--app-text)]">
           Applivo
         </span>
       </Link>
 
-      <h1 className="text-[20px] font-bold text-zinc-100 tracking-tight">
+      <h1 className="text-[20px] font-bold text-[var(--app-text)] tracking-tight">
         {steps[currentStep] || "Set up your profile"}
       </h1>
-      <p className="text-[12.5px] text-zinc-400 mt-0.5">
+      <p className="text-[12.5px] text-[var(--app-text-dim)] mt-0.5">
         Step {currentStep + 1} of {steps.length} · Personalize your automated job search
       </p>
 
@@ -49,10 +40,10 @@ export function OnboardingHeader({ currentStep, steps }: OnboardingHeaderProps) 
               key={s}
               className={`h-1 flex-1 rounded-full transition-all duration-300 ${
                 isCurrent
-                  ? "bg-zinc-100"
+                  ? "bg-[var(--app-text)]"
                   : isDone
-                  ? "bg-zinc-400"
-                  : "bg-zinc-800"
+                  ? "bg-[var(--app-label)]"
+                  : "bg-[var(--app-border-strong)]"
               }`}
               title={`Step ${idx + 1}: ${s}`}
             />

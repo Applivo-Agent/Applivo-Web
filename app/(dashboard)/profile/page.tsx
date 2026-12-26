@@ -25,11 +25,12 @@ import { ApplivoLoader } from "@/components/applivo-loader";
 import { MyProfileSection } from "./_sections/my-profile";
 import { SkillsSection } from "./_sections/skills";
 import { ExperienceSection } from "./_sections/experience";
+import { CredentialsSection } from "./_sections/credentials";
 import { EducationSection } from "./_sections/education";
 import { ProjectsSection } from "./_sections/projects";
 import { CareerPreferencesSection } from "./_sections/preferences";
 import { AccountDetailsSection } from "./_sections/account";
-import { ResumeImportDialog } from "./_components/resume-import-dialog";
+import { ResumeImportDialog } from "@/components/resumes/resume-import-dialog";
 import { PageIntro } from "@/components/page-intro";
 
 export const PROFILE_TABS = [
@@ -261,11 +262,14 @@ export default function ProfilePage() {
         )}
 
         {activeTab === "education" && (
-          <EducationSection
-            educationList={profile?.education || []}
-            onUpdate={(data) => mutUpdateProfile.mutateAsync(data)}
-            isUpdating={mutUpdateProfile.isPending}
-          />
+          <>
+            <EducationSection
+              educationList={profile?.education || []}
+              onUpdate={(data) => mutUpdateProfile.mutateAsync(data)}
+              isUpdating={mutUpdateProfile.isPending}
+            />
+            <CredentialsSection profile={profile} onUpdate={(data) => mutUpdateProfile.mutateAsync(data)} isUpdating={mutUpdateProfile.isPending} />
+          </>
         )}
 
         {activeTab === "projects" && (
@@ -301,7 +305,6 @@ export default function ProfilePage() {
           qc.invalidateQueries({ queryKey: ["profile"] });
           qc.invalidateQueries({ queryKey: ["profile-skills"] });
         }}
-        existingProfile={profile}
       />
     </div>
   );

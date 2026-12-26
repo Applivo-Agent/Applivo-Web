@@ -3,7 +3,7 @@
  * Curated skill catalogue (./skill-taxonomy.json) for instant client autocomplete.
  */
 
-import taxonomyData from "./skill-taxonomy.json";
+import taxonomyData from "./skill-taxonomy.json" with { type: "json" };
 
 export interface SkillTaxonomyItem {
   name: string;

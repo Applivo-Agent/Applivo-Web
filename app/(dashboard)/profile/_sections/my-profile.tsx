@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
+import { VerifiedBadge } from "@/components/ui/verified-badge";
 import {
-  BadgeCheck,
   Edit3,
   Copy,
   Check,
@@ -193,7 +193,7 @@ export function MyProfileSection({ profile, user, onUpdate, isUpdating }: MyProf
                 {profile?.full_name || user?.full_name || "Anonymous User"}
               </h2>
               {user?.is_verified ? (
-                <span title="Email verified" className="inline-flex"><BadgeCheck className="h-[18px] w-[18px] text-sky-500" aria-label="Verified" /></span>
+                <VerifiedBadge className="h-[18px] w-[18px]" label="Email verified" />
               ) : (
                 <span className="inline-flex items-center gap-1 rounded-md border border-amber-500/20 bg-amber-500/10 px-1.5 py-0.5 text-[11px] font-medium text-amber-500">
                   <AlertCircle className="h-3 w-3" /> Unverified
@@ -276,11 +276,11 @@ export function MyProfileSection({ profile, user, onUpdate, isUpdating }: MyProf
 
       {/* Edit Profile Modal */}
       <Dialog open={isEditProfileOpen} onOpenChange={setIsEditProfileOpen}>
-        <DialogContent className="max-w-md border-[var(--app-border-strong)] bg-[var(--app-menu)] text-white">
+        <DialogContent className="max-w-md">
           <form onSubmit={handleSaveProfile}>
             <DialogHeader>
               <DialogTitle>Edit Profile Information</DialogTitle>
-              <DialogDescription className="text-zinc-400 text-[13px]">
+              <DialogDescription>
                 Update your primary contact and personal identification details.
               </DialogDescription>
             </DialogHeader>
@@ -344,11 +344,11 @@ export function MyProfileSection({ profile, user, onUpdate, isUpdating }: MyProf
 
       {/* Edit Summary Modal */}
       <Dialog open={isEditSummaryOpen} onOpenChange={setIsEditSummaryOpen}>
-        <DialogContent className="max-w-lg border-[var(--app-border-strong)] bg-[var(--app-menu)] text-white">
+        <DialogContent className="max-w-lg">
           <form onSubmit={handleSaveSummary}>
             <DialogHeader>
               <DialogTitle>Edit Professional Summary</DialogTitle>
-              <DialogDescription className="text-zinc-400 text-[13px]">
+              <DialogDescription>
                 Define your target positioning and experience for tailored applications.
               </DialogDescription>
             </DialogHeader>
@@ -470,11 +470,11 @@ export function MyProfileSection({ profile, user, onUpdate, isUpdating }: MyProf
 
       {/* Edit Links Modal */}
       <Dialog open={isEditLinksOpen} onOpenChange={setIsEditLinksOpen}>
-        <DialogContent className="max-w-md border-[var(--app-border-strong)] bg-[var(--app-menu)] text-white">
+        <DialogContent className="max-w-md">
           <form onSubmit={handleSaveLinks}>
             <DialogHeader>
               <DialogTitle>Edit Social & Portfolio Links</DialogTitle>
-              <DialogDescription className="text-zinc-400 text-[13px]">
+              <DialogDescription>
                 Add or update links to your online presence.
               </DialogDescription>
             </DialogHeader>

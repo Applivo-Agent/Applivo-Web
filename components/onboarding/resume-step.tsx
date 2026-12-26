@@ -5,6 +5,7 @@ import { Upload, FileText, CheckCircle2, AlertCircle, Loader2, X, Plus, Trash2 }
 import { useDropzone } from "react-dropzone";
 import { onboardingApi } from "@/lib/api";
 import { toast } from "sonner";
+import { RESUME_ACCEPT, RESUME_MAX_BYTES, RESUME_RULE, resumeRejection } from "@/lib/resume-files";
 
 export interface ParsedEducation {
   degree: string;
@@ -40,12 +41,15 @@ export interface ParsedResumePayload {
 }
 
 interface ResumeStepProps {
+  /** A resume is already saved from an earlier visit. */
+  hasResume?: boolean;
   resumeFile: File | null;
   onResumeFileChange: (file: File | null) => void;
   onApplyParsedData: (data: ParsedResumePayload) => void;
 }
 
 export function ResumeStep({
+  hasResume = false,
   resumeFile,
   onResumeFileChange,
   onApplyParsedData,
@@ -53,6 +57,12 @@ export function ResumeStep({
   const [isParsing, setIsParsing] = useState(false);
   const [parsedData, setParsedData] = useState<ParsedResumePayload | null>(null);
   const [showReview, setShowReview] = useState(false);
+
+  /** Keep what was read and fill in the other steps with it. */
+  const update = (data: ParsedResumePayload) => {
+    setParsedData(data);
+    onApplyParsedData(data);
+  };
 
   const handleParse = async (file: File) => {
     setIsParsing(true);
@@ -109,14 +119,15 @@ export function ResumeStep({
           skills: skillsList,
         };
 
-        setParsedData(structured);
+        update(structured);
         setShowReview(true);
-        toast.success("Resume parsed successfully! Review the extracted information below.");
       } else {
-        toast.error(res.error || "Could not parse resume format.");
+        onResumeFileChange(null);
+        toast.error(res.error || "We could not read that file.");
       }
     } catch (err: any) {
-      const msg = err?.response?.data?.detail || "Error uploading or parsing resume.";
+      onResumeFileChange(null);
+      const msg = err?.response?.data?.detail || "We could not read that file. Please try again.";
       toast.error(typeof msg === "string" ? msg : "Parsing failed.");
     } finally {
       setIsParsing(false);
@@ -124,8 +135,10 @@ export function ResumeStep({
   };
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
-    accept: { "application/pdf": [".pdf"] },
+    accept: RESUME_ACCEPT,
     maxFiles: 1,
+    maxSize: RESUME_MAX_BYTES,
+    onDropRejected: (rejected) => toast.error(resumeRejection(rejected[0])),
     onDrop: (files) => {
       const file = files[0];
       if (file) {
@@ -135,16 +148,9 @@ export function ResumeStep({
     },
   });
 
-  const handleApply = () => {
-    if (!parsedData) return;
-    onApplyParsedData(parsedData);
-    setShowReview(false);
-    toast.success("Resume data successfully applied across all onboarding steps.");
-  };
-
   const removeEducation = (index: number) => {
     if (!parsedData?.education) return;
-    setParsedData({
+    update({
       ...parsedData,
       education: parsedData.education.filter((_, i) => i !== index),
     });
@@ -152,7 +158,7 @@ export function ResumeStep({
 
   const removeExperience = (index: number) => {
     if (!parsedData?.work_experience) return;
-    setParsedData({
+    update({
       ...parsedData,
       work_experience: parsedData.work_experience.filter((_, i) => i !== index),
     });
@@ -161,11 +167,11 @@ export function ResumeStep({
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-[17px] font-semibold text-zinc-100 tracking-tight">
+        <h2 className="text-[17px] font-semibold text-[var(--app-text)] tracking-tight">
           Upload Your Resume
         </h2>
-        <p className="text-[12.5px] text-zinc-400 mt-0.5">
-          Upload your PDF resume to automatically populate education, work history, skills, and contact details.
+        <p className="text-[12.5px] text-[var(--app-text-dim)] mt-0.5">
+          We read your education, experience, skills and contact details from it, so you do not have to type them.
         </p>
       </div>
 
@@ -175,93 +181,93 @@ export function ResumeStep({
             {...getRootProps()}
             className={`border border-dashed rounded-xl p-8 text-center cursor-pointer transition-all ${
               isDragActive
-                ? "border-zinc-300 bg-zinc-800/40"
-                : "border-zinc-800 bg-zinc-950/60 hover:border-zinc-700 hover:bg-zinc-900/40"
+                ? "border-[var(--app-text-dim)] bg-[var(--app-nested)]"
+                : "border-[var(--app-border-strong)] bg-[var(--app-nested)] hover:border-[var(--app-border-emph)] hover:bg-[var(--app-active)]"
             }`}
           >
             <input {...getInputProps()} />
             {isParsing ? (
               <div className="py-6 flex flex-col items-center justify-center gap-2">
-                <Loader2 className="w-8 h-8 text-zinc-400 animate-spin" />
-                <p className="text-[13px] font-medium text-zinc-200">
-                  Parsing resume structure and extracting sections…
+                <Loader2 className="w-8 h-8 text-[var(--app-text-dim)] animate-spin" />
+                <p className="text-[13px] font-medium text-[var(--app-text)]">
+                  Reading your resume…
                 </p>
-                <p className="text-[11.5px] text-zinc-500">
-                  This takes about 2-3 seconds using localized heuristics.
+                <p className="text-[11.5px] text-[var(--app-label)]">
+                  This takes a few seconds.
                 </p>
               </div>
             ) : resumeFile ? (
               <div className="py-4 flex flex-col items-center justify-center gap-2">
-                <FileText className="w-8 h-8 text-zinc-300" />
-                <p className="text-[13px] font-semibold text-zinc-100">
+                <FileText className="w-8 h-8 text-[var(--app-text)]" />
+                <p className="text-[13px] font-semibold text-[var(--app-text)]">
                   {resumeFile.name}
                 </p>
-                <p className="text-[11.5px] text-zinc-400">
+                <p className="text-[11.5px] text-[var(--app-text-dim)]">
                   {(resumeFile.size / 1024).toFixed(0)} KB · Click or drag to replace
                 </p>
               </div>
             ) : (
               <div className="py-4 flex flex-col items-center justify-center gap-2">
-                <div className="w-10 h-10 rounded-full bg-zinc-900 border border-zinc-800 flex items-center justify-center mb-1 text-zinc-400">
+                <div className="w-10 h-10 rounded-full bg-[var(--app-nested)] border border-[var(--app-border-strong)] flex items-center justify-center mb-1 text-[var(--app-text-dim)]">
                   <Upload className="w-5 h-5" />
                 </div>
-                <p className="text-[13px] font-medium text-zinc-200">
-                  Drag and drop your PDF resume here
+                <p className="text-[13px] font-medium text-[var(--app-text)]">
+                  {hasResume ? "Your resume is saved. Drop another file here to replace it" : "Drag and drop your resume here"}
                 </p>
-                <p className="text-[11.5px] text-zinc-500">
-                  or click to select file from your computer (PDF only, up to 10MB)
+                <p className="text-[11.5px] text-[var(--app-label)]">
+                  or click to choose a file · {RESUME_RULE}
                 </p>
               </div>
             )}
           </div>
 
-          <div className="flex items-center gap-2 text-[11.5px] text-zinc-500 justify-center">
-            <CheckCircle2 className="w-3.5 h-3.5 text-zinc-400" />
-            <span>Encrypted at rest · Parsed without storing third-party data</span>
+          <div className="flex items-center gap-2 text-[11.5px] text-[var(--app-label)] justify-center">
+            <CheckCircle2 className="w-3.5 h-3.5 text-[var(--app-text-dim)]" />
+            <span>Only used for your profile and your applications</span>
           </div>
         </div>
       ) : (
         /* Parsed Data Review Panel */
-        <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-4 space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-zinc-800">
+        <div className="rounded-xl border border-[var(--app-border-strong)] bg-[var(--app-nested)] p-4 space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-[var(--app-border-strong)]">
             <div>
-              <h3 className="text-[13.5px] font-semibold text-zinc-100">
-                Extracted Data Review
+              <h3 className="text-[13.5px] font-semibold text-[var(--app-text)]">
+                What we found
               </h3>
-              <p className="text-[11.5px] text-zinc-400 mt-0.5">
-                Review and edit extracted details before applying them to the form.
+              <p className="text-[11.5px] text-[var(--app-text-dim)] mt-0.5">
+                Remove anything that is wrong, then continue. You can edit the rest in the next steps.
               </p>
             </div>
             <button
               type="button"
               onClick={() => setShowReview(false)}
-              className="text-[11.5px] text-zinc-400 hover:text-white transition-colors"
+              className="text-[11.5px] text-[var(--app-text-dim)] hover:text-[var(--app-text)] transition-colors"
             >
-              Re-upload PDF
+              Choose another file
             </button>
           </div>
 
-          <div className="max-h-[340px] overflow-y-auto space-y-3.5 pr-1 text-[12.5px]">
+          <div className="space-y-3.5 text-[12.5px]">
             {/* Identity & Contact Summary */}
-            <div className="p-3 rounded-lg border border-zinc-800 bg-zinc-900/50 space-y-2">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+            <div className="p-3 rounded-lg border border-[var(--app-border-strong)] bg-[var(--app-nested)] space-y-2">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--app-text-dim)]">
                 Personal & Contact
               </span>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-zinc-300">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[var(--app-text)]">
                 <div>
-                  <span className="text-zinc-500 block text-[10.5px]">Full Name</span>
+                  <span className="text-[var(--app-label)] block text-[10.5px]">Full Name</span>
                   <span className="font-medium">{parsedData?.name || "Not extracted"}</span>
                 </div>
                 <div>
-                  <span className="text-zinc-500 block text-[10.5px]">Location</span>
+                  <span className="text-[var(--app-label)] block text-[10.5px]">Location</span>
                   <span>{parsedData?.location || "Not extracted"}</span>
                 </div>
                 <div>
-                  <span className="text-zinc-500 block text-[10.5px]">Phone</span>
+                  <span className="text-[var(--app-label)] block text-[10.5px]">Phone</span>
                   <span>{parsedData?.phone || "Not extracted"}</span>
                 </div>
                 <div>
-                  <span className="text-zinc-500 block text-[10.5px]">LinkedIn / GitHub</span>
+                  <span className="text-[var(--app-label)] block text-[10.5px]">LinkedIn / GitHub</span>
                   <span className="truncate block">
                     {parsedData?.linkedin_url || parsedData?.github_url || "Not extracted"}
                   </span>
@@ -270,31 +276,31 @@ export function ResumeStep({
             </div>
 
             {/* Extracted Education */}
-            <div className="p-3 rounded-lg border border-zinc-800 bg-zinc-900/50 space-y-2">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+            <div className="p-3 rounded-lg border border-[var(--app-border-strong)] bg-[var(--app-nested)] space-y-2">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--app-text-dim)]">
                 Education ({parsedData?.education?.length || 0})
               </span>
               {!parsedData?.education?.length ? (
-                <p className="text-zinc-500 text-[11.5px]">No education records extracted.</p>
+                <p className="text-[var(--app-label)] text-[11.5px]">No education records extracted.</p>
               ) : (
                 <div className="space-y-1.5">
                   {parsedData.education.map((edu, idx) => (
                     <div
                       key={idx}
-                      className="flex items-center justify-between gap-2 p-2 rounded border border-zinc-800/80 bg-zinc-950/60"
+                      className="flex items-center justify-between gap-2 p-2 rounded border border-[var(--app-border-strong)] bg-[var(--app-nested)]"
                     >
                       <div className="min-w-0">
-                        <p className="font-medium text-zinc-200 truncate">
+                        <p className="font-medium text-[var(--app-text)] truncate">
                           {edu.degree} {edu.field ? `in ${edu.field}` : ""}
                         </p>
-                        <p className="text-[11px] text-zinc-500">
+                        <p className="text-[11px] text-[var(--app-label)]">
                           {edu.institution} {edu.graduation_year ? `· ${edu.graduation_year}` : ""}
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={() => removeEducation(idx)}
-                        className="text-zinc-500 hover:text-red-400 p-1"
+                        className="text-[var(--app-label)] hover:text-red-400 p-1"
                         title="Remove entry"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -306,31 +312,31 @@ export function ResumeStep({
             </div>
 
             {/* Extracted Experience */}
-            <div className="p-3 rounded-lg border border-zinc-800 bg-zinc-900/50 space-y-2">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+            <div className="p-3 rounded-lg border border-[var(--app-border-strong)] bg-[var(--app-nested)] space-y-2">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--app-text-dim)]">
                 Work Experience ({parsedData?.work_experience?.length || 0})
               </span>
               {!parsedData?.work_experience?.length ? (
-                <p className="text-zinc-500 text-[11.5px]">No work experience records extracted.</p>
+                <p className="text-[var(--app-label)] text-[11.5px]">No work experience records extracted.</p>
               ) : (
                 <div className="space-y-1.5">
                   {parsedData.work_experience.map((exp, idx) => (
                     <div
                       key={idx}
-                      className="flex items-center justify-between gap-2 p-2 rounded border border-zinc-800/80 bg-zinc-950/60"
+                      className="flex items-center justify-between gap-2 p-2 rounded border border-[var(--app-border-strong)] bg-[var(--app-nested)]"
                     >
                       <div className="min-w-0">
-                        <p className="font-medium text-zinc-200 truncate">
+                        <p className="font-medium text-[var(--app-text)] truncate">
                           {exp.title || "Role / Contributor"} · {exp.company || "Organization"}
                         </p>
-                        <p className="text-[11px] text-zinc-500">
+                        <p className="text-[11px] text-[var(--app-label)]">
                           {exp.start_date || ""} {exp.end_date ? `– ${exp.end_date}` : exp.is_current ? "– Present" : ""}
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={() => removeExperience(idx)}
-                        className="text-zinc-500 hover:text-red-400 p-1"
+                        className="text-[var(--app-label)] hover:text-red-400 p-1"
                         title="Remove entry"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -343,46 +349,27 @@ export function ResumeStep({
 
             {/* Extracted Skills */}
             {parsedData?.skills && parsedData.skills.length > 0 && (
-              <div className="p-3 rounded-lg border border-zinc-800 bg-zinc-900/50 space-y-2">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+              <div className="p-3 rounded-lg border border-[var(--app-border-strong)] bg-[var(--app-nested)] space-y-2">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--app-text-dim)]">
                   Skills ({parsedData.skills.length})
                 </span>
                 <div className="flex flex-wrap gap-1">
                   {parsedData.skills.slice(0, 15).map((sk) => (
                     <span
                       key={sk}
-                      className="px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700/60 text-[11px]"
+                      className="px-2 py-0.5 rounded bg-[var(--app-nested)] text-[var(--app-text)] border border-[var(--app-border-strong)] text-[11px]"
                     >
                       {sk}
                     </span>
                   ))}
                   {parsedData.skills.length > 15 && (
-                    <span className="px-2 py-0.5 text-zinc-500 text-[11px]">
+                    <span className="px-2 py-0.5 text-[var(--app-label)] text-[11px]">
                       +{parsedData.skills.length - 15} more
                     </span>
                   )}
                 </div>
               </div>
             )}
-          </div>
-
-          {/* Action buttons */}
-          <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-2.5">
-            <button
-              type="button"
-              onClick={() => setShowReview(false)}
-              className="w-full sm:w-auto px-4 h-9 rounded-lg border border-zinc-700 bg-zinc-900/60 text-zinc-300 hover:text-white text-[12.5px] font-medium transition-colors cursor-pointer"
-            >
-              Back to Upload
-            </button>
-            <button
-              type="button"
-              onClick={handleApply}
-              className="w-full sm:w-auto px-5 h-9 inline-flex items-center justify-center gap-1.5 rounded-lg bg-white text-zinc-950 hover:bg-zinc-200 text-[12.5px] font-semibold transition-colors cursor-pointer"
-            >
-              <CheckCircle2 className="w-4 h-4" />
-              Apply to Profile & Continue
-            </button>
           </div>
         </div>
       )}

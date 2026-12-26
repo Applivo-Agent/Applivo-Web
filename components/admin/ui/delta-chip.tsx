@@ -42,14 +42,14 @@ export function DeltaChip({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 h-5 px-1.5 rounded-md text-[11px] font-medium tracking-normal tabular-nums select-none border",
+        "inline-flex items-center gap-1 h-5 px-1.5 rounded-md text-[11px] font-medium tabular-nums select-none border",
         isGood && "bg-emerald-950/40 text-emerald-400 border-emerald-800/40",
         isBad && "bg-rose-950/40 text-rose-400 border-rose-800/40",
         !isGood && !isBad && "bg-zinc-800/40 text-zinc-400 border-zinc-700/40",
         className
       )}
     >
-      <span aria-hidden="true" className="text-[10px] leading-none">
+      <span aria-hidden="true" className="text-[11px] leading-none">
         {dir === "up" ? "▲" : dir === "down" ? "▼" : "•"}
       </span>
       <span>{display}</span>

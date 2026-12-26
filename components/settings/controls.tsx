@@ -3,9 +3,10 @@
 /* Shared building blocks for the Settings Center. Every save in the center goes through useSaver, so a control is always in
  * one of four visible states: idle, saving, saved, failed (with the server's reason). Nothing is saved silently. */
 
-import { useCallback, useRef, useState, type ReactNode } from "react";
+import { useCallback, useRef, useState, type ReactNode, useId } from "react";
 import { AlertCircle, Check, Info, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { suggest } from "@/lib/job-titles";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 export type SaveState = "idle" | "saving" | "saved" | "error";
@@ -105,10 +106,10 @@ export function ConfirmDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={(o) => !busy && onOpenChange(o)}>
-      <DialogContent className="max-w-md border-[var(--app-border-strong)] bg-[var(--app-menu)]">
+      <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-white">{title}</DialogTitle>
-          <DialogDescription className="text-[13px] leading-relaxed text-zinc-400">{description}</DialogDescription>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         <DialogFooter className="gap-2 sm:gap-2">
           <button type="button" className={buttonCls} onClick={() => onOpenChange(false)} disabled={busy}>Cancel</button>
@@ -122,15 +123,19 @@ export function ConfirmDialog({
 }
 
 /** Tag input for list fields (roles, locations, companies): Enter or comma adds, Backspace on empty removes the last. */
-export function TagInput({ value, onChange, placeholder, label, max = 30 }: { value: string[]; onChange: (v: string[]) => void; placeholder: string; label: string; max?: number }) {
+export function TagInput({ value, onChange, placeholder, label, max = 30, suggestions }: { value: string[]; onChange: (v: string[]) => void; placeholder: string; label: string; max?: number; suggestions?: readonly string[] }) {
   const [draft, setDraft] = useState("");
+  const [open, setOpen] = useState(false);
+  const [at, setAt] = useState(-1);                 // the suggestion the arrow keys are on
+  const listId = useId();
+  const offers = suggestions && open ? suggest(suggestions, draft, value) : [];
   const add = (raw: string) => {
     const t = raw.trim().replace(/\s+/g, " ");
     if (!t || t.length > 80 || value.length >= max || value.some((v) => v.toLowerCase() === t.toLowerCase())) { setDraft(""); return; }
-    onChange([...value, t]); setDraft("");
+    onChange([...value, t]); setDraft(""); setAt(-1);
   };
   return (
-    <div className="w-full max-w-[420px]">
+    <div className="relative w-full max-w-[420px]">
       <div className="flex min-h-9 flex-wrap items-center gap-1.5 rounded-lg border border-[var(--app-border-strong)] bg-[var(--app-inset,transparent)] px-2 py-1.5 focus-within:border-[var(--app-border-emph,#a1a1aa)]">
         {value.map((v) => (
           <span key={v} className="inline-flex items-center gap-1 rounded-md bg-white/[0.08] px-2 py-0.5 text-[12.5px] text-zinc-100">
@@ -142,15 +147,30 @@ export function TagInput({ value, onChange, placeholder, label, max = 30 }: { va
           aria-label={label}
           value={draft}
           placeholder={value.length ? "" : placeholder}
-          onChange={(e) => (e.target.value.includes(",") ? e.target.value.split(",").forEach(add) : setDraft(e.target.value))}
+          onChange={(e) => { setOpen(true); setAt(-1); if (e.target.value.includes(",")) e.target.value.split(",").forEach(add); else setDraft(e.target.value); }}
+          onFocus={() => setOpen(true)}
+          {...(suggestions ? { role: "combobox", "aria-expanded": offers.length > 0, "aria-controls": listId, "aria-autocomplete": "list" as const, "aria-activedescendant": at >= 0 ? `${listId}-${at}` : undefined, autoComplete: "off" } : {})}
           onKeyDown={(e) => {
-            if (e.key === "Enter") { e.preventDefault(); add(draft); }
+            if (e.key === "Enter") { e.preventDefault(); add(offers[at] ?? draft); }
+            else if (offers.length && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); setAt((i) => (e.key === "ArrowDown" ? (i + 1) % offers.length : i <= 0 ? offers.length - 1 : i - 1)); }
+            else if (e.key === "Escape") { setOpen(false); setAt(-1); }
             else if (e.key === "Backspace" && !draft && value.length) onChange(value.slice(0, -1));
           }}
-          onBlur={() => draft && add(draft)}
+          onBlur={() => { setOpen(false); if (draft) add(draft); }}
           className="min-w-[120px] flex-1 bg-transparent px-1 text-[13px] text-white outline-none placeholder:text-zinc-500"
         />
       </div>
+      {offers.length > 0 && (
+        <ul id={listId} role="listbox" aria-label={`${label}: suggestions`} className="absolute left-0 right-0 top-full z-30 mt-1 max-h-60 overflow-y-auto rounded-lg border border-[var(--app-border-strong)] bg-[var(--app-card)] p-1 shadow-xl">
+          {offers.map((t, i) => (
+            <li key={t} id={`${listId}-${i}`} role="option" aria-selected={i === at}
+              onMouseDown={(e) => { e.preventDefault(); add(t); }}          // before the field loses focus
+              className={cn("cursor-pointer rounded-md px-2.5 py-1.5 text-[13px] text-[var(--app-text)] hover:bg-[var(--app-nested)]", i === at && "bg-[var(--app-nested)]")}>
+              {t}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

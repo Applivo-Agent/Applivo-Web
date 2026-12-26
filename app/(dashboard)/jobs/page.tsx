@@ -1,5 +1,7 @@
 "use client";
 
+import { limitMessage } from "@/lib/daily-limit";
+import { useSubscription } from "@/lib/subscription";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { jobsApi, applicationsApi } from "@/lib/api";
@@ -93,6 +95,13 @@ export default function JobsPage() {
   const [page, setPage] = useState(1);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
   const [selectedJob, setSelectedJob] = useState<any | null>(null);
+  // /jobs?job=<id> opens that job, e.g. from an application
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("job");
+    if (!id) return;
+    window.history.replaceState(null, "", window.location.pathname);
+    jobsApi.get(id).then((r) => setSelectedJob(r.data)).catch(() => toast.error("This job is no longer in your list."));
+  }, []);
 
   // A search typed in the extension's card arrives as /jobs?q=…
   useEffect(() => {
@@ -155,6 +164,14 @@ export default function JobsPage() {
   }, [userApplications]);
 
   // Mutations
+  const { quota } = useSubscription();
+  /** Says so and stops, once today's applications are used up. */
+  const stopAtLimit = () => {
+    const limited = limitMessage(quota);
+    if (limited) toast.error(limited, { id: "daily-limit" });
+    return !!limited;
+  };
+
   const applyMutation = useMutation({
     mutationFn: (jobId: string) =>
       applicationsApi.create({ job_id: jobId, method: "auto_bot" }),
@@ -183,7 +200,7 @@ export default function JobsPage() {
   // Manual Discovery / Scrape
   const [isScraping, setIsScraping] = useState(false);
   const handleTriggerScrape = async () => {
-    if (isScraping) return;
+    if (isScraping || stopAtLimit()) return;
     setIsScraping(true);
     try {
       const src = filters.source || undefined;
@@ -536,7 +553,7 @@ export default function JobsPage() {
                         }
                       }}
                       onToggleSave={() => toggleSaveJob(job)}
-                      onApply={() => applyMutation.mutate(job.id)}
+                      onApply={() => { if (!stopAtLimit()) applyMutation.mutate(job.id); }}
                     />
                   );
                 })}
@@ -633,8 +650,8 @@ export default function JobsPage() {
         }
         onClose={() => setSelectedJob(null)}
         onToggleSave={() => selectedJob && toggleSaveJob(selectedJob)}
-        onApply={() => selectedJob && applyMutation.mutate(selectedJob.id)}
-        onAnalyze={() => selectedJob && analyzeMutation.mutate(selectedJob.id)}
+        onApply={() => { if (selectedJob && !stopAtLimit()) applyMutation.mutate(selectedJob.id); }}
+        onAnalyze={() => { if (selectedJob && !stopAtLimit()) analyzeMutation.mutate(selectedJob.id); }}
       />
     </div>
   );

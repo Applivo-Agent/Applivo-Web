@@ -16,7 +16,6 @@ function toMarkdown(a: DocArticle) {
     else if (b.t === "p") out.push(b.text, "");
     else if (b.t === "ul") out.push(...b.items.map((i) => `- ${i}`), "");
     else if (b.t === "ol") out.push(...b.items.map((i, n) => `${n + 1}. ${i}`), "");
-    else if (b.t === "callout") out.push(`> ${b.title ?? b.tone}: ${b.text}`, "");
     else if (b.t === "code") out.push("```" + (b.lang ?? ""), b.code, "```", "");
     else if (b.t === "table") out.push(`| ${b.head.join(" | ")} |`, `| ${b.head.map(() => "---").join(" | ")} |`, ...b.rows.map((r) => `| ${r.join(" | ")} |`), "");
     else if (b.t === "img") out.push(`![${b.label}](/docs/images/${b.file.replace(/\.png$/, ".webp")})`, "");

@@ -88,7 +88,7 @@ export function SearchInput({
           }
         }}
         className={cn(
-          "w-full h-8 pr-7 rounded-md bg-[var(--app-nested,#18181b)] border border-[var(--app-border-strong,rgba(255,255,255,0.08))] text-[13px] text-white placeholder:text-zinc-500 outline-none focus:border-zinc-500 transition-colors",
+          "w-full h-8 pr-7 rounded-md bg-[var(--app-nested,#18181b)] border border-[var(--app-border-strong,rgba(255,255,255,0.08))] text-[12px] text-white placeholder:text-zinc-500 outline-none focus:border-zinc-500 transition-colors",
           icon ? "pl-8" : "pl-3",
           inputClassName
         )}

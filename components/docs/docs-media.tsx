@@ -1,5 +1,5 @@
 import { DocsAutoplayVideo } from "./docs-autoplay-video";
-import { Camera, Play, Info, AlertTriangle, Construction, Network, Image as ImageIcon } from "lucide-react";
+import { Camera, Network } from "lucide-react";
 
 export const KNOWN_DOC_IMAGES = new Set([
   "docs-account-settings.png",
@@ -11,28 +11,22 @@ export const KNOWN_DOC_IMAGES = new Set([
   "docs-application-lifecycle.png",
   "docs-application-status-flowchart.png",
   "docs-application-tracking.png",
-  "docs-backend-architecture.png",
   "docs-cover-letter-workflow.png",
-  "docs-developer-architecture.png",
   "docs-extension-connection.png",
   "docs-extension-diagnostics.png",
   "docs-extension-permissions.png",
   "docs-follow-up-schedule.png",
-  "docs-frontend-structure.png",
   "docs-interview-preparation.png",
   "docs-job-details.png",
   "docs-job-discovery.png",
   "docs-job-filters.png",
   "docs-job-troubleshooting.png",
   "docs-latex-templates.png",
-  "docs-local-dev-setup.png",
   "docs-market-insights.png",
   "docs-match-score.png",
-  "docs-openapi-explorer.png",
   "docs-plans-overview.png",
   "docs-profile-settings.png",
   "docs-profile-setup.png",
-  "docs-project-structure.png",
   "docs-quick-start-workflow.png",
   "docs-quota-usage.png",
   "docs-resume-management.png",
@@ -58,17 +52,6 @@ export const KNOWN_DOC_IMAGES = new Set([
   "docs-captcha-alert.png",
   "docs-unsupported-form.png",
   "docs-starting-run.png",
-  // Core Technical System Architecture & Workflow SVGs
-  "docs-platform-architecture.svg",
-  "docs-getting-started.svg",
-  "docs-job-search-workflow.svg",
-  "docs-ai-processing-flow.svg",
-  "docs-extension-browser.svg",
-  "docs-integrations-ecosystem.svg",
-  "docs-api-reference.svg",
-  "docs-security-privacy.svg",
-  "docs-troubleshooting-diagnostics.svg",
-  "docs-developer-setup.svg",
   // Integrations hero & flow assets
   "integrations/adzuna.png",
   "integrations/ashby.png",
@@ -256,27 +239,5 @@ export function DocsVideoPlaceholder({
         </figcaption>
       )}
     </figure>
-  );
-}
-
-const TONES = {
-  note: { icon: Info, title: "Note" },
-  warning: { icon: AlertTriangle, title: "Warning" },
-  limitation: { icon: Construction, title: "Limitation" },
-} as const;
-
-export function DocsCallout({ tone, title, children }: { tone: keyof typeof TONES; title?: string; children: React.ReactNode }) {
-  const { icon: Icon, title: def } = TONES[tone];
-  return (
-    <aside
-      className="docs-callout my-6 flex gap-3 rounded-lg border border-[var(--docs-border)] bg-[var(--docs-card)] px-4 py-3.5 shadow-sm"
-      data-tone={tone}
-    >
-      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-[var(--docs-muted)]" strokeWidth={1.75} aria-hidden />
-      <div className="min-w-0 text-[14px] leading-relaxed text-[var(--docs-secondary)]">
-        <p className="font-medium text-[var(--docs-text)]">{title ?? def}</p>
-        <div className="mt-0.5 text-[var(--docs-secondary)]">{children}</div>
-      </div>
-    </aside>
   );
 }

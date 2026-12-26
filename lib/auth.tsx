@@ -8,8 +8,16 @@ import React, {
   useCallback,
 } from "react";
 import { usePathname } from "next/navigation";
-import { authApi } from "./api";
-import { areaFor, tokenKey, userKey } from "./session-keys";
+import { bridgeRequest } from "@/lib/extension-bridge";
+import { authApi, meansSignedOut } from "./api";
+import { areaFor, refreshKey, tokenKey, userKey, type SessionArea } from "./session-keys";
+
+/** Keep both tokens: the access token lasts an hour and lib/api.ts renews it with the refresh token. */
+function storeTokens(area: SessionArea, data: { access_token: string; refresh_token?: string | null }) {
+  localStorage.setItem(tokenKey(area), data.access_token);
+  if (data.refresh_token) localStorage.setItem(refreshKey(area), data.refresh_token);
+  else localStorage.removeItem(refreshKey(area));
+}
 
 export interface User {
   id: string;
@@ -47,10 +55,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const area = areaFor(usePathname() || "/");
 
   const logout = useCallback(async () => {
+    // Here and not only in ExtensionProvider: the page usually changes to the login page before that one can react.
+    if (area === "user") void bridgeRequest("disconnect");
     try {
       await authApi.logout();
     } catch {}
     localStorage.removeItem(tokenKey(area));
+    localStorage.removeItem(refreshKey(area));
     localStorage.removeItem(userKey(area));
     setToken(null);
     setUser(null);
@@ -61,8 +72,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const res = await authApi.me();
       setUser(res.data);
       return res.data;
-    } catch {
-      logout();
+    } catch (err) {
+      if (meansSignedOut(err)) logout();
       return null;
     }
   }, [logout]);
@@ -94,7 +105,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const verifyLoginOtp = async (email: string, otp: string): Promise<User> => {
     const res = await authApi.loginVerify({ email, otp, purpose: "login", area: area === "admin" ? "admin" : "user" });
     const { access_token } = res.data;
-    localStorage.setItem(tokenKey(area), access_token);
+    storeTokens(area, res.data);
     setToken(access_token);
     const userRes = await authApi.me();
     setUser(userRes.data);
@@ -105,7 +116,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const loginWithGoogle = async (idToken: string, referralCode?: string): Promise<User> => {
     const res = await authApi.googleLogin(idToken, referralCode);
     const { access_token } = res.data;
-    localStorage.setItem(tokenKey(area), access_token);
+    storeTokens(area, res.data);
     setToken(access_token);
     const userRes = await authApi.me();
     setUser(userRes.data);
@@ -127,7 +138,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       userData
     );
     const { access_token } = res.data;
-    localStorage.setItem(tokenKey(area), access_token);
+    storeTokens(area, res.data);
     setToken(access_token);
     const userRes = await authApi.me();
     setUser(userRes.data);

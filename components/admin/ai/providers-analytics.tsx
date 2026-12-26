@@ -39,17 +39,17 @@ export function ProviderAnalytics({ openrouterRemaining }: { openrouterRemaining
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="text-[13.5px] font-semibold text-white">Provider analytics</h3>
+        <h3 className="text-[13px] font-semibold text-white">Provider analytics</h3>
         <SegmentedControl options={[{ label: "7d", value: "7" }, { label: "30d", value: "30" }, { label: "90d", value: "90" }]}
           value={f.range === "custom" || f.range === "1" ? "7" : f.range} onChange={(v) => setF({ range: v as Filters["range"] })} />
       </div>
       <div className="rounded-lg border border-[var(--app-border-strong,rgba(255,255,255,0.08))] bg-[var(--app-card)] overflow-x-auto">
-        <table className="w-full text-[13px]">
-          <thead className="h-8 border-b border-white/[0.06] text-[11.5px] font-medium text-zinc-400 normal-case"><tr>
+        <table className="w-full text-[12px]">
+          <thead className="h-8 border-b border-white/[0.06] text-[11px] font-medium text-zinc-400"><tr>
             {["Provider", "Requests", "Success", "Spend", "p95", "Last success", "Last error", "Runway", "Top errors"].map((h, i) => (
               <th key={h} className={`px-2.5 py-1.5 font-medium ${i === 0 ? "text-left" : "text-right"}`}>{h}</th>))}</tr></thead>
           <tbody className="divide-y divide-white/[0.04]">
-            {!data?.length && <tr><td colSpan={9} className="px-3.5 py-6 text-center text-[13px] text-zinc-500">No provider activity in this period</td></tr>}
+            {!data?.length && <tr><td colSpan={9} className="px-3.5 py-6 text-center text-[12px] text-zinc-500">No provider activity in this period</td></tr>}
             {data?.map((r) => {
               const isOr = r.provider === "openrouter";
               const runway = isOr && openrouterRemaining != null && openrouterRemaining > 0 && r.avg_daily_spend_7d_usd > 0 ? openrouterRemaining / r.avg_daily_spend_7d_usd : null;

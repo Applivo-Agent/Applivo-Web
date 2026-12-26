@@ -279,9 +279,9 @@ export function ExperienceSection({
                     </div>
                   </div>
 
-                  {exp.description && (
+                  {(exp.description || !!exp.bullets?.length) && (
                     <p className="text-[13px] leading-relaxed text-[var(--app-text-dim)] mt-2 whitespace-pre-line">
-                      {exp.description}
+                      {exp.description || exp.bullets?.map((b) => `• ${b}`).join("\n")}
                     </p>
                   )}
 
@@ -319,11 +319,11 @@ export function ExperienceSection({
 
       {/* Add / Edit Experience Dialog */}
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent className="max-w-lg border-[var(--app-border-strong)] bg-[var(--app-menu)] text-white">
+        <DialogContent className="max-w-lg">
           <form onSubmit={handleSave}>
             <DialogHeader>
               <DialogTitle>{editingIndex !== null ? "Edit Work Experience" : "Add Work Experience"}</DialogTitle>
-              <DialogDescription className="text-zinc-400 text-[13px]">
+              <DialogDescription>
                 Enter details about your position, company, and responsibilities.
               </DialogDescription>
             </DialogHeader>

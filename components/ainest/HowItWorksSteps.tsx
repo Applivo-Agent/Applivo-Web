@@ -434,13 +434,13 @@ const steps = [
     label: "Prepare",
     url: "applivo.in/assistant",
     heading: "Get every answer written in seconds",
-    body: "“Why should we hire you?” is answered from your own resume and projects. If you lack a skill, the answer says so. Chrome Companion then fills the form in your signed-in Chrome — holding for Review mode or submitting automatically when you authorise auto-submit for the run.",
+    body: "“Why should we hire you?” is answered from your own resume and projects. If you lack a skill, the answer says so. The Applivo extension then fills the form in your signed-in Chrome — holding for Review mode or submitting automatically when you authorise auto-submit for the run.",
     bullets: [
       { icon: FileText, text: "Drafts 9 screening answers in ~3.6 seconds in benchmark tests" },
       { icon: Bot, text: "Only your real experience, nothing invented" },
       { icon: CheckCircle2, text: "Pauses on CAPTCHAs, logins, or unsupported forms" },
     ],
-    note: "Requires Google Chrome, the Companion extension, and an active paid plan (Starter for Internshala; Pro/Premium for additional assisted adapters). Sample data shown.",
+    note: "Requires Google Chrome, the Applivo extension, and a plan or the 7-day free trial (Starter for Internshala; Pro/Premium for additional assisted adapters). Sample data shown.",
     mockup: <PrepareScreen />,
   },
   {

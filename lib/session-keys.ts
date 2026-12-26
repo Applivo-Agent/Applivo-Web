@@ -16,6 +16,12 @@ export function tokenKey(area: SessionArea = currentArea()): string {
   return area === "admin" ? "applivo_admin_token" : "applivo_token";
 }
 
+/** The refresh token that renews the access token (which lasts an hour). It used to be thrown away, so every
+ * session ended after an hour. */
+export function refreshKey(area: SessionArea = currentArea()): string {
+  return area === "admin" ? "applivo_admin_refresh" : "applivo_refresh";
+}
+
 export function userKey(area: SessionArea = currentArea()): string {
   return area === "admin" ? "applivo_admin_user" : "applivo_user";
 }

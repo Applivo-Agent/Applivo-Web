@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { Download, RefreshCw, ShieldCheck } from "lucide-react";
 import { api } from "@/lib/api";
 import { cn, getErrorMessage } from "@/lib/utils";
@@ -42,10 +43,22 @@ export function PaymentReconciliation() {
     enabled: run > 0, staleTime: Infinity, retry: false,
   });
   const d = q.data;
+  const queryClient = useQueryClient();
+  const recover = useMutation({
+    mutationFn: () => api.post<{ added: number; refunds_marked: number; failed: number }>("/admin/payments-reconciliation/trial-payments", null, { timeout: 120_000 }).then((r) => r.data),
+    onSuccess: (r) => {
+      const text = `${r.added} trial payment(s) added, ${r.refunds_marked} refund(s) marked${r.failed ? `, ${r.failed} could not be checked` : ""}.`;
+      if (r.failed) toast.warning(text); else toast.success(text);
+      queryClient.invalidateQueries();
+      setRun((n) => n + 1);
+    },
+    onError: (e) => toast.error(getErrorMessage(e, "Could not add the trial payments")),
+  });
   const c = d?.counts ?? {};
   const attention = (c.conflict ?? 0) + (c.needs_confirmation ?? 0) + (c.needs_refund_mark ?? 0);
   const unresolved = (c.unverifiable ?? 0);
   const unmatchedList = (d?.unmatched_remote ?? []).filter((u) => !u.error);
+  const missedTrials = unmatchedList.filter((u) => u.amount_paise === 500 && ["captured", "refunded", "authorized"].includes(u.status ?? "")).length;
   const unmatchedError = d?.unmatched_remote?.find((u) => u.error)?.error;
 
   const rows = useMemo(() => {
@@ -105,7 +118,7 @@ export function PaymentReconciliation() {
       {run > 0 && q.isFetching && !d && (
         <div className={cn(card, "p-4 space-y-2")} aria-busy="true" aria-label="Checking Razorpay">
           {[0, 1, 2, 3].map((i) => <div key={i} className="h-8 rounded-md bg-white/[0.04] animate-pulse" />)}
-          <p className="text-[12px] text-[var(--app-text-dim)]">Asking Razorpay about each order…</p>
+          <p className="text-[11px] text-[var(--app-text-dim)]">Asking Razorpay about each order…</p>
         </div>
       )}
 
@@ -120,7 +133,7 @@ export function PaymentReconciliation() {
           {d.checked === 0 ? (
             <StateMessage kind="empty" title="No orders to check" detail={`There are no local orders with a Razorpay order ID in the last ${d.days} days.`} />
           ) : attention === 0 && unresolved === 0 ? (
-            <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.06] px-3.5 py-2.5 text-[13px] text-emerald-200">
+            <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.06] px-3.5 py-2.5 text-[12px] text-emerald-200">
               {c.in_sync ? `All ${c.in_sync} payment-backed orders match Razorpay records. ` : ""}
               {(c.no_remote_attempt ?? 0) > 0 ? (
                 <span>
@@ -129,7 +142,7 @@ export function PaymentReconciliation() {
               ) : "All orders agree with Razorpay."} Checked {when(d.checked_at)}.
             </div>
           ) : (
-            <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.06] px-3.5 py-2.5 text-[13px] text-amber-200">
+            <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.06] px-3.5 py-2.5 text-[12px] text-amber-200">
               {attention} order(s) need review{unresolved ? ` and ${unresolved} could not be checked` : ""}. Open a payment to verify it and apply any fix there; this page never changes data.
             </div>
           )}
@@ -137,7 +150,7 @@ export function PaymentReconciliation() {
           {d.checked > 0 && (
             <div className={cn(card, "overflow-hidden")}>
               <div className="flex items-center justify-between px-3.5 py-2.5">
-                <h3 className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-zinc-200">Orders</h3>
+                <h3 className="text-[13px] font-semibold text-white">Orders</h3>
                 <SegmentedControl options={[{ label: "All", value: "all" }, { label: "Needs attention", value: "attention" }]} value={filter} onChange={(v) => setFilter(v as "all" | "attention")} />
               </div>
               <div className="overflow-x-auto">
@@ -147,7 +160,7 @@ export function PaymentReconciliation() {
                     <th className={`${th} text-right`}>Amount</th><th className={th}>Result</th><th className={`${th} text-right`}>Action</th>
                   </tr></thead>
                   <tbody className="divide-y divide-[var(--app-border)]">
-                    {rows.length === 0 && <tr><td colSpan={7} className="px-3 py-8 text-center text-[13px] text-[var(--app-text-dim)]">Nothing needs attention</td></tr>}
+                    {rows.length === 0 && <tr><td colSpan={7} className="px-3 py-8 text-center text-[12px] text-[var(--app-text-dim)]">Nothing needs attention</td></tr>}
                     {rows.map((r) => {
                       const v = VERDICT[r.verdict];
                       return (
@@ -170,9 +183,17 @@ export function PaymentReconciliation() {
 
           {(unmatchedList.length > 0 || unmatchedError) && (
             <div className={cn(card, "overflow-hidden")}>
-              <div className="px-3.5 py-2.5"><h3 className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-zinc-200">Payments at Razorpay with no local order</h3>
-                <p className="text-[12px] text-[var(--app-text-dim)]">Latest 100 Razorpay payments in the period that match no local order or payment ID.</p></div>
-              {unmatchedError ? <p className="px-3.5 pb-3 text-[13px] text-rose-300">Could not fetch Razorpay payments: {unmatchedError}</p> : (
+              <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5">
+                <div><h3 className="text-[13px] font-semibold text-white">Payments at Razorpay with no local order</h3>
+                  <p className="text-[11px] text-[var(--app-text-dim)]">Latest 100 Razorpay payments in the period that match no local order or payment ID.</p></div>
+                {missedTrials > 0 && (
+                  <button onClick={() => recover.mutate()} disabled={recover.isPending} className="app-btn disabled:opacity-50"
+                    title="Finds the ₹5 payments of trials started in the last 14 days by customer ID, adds them and emails each invoice">
+                    {recover.isPending ? "Adding…" : "Add missing trial payments"}
+                  </button>
+                )}
+              </div>
+              {unmatchedError ? <p className="px-3.5 pb-3 text-[12px] text-rose-300">Could not fetch Razorpay payments: {unmatchedError}</p> : (
                 <div className="overflow-x-auto"><table className="w-full text-left">
                   <thead className="border-y border-[var(--app-border)]"><tr><th className={th}>Payment</th><th className={th}>Order</th><th className={th}>Status</th><th className={th}>Method</th><th className={th}>Email</th><th className={`${th} text-right`}>Amount</th><th className={th}>Created (UTC)</th></tr></thead>
                   <tbody className="divide-y divide-[var(--app-border)]">
@@ -184,7 +205,7 @@ export function PaymentReconciliation() {
               )}
             </div>
           )}
-          <p className="text-[11.5px] text-[var(--app-text-dim)]">Checked {when(d.checked_at)}. Matching uses Razorpay order IDs only, never amounts or times.</p>
+          <p className="text-[11px] text-[var(--app-text-dim)]">Checked {when(d.checked_at)}. Matching uses Razorpay order IDs only, never amounts or times.</p>
         </>
       )}
     </div>

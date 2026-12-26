@@ -55,7 +55,7 @@ export function Drawer({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-sm transition-opacity duration-200"
+      className="fixed inset-0 !m-0 z-50 flex justify-end bg-black/60 backdrop-blur-sm transition-opacity duration-200"
       onClick={onClose}
     >
       <div
@@ -70,11 +70,11 @@ export function Drawer({
         {/* Drawer Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--app-border)] bg-[var(--app-card)]">
           <div className="min-w-0 pr-4 space-y-0.5">
-            <h2 className="text-[14px] font-semibold text-white tracking-normal truncate">
+            <h2 className="text-[13px] font-semibold text-white truncate">
               {title}
             </h2>
             {description && (
-              <p className="text-[12px] text-zinc-400 truncate">
+              <p className="text-[11px] text-zinc-400 truncate">
                 {description}
               </p>
             )}
@@ -90,7 +90,7 @@ export function Drawer({
         </div>
 
         {/* Drawer Body */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-3.5 text-[13px]">
+        <div className="flex-1 overflow-y-auto p-4 space-y-3.5 text-[12px]">
           {children}
         </div>
 
@@ -123,7 +123,7 @@ export function DrawerStatTile({
       <div className="text-[11px] font-normal text-zinc-400 truncate">{label}</div>
       <div
         className={cn(
-          "text-[15px] font-semibold text-white tabular-nums mt-0.5 leading-tight",
+          "text-[14px] font-semibold text-white tabular-nums mt-0.5 leading-tight",
           tone === "good" && "text-emerald-400",
           tone === "warn" && "text-amber-400",
           tone === "bad" && "text-rose-400"
@@ -131,7 +131,7 @@ export function DrawerStatTile({
       >
         {value}
       </div>
-      {sub && <div className="text-[10.5px] text-zinc-500 mt-0.5 truncate">{sub}</div>}
+      {sub && <div className="text-[11px] text-zinc-500 mt-0.5 truncate">{sub}</div>}
     </div>
   );
 }
